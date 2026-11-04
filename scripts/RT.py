@@ -61,25 +61,14 @@ class RelationalAttention(nn.Module):
         nq, nk, nv = self.node_qkv(x).view(B, N, 3, h, d).permute(2, 0, 3, 1, 4)        # each (B,h,N,d)
         pq, pk, pv = self.pair_qkv(p).view(B, N, N, 3, h, d).permute(3, 0, 4, 1, 2, 5)  # each (B,h,N,N,d)
 
-        # Conceptually clean version of what's happening is that q = nq + pq etc. and then we do regular attention
-        # Here (nq_i + pq_ij) . (nk_j + pk_ij) is instead expanded into its four terms.
-        # This is slightly more performant because this way nq,nk,nv don't need to be broadcasted
-        # per-pair sums q_ij, k_ij, v_ij are never built.
-
-        #Explicitly the clean version is:
-        # q,k,v = nq.unsqueeze(3)+pq, nk.unsqueeze(2)+pk, nv.unsqueeze(2)+pv
-        # scores = (q*k).sum(-1) * d ** -0.5
-
-        scores = (nq @ nk.transpose(-1, -2)
-                  + torch.einsum('bhid,bhijd->bhij', nq, pk)
-                  + torch.einsum('bhijd,bhjd->bhij', pq, nk)
-                  + (pq * pk).sum(-1)) * d ** -0.5                                      # (B,h,N,N)
+        q,k,v = nq.unsqueeze(3)+pq, nk.unsqueeze(2)+pk, nv.unsqueeze(2)+pv
+        scores = (q*k).sum(-1) * d ** -0.5
 
         if allowed is not None:
             scores = scores.masked_fill(~allowed[:, None], float('-inf'))
         attn = scores.softmax(dim=-1)
 
-        out = attn @ nv + torch.einsum('bhij,bhijd->bhid', attn, pv)                     # (B,h,N,d)
+        out = torch.einsum('bhij,bhijd->bhid', attn, v)                    # (B,h,N,d)
         return out.transpose(1, 2).reshape(B, N, D)
 
 
