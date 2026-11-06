@@ -63,3 +63,16 @@ loader = DataLoader(train, batch_size=64, shuffle=True, collate_fn=collate_padde
 | `p`, `directed` | float, bool | generation parameters | – |
 
 The batch also contains `node_mask` (B, N), which is True for real vertices.
+
+## Looped model (FPRM)
+
+`sssp_model.GraphFPRM` adds a shared, pre-norm Relational Transformer block,
+the upstream FPRM fixed-point solver, and a predecessor decoder for these batches.
+The existing RT implementation and data code are unchanged.
+
+```bash
+python scripts/train_fprm.py --data datasets/er_8-32 --out checkpoints/first_run
+```
+
+See [docs/fprm.md](docs/fprm.md) for a small runnable example, model equations,
+truncated training, intermediate states, and the upstream source and adaptations.
