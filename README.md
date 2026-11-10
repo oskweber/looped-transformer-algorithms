@@ -39,7 +39,7 @@ $$
 This project predicts the **single-source shortest-path tree**. Its target for each vertex is the predecessor on a shortest path from the source:
 
 $$
-\operatorname{pred}(v)=\text{the vertex immediately before }v\text{ on a shortest path from }s.
+\text{pred}(v)=\text{the vertex immediately before }v\text{ on a shortest path from }s.
 $$
 
 Following predecessor pointers backwards from any reachable destination reconstructs its shortest path. By convention, `pred[source] = source`. Unreachable vertices are excluded from the training loss and use themselves as their stored predecessor label.
@@ -125,7 +125,7 @@ $$
 Attention scores are computed for each receiver-sender pair and normalised over sender vertices:
 
 $$
-\alpha_{ij}=\operatorname{softmax}_{j}
+\alpha_{ij}=\text{softmax}_{j}
 \left(\frac{q_{ij}^{\top}k_{ij}}{\sqrt{d_h}}\right),
 \qquad
 x_i'=\sum_j\alpha_{ij}v_{ij}.
@@ -138,7 +138,7 @@ The attention is **not restricted to existing graph edges**: every pair of real 
 Pair states are updated as well as node states. For each ordered pair, the pair-update network receives the current pair state, its reverse pair state, and the two updated node states. Schematically:
 
 $$
-p_{ij}'=\operatorname{PairUpdate}(p_{ij},p_{ji},x_i',x_j').
+p_{ij}'=\text{PairUpdate}(p_{ij},p_{ji},x_i',x_j').
 $$
 
 Consequently, pair states can develop contextual information during repeated computation; they are not simply fixed copies of the original edge weights. The exact residual and normalisation operations are described in [`docs/fprm.md`](docs/fprm.md).
@@ -162,13 +162,13 @@ where the graph input is injected into the state and `F` is the shared RT comput
 For each vertex `v` and candidate predecessor `u`, the decoder reads the two node states and the corresponding pair state, then outputs a scalar score:
 
 $$
-M[v,u]=\operatorname{Decoder}(x_v,x_u,p_{v,u}).
+M[v,u]=\text{Decoder}(x_v,x_u,p_{v,u}).
 $$
 
 The predicted predecessor is
 
 $$
-\widehat{\operatorname{pred}}(v)=\arg\max_u M[v,u].
+\widehat{\text{pred}}(v)=\arg\max_u M[v,u].
 $$
 
 The output is therefore an `N × N` predecessor-score matrix (or `(B, N, N)` for a batch). There is no distance-prediction head. Candidate predecessor columns corresponding to padded vertices are masked; self is a valid candidate, which supports the source and unreachable-node conventions.
