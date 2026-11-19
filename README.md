@@ -239,13 +239,21 @@ The generator writes `train.pt`, `val.pt`, `test.pt`, `test_ood.pt`, and `config
 
 ## Train and evaluate
 
+For local GPU and ETH Student Cluster setup, parameters, logs, checkpoint resume,
+and the group workflow, see the concise [Training quickstart](docs/training.md).
+Start a small local run with:
+
+```bash
+bash scripts/train_local.sh
+```
+
 From the repository root:
 
 ```bash
 python scripts/train_fprm.py --data datasets/er_8-32 --out checkpoints/first_run
 ```
 
-The training script evaluates on the validation split after each epoch, then evaluates `test.pt` and `test_ood.pt` if they exist. It saves the model, configuration, optimiser state, epoch, and command-line arguments to `last.pt`. Choose a new or empty output directory for each run.
+The training script evaluates on the validation split after each epoch, then evaluates `test.pt` and `test_ood.pt` if they exist. It saves the model, configuration, optimiser state, epoch, command-line arguments, and RNG state to `last.pt`, plus `run.json` and `metrics.jsonl`. Choose a new or empty output directory for each new run. Use `--resume path/to/last.pt --epochs TOTAL` to continue from a completed epoch; see the quickstart for resume semantics.
 
 A small CPU smoke test is useful to check the pipeline before a longer run:
 
