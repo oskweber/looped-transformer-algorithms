@@ -84,6 +84,35 @@ The scheduler reduces LR after two consecutive epochs without a strictly higher
 validation graph accuracy. `lr` is the rate used; `next_lr` is for the next epoch.
 To reproduce the constant-LR control, pass `--lr-scheduler none`.
 
+## Improved training recipe
+
+Short CPU comparisons (3 seeds, about half the default budget) found the default
+plateau schedule unstable: validation accuracy swings between epochs and
+`best.pt` keeps whichever epoch was lucky. These options, all off by default,
+gave steadier training and better size generalisation:
+
+| Flag | Effect |
+|---|---|
+| `--lr-scheduler cosine` | Linear warmup (`--warmup-frac`, default 0.1) then cosine decay to `--min-lr`, stepped once per batch. The horizon is `--schedule-epochs` (default `--epochs`) and is kept on resume. |
+| `--ema 0.999` | Keeps an exponential moving average of the weights. Validation, `best.pt` (`model`) and final test use the EMA weights; `last.pt` stores both (`model`, `ema`). |
+| `--fresh-train` | Generates new, reproducible directed ER graphs every epoch instead of reusing `train.pt`. `--graphs-per-epoch`, `--train-n-min`, `--train-n-max` default to the dataset's size and `config.json`. |
+| `--iter-jitter 6` | Trains each batch with a loop length drawn from `max-iter ± 6`; evaluation keeps `--eval-max-iter`. |
+
+On the CPU runs, cosine LR alone raised mean graph accuracy on 20–24 vertex
+graphs from 65% to 78%; all four together (sizes 8–24) reached 81%, and 28–32
+vertex graphs went from 39% to 57%. Confirm on the cluster with several seeds:
+
+```bash
+for seed in 0 1 2; do
+  sbatch --account=dl_jobs --time=02:30:00 scripts/cluster.sbatch train --seed "$seed" \
+      --lr-scheduler cosine --ema 0.999 --fresh-train --train-n-max 24 --iter-jitter 6
+done
+```
+
+With `--train-n-max 24`, the default 20–24 OOD split overlaps the training
+sizes; evaluate a larger split (for example 28–32) for size generalisation.
+Larger graphs cost about 1.6× the training time.
+
 ## Change an experiment
 
 Trailing options override defaults. The underlying Python scripts list all flags
@@ -104,7 +133,9 @@ sbatch --account=dl_jobs --time=00:10:00 scripts/cluster.sbatch evaluate --max-i
 Important training flags: `--dim`, `--pair-dim`, `--num-heads`, `--num-layers`,
 `--max-iter`, `--eval-max-iter`, `--n-backwards`, `--epochs`, `--batch-size`,
 `--lr`, `--lr-scheduler`, `--lr-factor`, `--lr-patience`, `--min-lr`, `--seed`,
-`--fp-thresh`, `--loss` and `--degree-normalize`. `dim` must be divisible by heads.
+`--fp-thresh`, `--loss`, `--degree-normalize`, and the improved-recipe flags
+`--warmup-frac`, `--schedule-epochs`, `--ema`, `--fresh-train`, `--graphs-per-epoch`,
+`--train-n-min`, `--train-n-max` and `--iter-jitter`. `dim` must be divisible by heads.
 Increasing loop depth with the same chunk length also increases optimizer updates.
 
 Environment overrides: `TEAM_DIR` (other teams), `DATA_DIR`, `OUT_DIR`,

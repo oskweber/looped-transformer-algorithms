@@ -219,20 +219,24 @@ class GraphFPRM(nn.Module):
             output["trace"] = trace
         return output
 
-    def training_steps(self, batch):
+    def training_steps(self, batch, max_iter=None):
         """Yield one supervised output per truncated chunk of iterations.
 
         The caller does loss.backward() and optimizer.step() after each yield.
         The latent state continues, but its gradient history is cut between
         chunks. Input embeddings are recomputed after each parameter update.
+        max_iter overrides config.max_iter for this batch (loop-length jitter).
         """
         if not self.training:
             raise RuntimeError("Call model.train() before training_steps().")
+        limit = self.config.max_iter if max_iter is None else max_iter
+        if limit < 1:
+            raise ValueError("max_iter must be positive.")
         state = self.initial_state(batch)
         active = torch.ones_like(batch["source"], dtype=torch.bool)
-        for start in range(0, self.config.max_iter, self.config.n_backwards):
+        for start in range(0, limit, self.config.n_backwards):
             inputs = self.encode(batch)
-            count = min(self.config.n_backwards, self.config.max_iter - start)
+            count = min(self.config.n_backwards, limit - start)
             for _ in range(count):
                 state = self._step(state, inputs, batch["node_mask"], active)
             output = self._output(state, batch)

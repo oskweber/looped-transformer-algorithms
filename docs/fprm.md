@@ -109,6 +109,8 @@ each optimizer update. This is truncated backpropagation with deep supervision,
 as in upstream FPRM. Halting is checked at chunk boundaries during training.
 `max_iter` counts individual iterations, not chunks, including a final partial
 chunk. A fresh state is created for every batch.
+`training_steps(batch, max_iter=k)` overrides the loop length for one batch;
+`--iter-jitter` uses it to vary the length during training.
 
 The default loss uses upstream's stablemax probabilities:
 `s(t) = t+1` for nonnegative logits, `s(t) = 1/(1-t)` otherwise, followed by

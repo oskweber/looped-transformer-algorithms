@@ -283,3 +283,56 @@ def test_cluster_help_and_unknown_task_require_no_slurm():
     assert all(task in result.stdout for task in ("train", "evaluate", "analyze"))
     result = subprocess.run(["bash", str(script), "unknown"], capture_output=True, text=True)
     assert result.returncode == 2 and "Unknown task" in result.stderr
+
+
+def test_warmup_cosine_schedule():
+    from scripts.train_fprm import warmup_cosine
+
+    factor = warmup_cosine(total_steps=10, warmup_steps=2, min_ratio=0.1)
+    assert [factor(0), factor(1)] == [0.5, 1.0]
+    assert factor(2) == 1.0
+    values = [factor(step) for step in range(2, 11)]
+    assert all(a >= b for a, b in zip(values, values[1:]))
+    assert abs(factor(10) - 0.1) < 1e-12 and abs(factor(50) - 0.1) < 1e-12
+
+
+def test_improved_recipe_resumes_exactly(tmp_path):
+    """Cosine LR, EMA, fresh graphs and loop jitter: resume matches an uninterrupted run."""
+    root = Path(__file__).resolve().parents[1]
+    data = tmp_path / "data"
+    data.mkdir()
+    for i, split in enumerate(("train", "val", "test", "test_ood")):
+        torch.save(generate_examples(4, 3, 5, [0.4], seed=i), data / f"{split}.pt")
+
+    def run(out, epochs, *extra):
+        return subprocess.run(
+            [sys.executable, str(root / "scripts/train_fprm.py"),
+             "--data", str(data), "--out", str(out), "--epochs", str(epochs),
+             "--device", "cpu", "--batch-size", "2", "--dim", "8",
+             "--pair-dim", "4", "--num-heads", "2", "--num-layers", "1",
+             "--max-iter", "4", "--n-backwards", "1", "--lr-scheduler", "cosine",
+             "--ema", "0.9", "--iter-jitter", "2", "--fresh-train",
+             "--graphs-per-epoch", "6", "--train-n-min", "3", "--train-n-max", "7",
+             "--schedule-epochs", "3", *map(str, extra)],
+            cwd=root, env={**os.environ, "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"},
+            capture_output=True, text=True, check=True,
+        )
+
+    full, resumed = tmp_path / "full", tmp_path / "resumed"
+    run(full, 3)
+    run(resumed, 1)
+    run(resumed, 3, "--resume", resumed / "last.pt")
+    expected = torch.load(full / "last.pt", weights_only=False)
+    actual = torch.load(resumed / "last.pt", weights_only=False)
+    assert actual["scheduler"]["last_epoch"] == expected["scheduler"]["last_epoch"] == 9
+    # Warmup then decay towards min-lr over 3 epochs x 3 batches.
+    assert actual["optimizer"]["param_groups"][0]["lr"] < 1e-3
+    for key in ("model", "ema"):
+        for name in expected[key]:
+            torch.testing.assert_close(actual[key][name], expected[key][name], rtol=0, atol=0)
+    best = torch.load(full / "best.pt", weights_only=False)
+    # best.pt serves the evaluated EMA weights under "model".
+    for name in best["ema"]:
+        torch.testing.assert_close(best["model"][name], best["ema"][name], rtol=0, atol=0)
+    run_args = json.loads((full / "run.json").read_text())["args"]
+    assert (run_args["train_n_min"], run_args["train_n_max"], run_args["graphs_per_epoch"]) == (3, 7, 6)

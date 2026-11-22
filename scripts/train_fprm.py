@@ -1,7 +1,9 @@
 """Train the graph FPRM on existing SSSP records (see docs/fprm.md)."""
 
 import argparse
+import copy
 import json
+import math
 from dataclasses import asdict
 from pathlib import Path
 import sys
@@ -11,7 +13,7 @@ import torch
 from torch.utils.data import DataLoader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from sssp_data import ShortestPathDataset, collate_padded  # noqa: E402
+from sssp_data import RandomShortestPathDataset, ShortestPathDataset, collate_padded  # noqa: E402
 from sssp_model import FPRMConfig, GraphFPRM, predecessor_loss  # noqa: E402
 from sssp_model.path_metrics import PathCostMetrics, batch_path_metrics  # noqa: E402
 
@@ -66,6 +68,33 @@ def validation_score(metrics):
     return metrics["graph_acc"], metrics["pred_acc"]
 
 
+def warmup_cosine(total_steps, warmup_steps, min_ratio):
+    """LR multiplier: linear warmup to 1, then cosine decay to min_ratio at total_steps."""
+    def factor(step):
+        if step < warmup_steps:
+            return (step + 1) / warmup_steps
+        progress = min(1.0, (step - warmup_steps) / max(1, total_steps - warmup_steps))
+        return min_ratio + (1 - min_ratio) * 0.5 * (1 + math.cos(math.pi * progress))
+    return factor
+
+
+@torch.no_grad()
+def update_ema(ema, model, decay):
+    for averaged, current in zip(ema.parameters(), model.parameters()):
+        averaged.lerp_(current, 1 - decay)
+    for averaged, current in zip(ema.buffers(), model.buffers()):
+        averaged.copy_(current)
+
+
+def training_data(args, train, epoch):
+    """The fixed train.pt, or fresh reproducible graphs for this epoch (--fresh-train)."""
+    if not args.fresh_train:
+        return train
+    # Distinct, reproducible graphs per (seed, epoch); unaffected by resume.
+    return RandomShortestPathDataset(args.graphs_per_epoch, args.train_n_min, args.train_n_max,
+                                     args.train_p, seed=args.seed * 1_000_003 + epoch)
+
+
 def save_checkpoint(checkpoint, path):
     temporary = path.with_suffix(path.suffix + ".tmp")
     torch.save(checkpoint, temporary)
@@ -88,10 +117,24 @@ def main():
     parser.add_argument("--fp-thresh", type=float, default=1e-3)
     parser.add_argument("--eval-max-iter", type=int, default=None, help="optional larger evaluation budget")
     parser.add_argument("--lr", type=float, default=1e-3)
-    parser.add_argument("--lr-scheduler", choices=("none", "plateau"), default="none")
+    parser.add_argument("--lr-scheduler", choices=("none", "plateau", "cosine"), default="none",
+                        help="cosine: linear warmup then cosine decay to min-lr, stepped once per batch")
+    parser.add_argument("--warmup-frac", type=float, default=0.1, help="cosine warmup share of all batches")
+    parser.add_argument("--schedule-epochs", type=int, default=None,
+                        help="cosine horizon in epochs (default --epochs); fixed at the first run, kept on resume")
     parser.add_argument("--lr-factor", type=float, default=0.5, help="plateau learning-rate multiplier")
     parser.add_argument("--lr-patience", type=int, default=1, help="allowed epochs without improved val graph_acc")
     parser.add_argument("--min-lr", type=float, default=1e-5)
+    parser.add_argument("--ema", type=float, default=0.0,
+                        help="EMA decay of the weights per optimizer update (e.g. 0.999); 0 disables. "
+                             "Validation, best.pt and final evaluation use the EMA weights")
+    parser.add_argument("--iter-jitter", type=int, default=0,
+                        help="train each batch with a loop length drawn from max-iter +/- this value")
+    parser.add_argument("--fresh-train", action="store_true",
+                        help="generate new training graphs every epoch instead of reusing train.pt")
+    parser.add_argument("--graphs-per-epoch", type=int, default=None, help="--fresh-train only; default len(train.pt)")
+    parser.add_argument("--train-n-min", type=int, default=None, help="--fresh-train only; default from config.json")
+    parser.add_argument("--train-n-max", type=int, default=None, help="--fresh-train only; default from config.json")
     parser.add_argument("--degree-normalize", action="store_true")
     parser.add_argument("--loss", choices=("stablemax", "softmax"), default="stablemax")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -114,6 +157,16 @@ def main():
         not 0 < args.lr_factor < 1 or args.lr_patience < 0 or not 0 < args.min_lr <= args.lr
     ):
         parser.error("require 0 < lr-factor < 1, lr-patience >= 0, and 0 < min-lr <= lr")
+    if args.lr_scheduler == "cosine" and (not 0 <= args.warmup_frac < 1 or not 0 < args.min_lr <= args.lr):
+        parser.error("require 0 <= warmup-frac < 1 and 0 < min-lr <= lr")
+    if args.schedule_epochs is None:
+        args.schedule_epochs = args.epochs
+    if args.schedule_epochs < 1:
+        parser.error("schedule-epochs must be positive")
+    if not 0 <= args.ema < 1:
+        parser.error("ema must lie in [0, 1)")
+    if not 0 <= args.iter_jitter < args.max_iter:
+        parser.error("require 0 <= iter-jitter < max-iter")
     if args.out.exists() and any(args.out.iterdir()):
         if args.resume is None or args.resume.resolve() != (args.out / "last.pt").resolve():
             parser.error(f"{args.out} is not empty; choose a new --out folder or resume its last.pt")
@@ -122,6 +175,25 @@ def main():
     device = torch.device(args.device)
     if device.type == "cuda" and not torch.cuda.is_available():
         parser.error("CUDA is unavailable; install a CUDA-enabled PyTorch build or use --device cpu")
+
+    train = ShortestPathDataset(args.data / "train.pt")
+    val = ShortestPathDataset(args.data / "val.pt")
+    if len(train) == 0 or len(val) == 0:
+        parser.error("train.pt and val.pt must contain at least one graph")
+    if args.fresh_train:
+        config_path = args.data / "config.json"
+        data_config = json.loads(config_path.read_text()) if config_path.exists() else {}
+        sizes = [record["n"] for record in train.records]
+        args.graphs_per_epoch = args.graphs_per_epoch or len(train)
+        args.train_n_min = args.train_n_min or data_config.get("n_min", min(sizes))
+        args.train_n_max = args.train_n_max or data_config.get("n_max", max(sizes))
+        args.train_p = data_config.get("p", [0.1, 0.2, 0.3])
+        if data_config.get("undirected") or data_config.get("family", "er") != "er":
+            parser.error("--fresh-train supports the default directed ER generator only")
+        if args.graphs_per_epoch < 1 or not 1 <= args.train_n_min <= args.train_n_max:
+            parser.error("require graphs-per-epoch >= 1 and 1 <= train-n-min <= train-n-max")
+    batches_per_epoch = math.ceil((args.graphs_per_epoch if args.fresh_train else len(train)) / args.batch_size)
+    val_loader = DataLoader(val, batch_size=args.batch_size, collate_fn=collate_padded)
 
     torch.manual_seed(args.seed)
     config = FPRMConfig(
@@ -145,11 +217,20 @@ def main():
             optimizer, mode="max", factor=args.lr_factor, patience=args.lr_patience,
             threshold=0.0, threshold_mode="abs", min_lr=args.min_lr,
         )
+    elif args.lr_scheduler == "cosine":
+        total_steps = args.schedule_epochs * batches_per_epoch
+        scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, warmup_cosine(
+            total_steps, round(args.warmup_frac * total_steps), args.min_lr / args.lr))
+    ema = copy.deepcopy(model).eval() if args.ema > 0 else None
     start_epoch = 1
     if checkpoint is not None:
         model.load_state_dict(checkpoint["model"])
         optimizer.load_state_dict(checkpoint["optimizer"])
-        if scheduler is not None and checkpoint.get("scheduler") is not None:
+        if ema is not None:
+            ema.load_state_dict(checkpoint.get("ema", checkpoint["model"]))
+        if args.lr_scheduler == "cosine" and checkpoint.get("scheduler") is not None:
+            scheduler.load_state_dict(checkpoint["scheduler"])
+        elif scheduler is not None and checkpoint.get("scheduler") is not None:
             previous_budget = checkpoint["args"].get("eval_max_iter") or checkpoint["config"]["max_iter"]
             if previous_budget == (args.eval_max_iter or config.max_iter):
                 scheduler.load_state_dict(checkpoint["scheduler"])
@@ -160,12 +241,6 @@ def main():
             torch.set_rng_state(checkpoint["rng_state"])
         if device.type == "cuda" and "cuda_rng_state" in checkpoint:
             torch.cuda.set_rng_state_all(checkpoint["cuda_rng_state"])
-    train = ShortestPathDataset(args.data / "train.pt")
-    val = ShortestPathDataset(args.data / "val.pt")
-    if len(train) == 0 or len(val) == 0:
-        parser.error("train.pt and val.pt must contain at least one graph")
-    train_loader = DataLoader(train, batch_size=args.batch_size, shuffle=True, collate_fn=collate_padded)
-    val_loader = DataLoader(val, batch_size=args.batch_size, collate_fn=collate_padded)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "run.json").write_text(json.dumps(
         {"args": vars(args), "config": asdict(config), "torch_version": torch.__version__},
@@ -191,11 +266,13 @@ def main():
         cuda_devices = [device.index if device.index is not None else torch.cuda.current_device()] if device.type == "cuda" else []
         with torch.random.fork_rng(devices=cuda_devices):
             for candidate in sorted(candidates, key=lambda item: item["epoch"]):
-                model.load_state_dict(candidate["model"])
+                weights = candidate.get("ema") or candidate["model"]
+                model.load_state_dict(weights)
                 metrics = evaluate(model, val_loader, args.device, eval_limit)
                 if best_validation is None or validation_score(metrics) > validation_score(best_validation):
                     best_validation = dict(epoch=candidate["epoch"], max_iter=eval_limit, **metrics)
-                    save_checkpoint(dict(candidate, validation=metrics, best_validation=best_validation), args.out / "best.pt")
+                    save_checkpoint(dict(candidate, model=weights, validation=metrics,
+                                         best_validation=best_validation), args.out / "best.pt")
             model.load_state_dict(checkpoint["model"])
         print(f"resume best available epoch={best_validation['epoch']} val: {format_metrics(best_validation)}", flush=True)
     training_seconds = validation_seconds = 0.0
@@ -206,29 +283,39 @@ def main():
         epoch_lr = optimizer.param_groups[0]["lr"]
         model.train()
         loss_sum = updates = 0
+        train_loader = DataLoader(training_data(args, train, epoch), batch_size=args.batch_size,
+                                  shuffle=True, collate_fn=collate_padded)
         for batch in train_loader:
             batch = to_device(batch, args.device)
-            for output in model.training_steps(batch):
+            loop_length = None
+            if args.iter_jitter:
+                loop_length = config.max_iter + int(torch.randint(-args.iter_jitter, args.iter_jitter + 1, ()))
+            for output in model.training_steps(batch, max_iter=loop_length):
                 optimizer.zero_grad(set_to_none=True)
                 loss = predecessor_loss(output["logits"], batch, output["active"],
                                         degree_normalize=args.degree_normalize, loss_type=args.loss)
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
                 optimizer.step()
+                if ema is not None:
+                    update_ema(ema, model, args.ema)
                 loss_sum += loss.item()
                 updates += 1
+            if args.lr_scheduler == "cosine":
+                scheduler.step()
         if device.type == "cuda":
             torch.cuda.synchronize(device)
         train_seconds = time.perf_counter() - epoch_started
         validation_started = time.perf_counter()
-        metrics = evaluate(model, val_loader, args.device, args.eval_max_iter)
+        evaluated = ema if ema is not None else model
+        metrics = evaluate(evaluated, val_loader, args.device, args.eval_max_iter)
         if device.type == "cuda":
             torch.cuda.synchronize(device)
         val_seconds = time.perf_counter() - validation_started
         training_seconds += train_seconds
         validation_seconds += val_seconds
         mean_loss = loss_sum / max(updates, 1)
-        if scheduler is not None:
+        if args.lr_scheduler == "plateau":
             scheduler.step(metrics["graph_acc"])
         next_lr = optimizer.param_groups[0]["lr"]
         print(f"epoch={epoch} loss={mean_loss:.4f} val: {format_metrics(metrics)} "
@@ -244,8 +331,11 @@ def main():
                           scheduler=scheduler.state_dict() if scheduler is not None else None)
         if device.type == "cuda":
             checkpoint["cuda_rng_state"] = torch.cuda.get_rng_state_all()
+        if ema is not None:
+            checkpoint["ema"] = ema.state_dict()
         if improved:
-            save_checkpoint(checkpoint, args.out / "best.pt")
+            # best.pt's "model" holds the evaluated (EMA) weights for evaluate/export scripts.
+            save_checkpoint(dict(checkpoint, model=evaluated.state_dict()), args.out / "best.pt")
             print(f"best.pt updated: epoch={epoch}", flush=True)
         # Keep previous checkpoints intact if saving is interrupted.
         save_checkpoint(checkpoint, args.out / "last.pt")
