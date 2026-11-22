@@ -1,174 +1,37 @@
-# Training quickstart
+# Train, evaluate and analyze
 
-Run all commands from the repository root. The existing entry points are
-`scripts/make_dataset.py` and `scripts/train_fprm.py`; `scripts/train_local.sh`
-combines them into a small single-GPU run. For ETH, see
-[Student Cluster](#eth-student-cluster-group-of-four) below.
+Run commands from the repository root. Use `scripts/train_local.sh` locally and
+**one batch file, `scripts/cluster.sbatch`, on the ETH Student Cluster**.
 
-## 1. Install and check the device
+## Local setup
 
-Use Python 3.10+ and activate a virtual environment:
+Python 3.10+:
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-python -c 'import torch; print("PyTorch:", torch.__version__); print("CUDA:", torch.cuda.is_available()); print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU only")'
+bash scripts/train_local.sh                          # NVIDIA GPU / CUDA
+# DEVICE=cpu bash scripts/train_local.sh --epochs 1   # CPU / Mac pipeline check
 ```
 
-For an NVIDIA GPU, `CUDA` must print `True`. If it does not, install the appropriate
-CUDA-enabled PyTorch build using the [PyTorch installation selector](https://pytorch.org/get-started/locally/)
-and check your NVIDIA driver. The launcher defaults to `cuda` and fails if CUDA is
-unavailable. CUDA requires an NVIDIA GPU; on a Mac, use `DEVICE=cpu` for a pipeline check.
-The Bash launcher works on Linux/macOS and through WSL on Windows.
+The local launcher generates/reuses 512 training graphs and 64 per evaluation
+split. Its small defaults are 5 epochs, batch size 8, dimensions 32/8, 4 heads,
+1 RT layer, 8 loop iterations and 2 iterations per optimizer update. Override
+training flags after the script; `DATA_DIR`, `OUT_DIR`, `DEVICE` and `PYTHON`
+select paths/device/interpreter. For NVIDIA GPUs, install a CUDA-enabled PyTorch
+build if `torch.cuda.is_available()` is false.
 
-## 2. Start a small run
+## Cluster setup (once per person)
 
-```bash
-bash scripts/train_local.sh
-```
-
-The launcher creates `datasets/local_small` on its first run and reuses it later:
-512 training graphs with 8–16 vertices, 64 graphs per validation/test split,
-and 64 OOD test graphs with 20–24 vertices. Graphs are directed, with edge
-probabilities sampled from `{0.1, 0.2, 0.3}` and dataset seed 0.
-
-It trains for 5 epochs, batch size 8, node dimension 32, pair dimension 8,
-4 attention heads, 1 RT layer, at most 8 loop iterations, and 2 iterations per
-gradient update. This is a pipeline/learning sanity check, not a tuned baseline;
-runtime and GPU memory requirements depend on hardware.
-
-Each run gets a timestamped folder under `checkpoints/`. Customize paths, device,
-and training parameters like this (trailing flags override the small defaults):
-
-```bash
-OUT_DIR=checkpoints/local_trial bash scripts/train_local.sh --epochs 10 --lr 0.0005
-DEVICE=cpu OUT_DIR=checkpoints/cpu_check bash scripts/train_local.sh --epochs 1
-```
-
-Use `PYTHON=.venv/bin/python` if the virtual environment is not activated.
-Use a fresh output directory for each new run. To change the dataset, generate
-it explicitly, then select it with `DATA_DIR`:
-
-```bash
-python scripts/make_dataset.py --num 2000 --num-eval 200 \
-    --n-min 8 --n-max 24 --ood-n-min 32 --ood-n-max 40 \
-    --seed 1 --out datasets/local_medium
-DATA_DIR=datasets/local_medium OUT_DIR=checkpoints/medium bash scripts/train_local.sh
-```
-
-The generator overwrites files in its output directory; choose a new dataset
-directory when changing generation parameters. Keep the same dataset across
-training comparisons. The launcher rejects incomplete existing datasets.
-
-## 3. Monitor and resume
-
-Progress prints after every epoch, followed by test and OOD test metrics after
-training. For a persistent console log in Bash:
-
-```bash
-set -o pipefail
-OUT_DIR=checkpoints/logged bash scripts/train_local.sh 2>&1 | tee local_training.log
-```
-
-Run artifacts:
-
-- `last.pt`: model, optimizer, configuration, completed epoch, arguments and RNG state;
-  saved after each epoch via an atomic file replacement.
-- `run.json`: effective arguments, model configuration and PyTorch version.
-- `metrics.jsonl`: appended epoch losses, validation metrics, and final test metrics.
-
-### Where the model weights are stored
-
-Weights are saved automatically **after every completed epoch**, inside
-`last.pt` under the `model` key. There is no separate weights file to manage.
-
-| Launch method | Default checkpoint location (relative to the repository) |
-|---|---|
-| Local launcher | `checkpoints/local_TIMESTAMP/last.pt` |
-| Cluster batch script | `checkpoints/ETH_USERNAME/job_JOB_ID/last.pt` |
-| Direct Python command | `checkpoints/fprm/last.pt` |
-
-Set `OUT_DIR` for the launchers or `--out` for the Python command to choose a
-different folder. `last.pt` is replaced after each epoch, so it contains the
-latest completed epoch, rather than a history or the best validation epoch.
-The folder is printed when training starts. `checkpoints/` is excluded from Git.
-
-For the group, use a team storage location available to all four members and
-a separate run subdirectory per experiment, as shown in the cluster examples.
-Cluster storage is not a permanent archive. To keep a local copy, run this on
-your laptop, replacing the username and absolute remote run path:
-
-```bash
-mkdir -p checkpoints/cluster_backup
-scp -r YOUR_ETH_USERNAME@student-cluster.inf.ethz.ch:/absolute/path/to/run \
-    checkpoints/cluster_backup/
-```
-
-Copy after the job finishes, or coordinate with its owner so the checkpoint is
-not being replaced during transfer. To load the saved weights for inference:
-
-```python
-import torch
-from sssp_model import FPRMConfig, GraphFPRM
-
-checkpoint = torch.load("checkpoints/local_trial/last.pt", map_location="cpu", weights_only=False)
-model = GraphFPRM(FPRMConfig(**checkpoint["config"]))
-model.load_state_dict(checkpoint["model"])
-model.eval()
-```
-
-### Metrics and resume
-
-`pred_acc` measures predecessor accuracy over reachable vertices; `graph_acc`
-requires every evaluated predecessor in a graph to be correct. `converged` is
-latent-state convergence, not solution accuracy; `mean_steps` counts loop iterations.
-Loss is averaged over training chunk updates.
-
-Resume from the last completed epoch; an interrupted partial epoch is repeated:
-
-```bash
-python -u scripts/train_fprm.py --data datasets/local_small \
-    --out checkpoints/local_trial --resume checkpoints/local_trial/last.pt \
-    --epochs 15 --device cuda
-```
-
-`--epochs 15` means **15 total epochs**, not 15 additional epochs. Resume restores
-saved architecture, batch size, learning rate, loss, seed, optimizer and RNG state;
-new values for these training flags are ignored. Runtime flags `--data`, `--out`,
-`--epochs`, `--device`, and `--eval-max-iter` remain configurable. Reuse the same
-dataset. You may resume into a new empty output folder or the checkpoint's own run
-folder. Exact numerical reproducibility across devices is not guaranteed. Older
-checkpoints without RNG state can resume, but cannot restore the original RNG sequence.
-Only load trusted `.pt` files (datasets and checkpoints use pickle-based loading).
-
-## ETH Student Cluster (group of four)
-
-### Access and team setup
-
-Each member uses their own ETH login. Register/check your team in the
-[Course Manager](https://student-cluster-courses.inf.ethz.ch), then connect:
+Use your own ETH login, checkout and Linux virtual environment. Do not copy a
+laptop `.venv`. Team 24 uses account **`dl_jobs`** and shared storage
+**`/work/courses/dl/team-24`**. Check access, limits and remaining budget with
+`courses` and storage locations with `space` after SSH login:
 
 ```bash
 ssh YOUR_ETH_USERNAME@student-cluster.inf.ethz.ch
-courses  # course/project tag, remaining budget and job limits
-space    # writable storage locations
-```
-
-Agree on the course/project tag and, if provided, a shared team directory from
-`space`. Four members do not imply four simultaneous GPU jobs: check your team's
-allocation and coordinate submissions. Keep checkpoints on network storage;
-job-local `$TMPDIR` disappears after the job. See the
-[cluster overview](https://www.isg.inf.ethz.ch/Main/HelpClusterComputingStudentCluster)
-for access, team limits and storage policies.
-
-### Prepare each member's environment
-
-Use a personal checkout of the same Git revision on the cluster. From its root,
-create a Linux environment (do not copy a laptop's `.venv`):
-
-```bash
+cd ~/DeepLearningProject  # first clone/copy the repository here
 . /etc/profile.d/modules.sh
 module add cuda/13.0
 python3 -m venv .venv
@@ -176,102 +39,155 @@ source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install torch --index-url https://download.pytorch.org/whl/cu130
 python -m pip install -r requirements.txt
-```
-
-This example pairs CUDA 13.0 with a `cu130` PyTorch build, following
-[ETH's CUDA/PyTorch instructions](https://www.isg.inf.ethz.ch/Main/HelpClusterComputingStudentClusterCuda).
-The batch script loads the same module. If your course supplies an environment,
-adapt `PYTHON` and `CUDA_MODULE` instead. Run training and dataset generation in
-scheduled jobs; login nodes are for setup and submission.
-
-### Submit, monitor and resume
-
-From the repository root on the login node, replace the tag below:
-
-```bash
 mkdir -p logs
-sbatch --account=YOUR_COURSE_TAG --time=01:00:00 scripts/train_cluster.sbatch
 ```
 
-This requests one RTX 5060 Ti and runs the same small configuration as the local
-launcher. The first job creates the dataset; subsequent jobs reuse it. GPU types
-and availability can change; check [ETH's job instructions](https://www.isg.inf.ethz.ch/Main/HelpClusterComputingStudentClusterRunningJobs).
-The one-hour limit is an initial budget, not a runtime estimate. A submitted
-batch job continues after you disconnect.
+Each member should pull the same agreed Git revision **before** submitting a job
+and leave that checkout unchanged while it runs. Coordinate the team budget and
+first dataset generation; keep a unique output folder per experiment. Team setup
+is managed in the [Course Manager](https://student-cluster-courses.inf.ethz.ch).
+
+## Three cluster commands
 
 ```bash
-squeue -u "$USER"                   # your queued/running jobs
-tail -f logs/sssp-JOB_ID.out         # replace JOB_ID with the submitted number
-scancel JOB_ID                      # cancel your job if needed
+# Train a fresh model with our successful scheduler configuration
+sbatch --account=dl_jobs scripts/cluster.sbatch train
+
+# Compare 16 / 32 / 64 inference iterations on validation
+sbatch --account=dl_jobs --time=00:10:00 scripts/cluster.sbatch evaluate
+
+# Explain failures by graph properties and reconstructed paths
+sbatch --account=dl_jobs --time=00:10:00 scripts/cluster.sbatch analyze
 ```
 
-Outputs default to `checkpoints/$USER/job_JOB_ID`; the log prints the checkpoint
-path. Override paths via environment variables and training flags after the script:
+`evaluate` and `analyze` default to the published `models/fprm_sssp/best.pt`.
+To use another checkpoint or dataset, set `CHECKPOINT` / `DATA_DIR` or pass the
+corresponding Python CLI flags. Data for these two commands must already exist.
+`train` generates data on its first run and verifies existing generation settings
+and all four split files before reuse. It never overwrites an existing dataset.
+
+The default cluster training reproduces run 4591's settings:
+
+| Setting | Value |
+|---|---|
+| Graphs | 5,000 train; 1,000 each validation, test and OOD |
+| Nodes | 8–16 for train/validation/test; 20–24 for OOD |
+| Generator | Directed ER, positive weights, `p` in `{0.1, 0.2, 0.3}`, seed 0 |
+| Model | 13,537 parameters; node/pair widths 32/8; 4 heads; 1 shared RT layer |
+| Training | 10 epochs; batch size 8; up to 16 loop iterations; chunk length 2 |
+| Optimizer | AdamW, LR 0.001; decay 0.01 except learned residual scales (0) |
+| Scheduler | Plateau on validation graph accuracy; factor 0.5; patience 1; min LR 0.00001 |
+| Loss / stability | StableMax predecessor loss; gradient clipping at 1.0 |
+| Resources | One RTX 5060 Ti, 3 CPUs; training time limit 90 minutes |
+
+The scheduler reduces LR after two consecutive epochs without a strictly higher
+validation graph accuracy. `lr` is the rate used; `next_lr` is for the next epoch.
+To reproduce the constant-LR control, pass `--lr-scheduler none`.
+
+## Change an experiment
+
+Trailing options override defaults. The underlying Python scripts list all flags
+with `--help`; `bash scripts/cluster.sbatch --help` summarizes the wrapper.
 
 ```bash
-DATA_DIR=/absolute/team/path/datasets/local_small \
-OUT_DIR=/absolute/team/path/runs/member1_seed1 \
-sbatch --account=YOUR_COURSE_TAG --time=01:00:00 \
-    scripts/train_cluster.sbatch --seed 1 --epochs 10
+# Another training seed or more epochs
+sbatch --account=dl_jobs --time=02:00:00 scripts/cluster.sbatch train --seed 1 --epochs 20
+
+# More data; the default dataset path changes with its counts/seed
+TRAIN_GRAPHS=10000 sbatch --account=dl_jobs --time=02:00:00 scripts/cluster.sbatch train
+
+# A specific checkpoint, fixed iteration budget and chosen output folder
+CHECKPOINT=/absolute/path/best.pt OUT_DIR=/absolute/path/my_eval \
+sbatch --account=dl_jobs --time=00:10:00 scripts/cluster.sbatch evaluate --max-iters 16
 ```
 
-Resume a completed epoch in another allocation using the same dataset and run path:
+Important training flags: `--dim`, `--pair-dim`, `--num-heads`, `--num-layers`,
+`--max-iter`, `--eval-max-iter`, `--n-backwards`, `--epochs`, `--batch-size`,
+`--lr`, `--lr-scheduler`, `--lr-factor`, `--lr-patience`, `--min-lr`, `--seed`,
+`--fp-thresh`, `--loss` and `--degree-normalize`. `dim` must be divisible by heads.
+Increasing loop depth with the same chunk length also increases optimizer updates.
+
+Environment overrides: `TEAM_DIR` (other teams), `DATA_DIR`, `OUT_DIR`,
+`CHECKPOINT`, `TRAIN_GRAPHS`, `EVAL_GRAPHS`, `DATA_SEED`, `CUDA_MODULE`, `PYTHON`.
+The wrapper's automatic generation uses the graph sizes above. For other graph
+families/sizes, use `make_dataset.py` and the Python entry points directly.
+Request a longer Slurm `--time` for longer training. Defaults are starting points.
+
+## Logs, results and resume
+
+All three tasks use **`logs/sssp-JOB_ID.out`** plus
+`logs/sssp-JOB_ID.timing` for start/end UTC, script seconds and exit code.
+Create `logs/` before submission. If you override `--job-name`, that name replaces
+`sssp` in both filenames. Queue wait is outside the recorded runtime.
 
 ```bash
-OUT_DIR=checkpoints/YOUR_ETH_USERNAME/job_PREVIOUS_JOB_ID \
-sbatch --account=YOUR_COURSE_TAG --time=01:00:00 \
-    scripts/train_cluster.sbatch \
-    --resume checkpoints/YOUR_ETH_USERNAME/job_PREVIOUS_JOB_ID/last.pt --epochs 15
+tail -f logs/sssp-JOB_ID.out              # Ctrl+C only stops reading
+squeue -u "$USER"                       # queued/running jobs
+sacct -j JOB_ID --format=JobID,State,Elapsed,ExitCode
+scancel JOB_ID                          # cancel your job
 ```
 
-If you used a custom `DATA_DIR`, set it again for resume. A time limit can stop a
-job mid-epoch; resume repeats that epoch. A checkpoint exists only after the first
-epoch completes. See the local resume section for which parameters are restored.
+Default dataset: `$TEAM_DIR/datasets/er_5000_eval1000_8-16_seed0`.
+Default results: `$TEAM_DIR/runs/$USER/TASK_JOB_ID`. Training saves:
 
-### Coordinate the four members
+- `last.pt`: latest completed epoch; full state for resume, including scheduler/RNG.
+- `best.pt`: highest validation `graph_acc`, then `pred_acc`; exact ties keep the
+  earlier epoch. Final test/OOD evaluation loads this checkpoint.
+- `run.json`, `metrics.jsonl`, `timing.jsonl`: settings, metrics, learning rates
+  and Python training/validation/total seconds.
 
-- One member creates the shared dataset in a first job; wait for it to finish
-  before other members use that `DATA_DIR`. Keep its splits and `config.json`
-  unchanged for comparisons. If shared storage is unavailable, copy the complete
-  dataset into each member's storage.
-- Use separate checkouts/environments and a unique `OUT_DIR` per experiment.
-  Never have two jobs write to or resume the same run simultaneously.
-- Record owner, Git revision (`git rev-parse HEAD`), dataset path, changed flags,
-  seed, job ID and result path in your experiment notes. Coordinate the run list
-  and budget; for example, compare seeds 0–3 under one agreed configuration.
-- Compare validation metrics first; reserve test/OOD results for final reporting.
-  Copy important checkpoints and logs off the cluster before access expires.
+Evaluation saves `evaluation.json`. Analysis saves `summary.json`, `graphs.jsonl`
+and `failed_examples.json` in its output folder. These are in shared network
+storage, not job-local `$TMPDIR`. Copy important results off the cluster before
+access expires. For a forced kill, the final timing line may be absent; use `sacct`.
 
-The batch script has been checked locally; execution on ETH requires your account,
-course allocation and cluster environment.
+Resume a **full training checkpoint**, reusing its data:
 
-## Parameters
+```bash
+DATA_DIR=/absolute/path/to/dataset OUT_DIR=/absolute/path/to/original_run \
+sbatch --account=dl_jobs scripts/cluster.sbatch train \
+    --resume /absolute/path/to/original_run/last.pt --epochs 20
+```
 
-These are the training script defaults; the launcher overrides some for the small run above.
+`--epochs` is the total target, not additional epochs. Architecture and training
+options, optimizer, scheduler and RNG are restored; a partial epoch repeats.
+Runtime data/output/device/evaluation-budget options remain configurable. A changed
+evaluation budget resets scheduler metric history. Do not resume the compact
+published inference export; retain the original full checkpoint for this purpose.
+The [model README](../models/README.md) explains loading/exporting published weights.
 
-| Flag | Script default | Purpose |
-|---|---|---|
-| `--data` | required | Dataset folder containing `train.pt` and `val.pt`; optional `test.pt`, `test_ood.pt`. |
-| `--out` | `checkpoints/fprm` | Run output folder. |
-| `--epochs` | 10 | Total number of training epochs. |
-| `--batch-size` | 16 | Graphs per training/evaluation batch. Reduce first if GPU memory runs out. |
-| `--lr` | 0.001 | AdamW learning rate. Weight decay is 0.01, except learned residual scales (0). |
-| `--dim` / `--pair-dim` | 64 / 16 | Node/pair dimensions. Pair memory grows quadratically with graph size. |
-| `--num-heads` / `--num-layers` | 4 / 2 | Attention heads (`dim` must be divisible by heads) / layers in shared RT block. |
-| `--max-iter` | 32 | Maximum loop iterations during training and default evaluation. |
-| `--n-backwards` | 4 | Loop iterations per truncated backpropagation chunk/optimizer update. |
-| `--fp-thresh` | 0.001 | Relative residual threshold for early stopping. |
-| `--eval-max-iter` | same as `--max-iter` | Override evaluation iteration budget. |
-| `--loss` | `stablemax` | `stablemax` or `softmax`. |
-| `--degree-normalize` | off | Weight vertex losses by inverse incoming degree. |
-| `--seed` | 0 | PyTorch training seed; independent of dataset generation seed. |
-| `--device` | CUDA if available, else CPU | Device, e.g. `cuda`, `cuda:0`, or `cpu`. |
-| `--resume` | none | Epoch checkpoint to continue. |
+## Reading the metrics
 
-Use `python scripts/train_fprm.py --help` and
-`python scripts/make_dataset.py --help` for all flags. Dataset flags include
-`--num`, `--num-eval`, `--n-min`, `--n-max`, `--ood-n-min`, `--ood-n-max`,
-`--p`, `--undirected`, `--family` (currently `er`), `--seed`, and `--out`.
+| Metric | Meaning |
+|---|---|
+| `pred_acc` | Exact predecessor accuracy over reachable real nodes, including source |
+| `graph_acc` | Fraction of graphs with every evaluated predecessor correct |
+| `converged` | Latent relative residual below 0.001; independent of solution accuracy |
+| `mean_steps` | Actual shared-block iterations per graph |
+| `mean_residual` / `max_residual` | Final latent-state residual statistics |
+| `valid_path_rate` | Fraction of reachable non-source targets with valid reconstructed paths |
+| `optimal_path_rate` | Fraction with valid optimal paths; invalid paths count as failures |
+| `mean_path_excess` | Mean predicted weighted cost minus optimal cost, over valid paths |
+| `mean_relative_path_excess` | Mean relative excess; `0.05` means 5% extra cost |
+| `mean_path_excess_nonoptimal` | Mean excess among only valid nonoptimal paths |
 
-For a minimal CPU smoke test and model details, see the main [README](../README.md#train-and-evaluate)
-and [FPRM notes](fprm.md).
+Path-cost metrics exclude source and unreachable targets. Invalid paths/cycles
+are counted separately and excluded from cost means; read means with validity
+coverage. Relative costs also require positive reference distance. JSON includes
+p95, maximum, conditional relative means and counts; undefined values are `null`
+(`n/a` in logs). Cost equality uses absolute/relative tolerance 1e-5 for float32
+references. Loss is averaged over training chunk updates, not a path-distance loss.
+
+Analysis groups errors by graph size, density, ER probability, reachability,
+weak connectivity and shortest-path depth, and by target hop count/in-degree.
+Categories overlap; small groups and correlated properties need cautious reading.
+Use validation to choose settings; reserve test/OOD for final reporting and compare
+several training seeds. More steps or latent convergence need not improve accuracy.
+
+Advanced tools remain separate Python entry points: `train_fprm.py`,
+`evaluate_fprm.py`, `analyze_errors.py`, `make_dataset.py`, `export_weights.py`.
+Checkpoints are loaded with pickle-based PyTorch loading; use trusted files.
+
+Official references: [ETH cluster overview](https://www.isg.inf.ethz.ch/Main/HelpClusterComputingStudentCluster),
+[job submission](https://www.isg.inf.ethz.ch/Main/HelpClusterComputingStudentClusterRunningJobs),
+[CUDA/PyTorch](https://www.isg.inf.ethz.ch/Main/HelpClusterComputingStudentClusterCuda).

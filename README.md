@@ -247,13 +247,26 @@ Start a small local run with:
 bash scripts/train_local.sh
 ```
 
+On the ETH cluster, one batch file covers the whole workflow:
+
+```bash
+mkdir -p logs
+sbatch --account=dl_jobs scripts/cluster.sbatch train
+sbatch --account=dl_jobs --time=00:10:00 scripts/cluster.sbatch evaluate
+sbatch --account=dl_jobs --time=00:10:00 scripts/cluster.sbatch analyze
+```
+
+Training defaults to our 5,000-graph, 16-iteration model with a validation-driven
+learning-rate scheduler. Evaluation and analysis default to the published best
+weights. See the [training guide](docs/training.md) for setup and overrides.
+
 From the repository root:
 
 ```bash
 python scripts/train_fprm.py --data datasets/er_8-32 --out checkpoints/first_run
 ```
 
-The training script evaluates on the validation split after each epoch, then evaluates `test.pt` and `test_ood.pt` if they exist. It saves the model, configuration, optimiser state, epoch, command-line arguments, and RNG state to `last.pt`, plus `run.json` and `metrics.jsonl`. Choose a new or empty output directory for each new run. Use `--resume path/to/last.pt --epochs TOTAL` to continue from a completed epoch; see the quickstart for resume semantics.
+The training script evaluates on the validation split after each epoch. It saves `last.pt` for resume and `best.pt` for the highest validation graph accuracy (predecessor accuracy breaks ties; exact ties retain the earlier epoch). Both contain model weights, configuration, optimiser state, epoch, arguments, and RNG state. Final `test.pt` and `test_ood.pt` evaluation uses `best.pt`. Run metadata, metrics and timings are also saved. Choose a new or empty output directory for each new run. Use `--resume path/to/last.pt --epochs TOTAL` to continue; see the quickstart for resume and iteration-budget diagnostics.
 
 A small CPU smoke test is useful to check the pipeline before a longer run:
 
@@ -271,6 +284,10 @@ Reported metrics:
 - `graph_acc`: fraction of graphs for which all evaluated predecessor predictions are correct.
 - `converged`: fraction of graphs whose latent-state residual met the fixed-point threshold. This is **not** prediction accuracy.
 - `mean_steps`: mean number of RT-block applications per graph.
+- `mean_residual` / `max_residual`: mean / maximum final relative latent-state residual over graphs.
+- `mean_path_excess` / `mean_relative_path_excess`: extra reconstructed path cost versus the optimum, averaged over valid reachable non-source paths (relative value `0.05` means 5%).
+- `valid_path_rate`: coverage of those cost means; invalid paths are counted separately.
+- `mean_path_excess_nonoptimal`: extra cost averaged only over valid nonoptimal paths. Additional cost statistics and denominators are documented in the [training guide](docs/training.md#reading-the-metrics).
 
 ## Inspect intermediate computation
 
@@ -283,7 +300,7 @@ from sssp_data import ShortestPathDataset, collate_padded
 from sssp_model import FPRMConfig, GraphFPRM
 
 checkpoint = torch.load(
-    "checkpoints/first_run/last.pt", map_location="cpu", weights_only=False
+    "checkpoints/first_run/best.pt", map_location="cpu", weights_only=False
 )
 model = GraphFPRM(FPRMConfig(**checkpoint["config"]))
 model.load_state_dict(checkpoint["model"])

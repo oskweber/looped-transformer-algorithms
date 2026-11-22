@@ -32,8 +32,11 @@ unreachable and padded vertices, as specified by the existing label conventions.
 Graph accuracy requires all those predecessor predictions to be correct.
 `converged` is the fraction passing the latent-state threshold, not accuracy.
 
-`last.pt` stores the final model, model configuration, optimizer state and command
-arguments. Choose a new output folder for each run; a nonempty folder is refused.
+`last.pt` stores the latest model, configuration, optimizer state and arguments.
+`best.pt` retains the highest validation graph accuracy, breaking ties by
+predecessor accuracy and retaining the earlier epoch on exact ties. Final test
+evaluation uses `best.pt`. Choose a new output folder for each new run, or resume
+its `last.pt`. See [training instructions](training.md) for resume and evaluation sweeps.
 The script runs on CPU or CUDA without Hydra, W&B, FlashAttention or extra packages.
 The defaults are a starting configuration, not tuned experimental settings.
 
@@ -136,7 +139,7 @@ from torch.utils.data import DataLoader
 from sssp_data import ShortestPathDataset, collate_padded
 from sssp_model import FPRMConfig, GraphFPRM
 
-checkpoint = torch.load("checkpoints/first_run/last.pt", map_location="cpu", weights_only=False)
+checkpoint = torch.load("checkpoints/first_run/best.pt", map_location="cpu", weights_only=False)
 model = GraphFPRM(FPRMConfig(**checkpoint["config"]))
 model.load_state_dict(checkpoint["model"])
 model.eval()
