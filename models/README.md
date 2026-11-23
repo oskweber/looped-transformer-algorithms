@@ -5,34 +5,52 @@ remain in git-ignored `checkpoints/` or team storage. Exported packages contain
 weights, the architecture configuration, epoch and validation metadata; they
 omit optimizer, scheduler and RNG state and are intended for inference/evaluation.
 
-The current selected model is run **4591**, `best.pt`, epoch **7**, selected by
-validation graph accuracy. Its known configuration has 13,537 parameters,
-node/pair widths 32/8, one RT layer, four heads and a 16-iteration budget.
-Its reported graph accuracy is 95.2% validation, 94.0% test and 73.5% OOD.
-These are single-seed results; test scores did not select the epoch.
+The current selected model is the improved-recipe run **`local-improved_20ep-seed2`**,
+`best.pt`, epoch **18** of 20, selected by validation graph accuracy. It has the
+same architecture as run 4591: 13,537 parameters, node/pair widths 32/8, one RT
+layer, four heads and a 16-iteration budget. It was trained on one RTX 2060 with
+the improved recipe from the [training guide](../docs/training.md#improved-training-recipe):
+cosine LR (warmup 0.1, LR 0.001 to 0.00001), EMA 0.999, fresh directed ER graphs
+each epoch with 8-24 vertices, iteration jitter 6, seed 2, 20 epochs. Validation
+and test used `er_5000_eval1000_8-16_seed0` (the cluster default dataset).
+
+Graph accuracy at 16 iterations, compared with the previous published model
+(run 4591). Probes use 256 fresh graphs per size range, generator seed 777:
+
+| Split | Run 4591 | This model |
+|---|---:|---:|
+| Validation, 8-16 vertices | 95.2% | 98.9% |
+| Test, 8-16 vertices | 94.0% | 99.0% |
+| OOD test, 20-24 vertices* | 73.5% | 93.5% |
+| Probe, 28-32 vertices | 49.2% | 87.1% |
+| Probe, 40-48 vertices | 25.8% | 67.2% |
+| Probe, 56-64 vertices | 9.0% | 39.1% |
+
+\*This model trained on up to 24 vertices, so 20-24 is not out of distribution
+for it; use the larger probes for size generalisation. These are single-seed
+results; the test and probe scores did not select the epoch. The same recipe
+gave 97.8-99.0% test graph accuracy over seeds 0-2, and the larger-graph scores
+vary more between seeds. Run 4591 remains in Git history (commit `e58cffc`).
 
 Included files:
 
-- `fprm_sssp/best.pt`: the selected inference package, 61.2 KiB.
+- `fprm_sssp/best.pt`: the selected inference package, 62.0 KiB.
 - `fprm_sssp/metadata.json`: configuration, validation scores and source/export
-  SHA256 checksums. The source hash matches the checkpoint recorded by job 4610.
+  SHA256 checksums.
 
 ## Export the selected checkpoint
 
-Run on the laptop, from the repository root:
+Run from the repository root. Train with the improved recipe (seed 2, 20 epochs),
+then export its validation-selected checkpoint:
 
 ```bash
-mkdir -p checkpoints/cluster_4591
-scp rawald@student-cluster.inf.ethz.ch:/work/courses/dl/team-24/runs/rawald/lrplateau_eval1000_4591/best.pt \
-    checkpoints/cluster_4591/best.pt
+python scripts/train_fprm.py --data datasets/er_5000_eval1000_8-16_seed0     --out checkpoints/improved_20ep/seed2 --device cuda --epochs 20 --batch-size 8     --dim 32 --pair-dim 8 --num-heads 4 --num-layers 1 --max-iter 16 --eval-max-iter 16     --n-backwards 2 --seed 2 --lr 0.001 --lr-scheduler cosine --ema 0.999     --fresh-train --train-n-max 24 --iter-jitter 6
 
-python scripts/export_weights.py --checkpoint checkpoints/cluster_4591/best.pt \
-    --out models/fprm_sssp --run-id 4591 \
-    --expected-sha256 91f568a1a1fbad835f96be79ce0839475c72be5ad38b83892b47603e9337133b
+python scripts/export_weights.py --checkpoint checkpoints/improved_20ep/seed2/best.pt     --out models/fprm_sssp --run-id local-improved_20ep-seed2     --expected-sha256 9d62d828bd8c923e799f1a674842a6e20e7b3b96fbeaae40d6462ae5db6b19c4
 ```
 
-The expected source hash was recorded by analysis job 4610 for this exact
-checkpoint. Export validates model shapes, finite values and lossless reloading.
+The expected source hash is that of the exported training checkpoint.
+Export validates model shapes, finite values and lossless reloading.
 It creates `models/fprm_sssp/best.pt` and `metadata.json`, which records the
 exported file's checksum, size, configuration and source provenance. Existing
 exports are not overwritten. Only load trusted full training checkpoints during
