@@ -1,5 +1,6 @@
 """Graph semantics, fixed-point stopping and truncated training."""
 
+import math
 import sys
 from pathlib import Path
 
@@ -8,7 +9,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from sssp_data import collate_padded, generate_examples  # noqa: E402
-from sssp_model import FPRMConfig, GraphFPRM, predecessor_loss  # noqa: E402
+from sssp_model import FPRMConfig, GraphFPRM, close_call_weights, predecessor_loss  # noqa: E402
 
 
 def small_model(**kwargs):
@@ -94,6 +95,29 @@ def test_stablemax_matches_direct_formula_and_degree_weighting():
     torch.testing.assert_close(predecessor_loss(logits, batch), expected)
     expected_degree = (per_node / batch["adj"].sum(dim=1).clamp_min(1)).sum(dim=1).mean()
     torch.testing.assert_close(predecessor_loss(logits, batch, degree_normalize=True), expected_degree)
+
+
+def test_close_call_weights_and_weighted_loss():
+    # 0 -> 1 (0.5), 0 -> 2 (0.3), 2 -> 1 (0.21): vertex 1 has candidates 0.5 and 0.51.
+    adj = torch.zeros(1, 4, 4, dtype=torch.bool)
+    weight = torch.zeros(1, 4, 4)
+    for u, v, w in ((0, 1, 0.5), (0, 2, 0.3), (2, 1, 0.21)):
+        adj[0, u, v], weight[0, u, v] = True, w
+    batch = dict(adj=adj, weight=weight, dist=torch.tensor([[0.0, 0.5, 0.3, float("inf")]]),
+                 node_mask=torch.ones(1, 4, dtype=torch.bool),
+                 reachable=torch.tensor([[True, True, True, False]]), pred=torch.tensor([[0, 0, 0, 3]]))
+    weights = close_call_weights(batch, strength=3.0, scale=0.05)
+    torch.testing.assert_close(weights[0, 1], torch.tensor(1 + 3 * math.exp(-0.01 / 0.05), dtype=torch.float64))
+    assert abs(weights[0, 2].item() - 1) < 1e-12  # a single candidate is never a close call
+    logits = torch.randn(1, 4, 4, dtype=torch.float64)
+    torch.testing.assert_close(predecessor_loss(logits, batch, node_weight=torch.ones(1, 4)),
+                               predecessor_loss(logits, batch))
+    valid = batch["reachable"][0]
+    per_node = torch.stack([predecessor_loss(logits, dict(batch, reachable=torch.eye(4, dtype=torch.bool)[v][None]))
+                            for v in range(3)])
+    expected = (per_node * weights[0, :3]).sum() / weights[0, :3].sum()
+    assert valid[:3].all()
+    torch.testing.assert_close(predecessor_loss(logits, batch, node_weight=weights), expected)
 
 
 def test_truncated_training_updates_parameters_without_retaining_old_graph():
