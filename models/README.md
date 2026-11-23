@@ -32,6 +32,43 @@ results; the test and probe scores did not select the epoch. The same recipe
 gave 97.8-99.0% test graph accuracy over seeds 0-2, and the larger-graph scores
 vary more between seeds. Run 4591 remains in Git history (commit `e58cffc`).
 
+### Size-generalisation sweep
+
+To decide whether to keep this model, 33 checkpoints were compared on 2,000
+fresh directed ER graphs per size range (generator seed 2026, not used for
+training or earlier selection). The checkpoints were run 4591, `best.pt` and
+`last.pt` of the six improved-recipe runs (10 and 20 epochs, seeds 0-2), and
+every epoch of a warm-restart continuation of this run (`--restart-lr 3e-4`,
+epochs 21-40). The table shows graph accuracy at 16 iterations; the OOD mean
+averages the seven ranges above the 24-vertex training maximum:
+
+| Checkpoint | Test 8-16 | 25-32 | 33-40 | 41-48 | 49-56 | 57-64 | 65-80 | 81-100 | OOD mean |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **This model (20 epochs, seed 2, epoch 18)** | **99.0%** | 87.0% | **77.2%** | 64.4% | 55.2% | 42.3% | **24.8%** | **10.2%** | **51.6%** |
+| Warm restart, epoch 28 | 98.3% | 83.5% | 75.2% | **65.5%** | **57.7%** | **44.0%** | 24.4% | 8.8% | 51.3% |
+| Warm restart, epoch 25 (its `best.pt`) | 98.7% | 83.0% | 73.5% | 63.1% | 56.6% | 40.4% | 21.5% | 7.3% | 49.3% |
+| Same run, epoch 20 (`last.pt`) | 99.0% | 87.1% | 75.8% | 63.9% | 52.4% | 36.2% | 19.2% | 7.2% | 48.8% |
+| Best other seed (20 epochs, seed 1, epoch 20) | 97.3% | 82.9% | 69.7% | 54.6% | 42.6% | 28.7% | 16.4% | 5.5% | 42.9% |
+| Warm restart, epochs 30-40 | 98.1-99.0% | | | | | | | | 31.1-41.0% |
+| Run 4591 (previous model) | 94.0% | 54.6% | 37.4% | 22.5% | 14.5% | 7.5% | 3.4% | 0.3% | 20.0% |
+
+This model ranks first. Epoch 28 is a statistical tie on the OOD mean but is
+worse in distribution (98.3% test, 90.9% vs 93.4% on 20-24 vertices). The warm
+restart lowered accuracy on large graphs after epoch 29 while validation stayed
+at 98-99%. Validation on 8-16 vertices therefore does not track size
+generalisation. Per-vertex predecessor accuracy stays at about 98% on the OOD
+ranges, so graph accuracy falls mainly because larger graphs have more vertices
+that must all be correct. Reproduce or extend the sweep (results are cached per
+checkpoint):
+
+```bash
+git show e58cffc:models/fprm_sssp/best.pt > checkpoints/run4591_best.pt
+python scripts/ood_sweep.py models/fprm_sssp/best.pt checkpoints/run4591_best.pt \
+    checkpoints/improved*/seed*/best.pt checkpoints/improved*/seed*/last.pt \
+    checkpoints/improved_40ep_restart_saved/seed2/epoch_*.pt \
+    --test datasets/er_5000_eval1000_8-16_seed0/test.pt --out checkpoints/comparison/ood_sweep.json
+```
+
 Included files:
 
 - `fprm_sssp/best.pt`: the selected inference package, 62.0 KiB.

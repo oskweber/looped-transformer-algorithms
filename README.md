@@ -192,6 +192,7 @@ Bellman-Ford traces, Dijkstra settle order, distances, and hop counts are genera
 | `sssp_model/_fixed_point.py` | Fixed-point solver adapted from upstream FPRM. |
 | `sssp_model/loss.py` | Predecessor prediction loss. |
 | `scripts/train_fprm.py` | Training and evaluation entry point. |
+| `scripts/ood_sweep.py` | Rank checkpoints on fresh graphs of increasing size (size generalisation); results in [`models/README.md`](models/README.md#size-generalisation-sweep). |
 | `tests/` | Tests for labels, masking, model behaviour, and solver integration. |
 | `docs/fprm.md` | Detailed model equations, solver details, training, and adaptation notes. |
 | `docs/images/` | Architecture diagrams. |
