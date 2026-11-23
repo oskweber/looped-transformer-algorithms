@@ -313,7 +313,7 @@ def test_improved_recipe_resumes_exactly(tmp_path):
              "--max-iter", "4", "--n-backwards", "1", "--lr-scheduler", "cosine",
              "--ema", "0.9", "--iter-jitter", "2", "--fresh-train",
              "--graphs-per-epoch", "6", "--train-n-min", "3", "--train-n-max", "7",
-             "--schedule-epochs", "3", *map(str, extra)],
+             "--train-p", "0.3", "0.6", "--close-call-weight", "3", "--schedule-epochs", "3", *map(str, extra)],
             cwd=root, env={**os.environ, "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"},
             capture_output=True, text=True, check=True,
         )
@@ -336,6 +336,7 @@ def test_improved_recipe_resumes_exactly(tmp_path):
         torch.testing.assert_close(best["model"][name], best["ema"][name], rtol=0, atol=0)
     run_args = json.loads((full / "run.json").read_text())["args"]
     assert (run_args["train_n_min"], run_args["train_n_max"], run_args["graphs_per_epoch"]) == (3, 7, 6)
+    assert run_args["train_p"] == [0.3, 0.6]
 
 
 def test_cosine_warm_restart_and_its_resume(tmp_path):

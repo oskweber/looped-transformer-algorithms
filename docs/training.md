@@ -95,7 +95,9 @@ gave steadier training and better size generalisation:
 |---|---|
 | `--lr-scheduler cosine` | Linear warmup (`--warmup-frac`, default 0.1) then cosine decay to `--min-lr`, stepped once per batch. The horizon is `--schedule-epochs` (default `--epochs`) and is kept on resume. |
 | `--ema 0.999` | Keeps an exponential moving average of the weights. Validation, `best.pt` (`model`) and final test use the EMA weights; `last.pt` stores both (`model`, `ema`). |
-| `--fresh-train` | Generates new, reproducible directed ER graphs every epoch instead of reusing `train.pt`. `--graphs-per-epoch`, `--train-n-min`, `--train-n-max` default to the dataset's size and `config.json`. |
+| `--fresh-train` | Generates new, reproducible directed ER graphs every epoch instead of reusing `train.pt`. `--graphs-per-epoch`, `--train-n-min`, `--train-n-max`, `--train-p` default to the dataset's size and `config.json`. |
+| `--train-p 0.1 0.2 0.3 0.45 0.6` | With `--fresh-train`, the ER edge probabilities to sample training graphs from. Denser training graphs help larger test graphs, see below. |
+| `--close-call-weight 3` | Weighs each vertex's loss by `1 + 3·exp(-gap/0.05)`, where `gap` is the difference between its two shortest incoming candidate paths. Almost all errors on large graphs are such close calls. |
 | `--iter-jitter 6` | Trains each batch with a loop length drawn from `max-iter ± 6`; evaluation keeps `--eval-max-iter`. |
 
 On the CPU runs, cosine LR alone raised mean graph accuracy on 20–24 vertex
@@ -112,6 +114,35 @@ done
 With `--train-n-max 24`, the default 20–24 OOD split overlaps the training
 sizes; evaluate a larger split (for example 28–32) for size generalisation.
 Larger graphs cost about 1.6× the training time.
+
+### Denser training graphs and close-call weighting
+
+Almost every error on large graphs is a close call: a vertex whose two best
+incoming paths differ by less than about 0.05. With a fixed edge probability,
+larger graphs have more in-neighbours, so close calls become much more common.
+Training on denser graphs (`--train-p`) and up-weighting close calls
+(`--close-call-weight`) targets this without changing the model.
+
+CPU runs, 3 seeds each, trained on 8–16 vertices with fresh graphs, cosine LR and
+loop jitter (dim 32, 1 layer, 16 iterations); mean graph accuracy:
+
+| Training | 20–24 vertices | 28–32 vertices |
+|---|---|---|
+| p in {0.1, 0.2, 0.3} | 0.69 | 0.43 |
+| `--train-p 0.1 0.2 0.3 0.45 0.6` | 0.81 | 0.56 |
+| ... plus `--close-call-weight 3` | 0.82 | 0.64 |
+
+Neither option helps large *sparse* graphs whose degree matches training
+(48–64 vertices at p/4 stays near 0.5), and 48–64 vertices at the training p
+remain below 0.1. Confirm on the cluster with several seeds:
+
+```bash
+for seed in 0 1 2; do
+  sbatch --account=dl_jobs --time=02:30:00 scripts/cluster.sbatch train --seed "$seed" \
+      --lr-scheduler cosine --fresh-train --iter-jitter 4 \
+      --train-p 0.1 0.2 0.3 0.45 0.6 --close-call-weight 3
+done
+```
 
 ## Change an experiment
 
@@ -135,7 +166,7 @@ Important training flags: `--dim`, `--pair-dim`, `--num-heads`, `--num-layers`,
 `--lr`, `--lr-scheduler`, `--lr-factor`, `--lr-patience`, `--min-lr`, `--seed`,
 `--fp-thresh`, `--loss`, `--degree-normalize`, and the improved-recipe flags
 `--warmup-frac`, `--schedule-epochs`, `--ema`, `--fresh-train`, `--graphs-per-epoch`,
-`--train-n-min`, `--train-n-max` and `--iter-jitter`. `dim` must be divisible by heads.
+`--train-n-min`, `--train-n-max`, `--train-p`, `--close-call-weight` and `--iter-jitter`. `dim` must be divisible by heads.
 Increasing loop depth with the same chunk length also increases optimizer updates.
 
 Environment overrides: `TEAM_DIR` (other teams), `DATA_DIR`, `OUT_DIR`,

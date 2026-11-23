@@ -14,7 +14,7 @@ from torch.utils.data import DataLoader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from sssp_data import RandomShortestPathDataset, ShortestPathDataset, collate_padded  # noqa: E402
-from sssp_model import FPRMConfig, GraphFPRM, predecessor_loss  # noqa: E402
+from sssp_model import FPRMConfig, GraphFPRM, close_call_weights, predecessor_loss  # noqa: E402
 from sssp_model.path_metrics import PathCostMetrics, batch_path_metrics  # noqa: E402
 from sssp_model.monitor import StepLogger, make_probe_sets, parse_sizes, run_probe  # noqa: E402
 
@@ -140,7 +140,13 @@ def main():
     parser.add_argument("--graphs-per-epoch", type=int, default=None, help="--fresh-train only; default len(train.pt)")
     parser.add_argument("--train-n-min", type=int, default=None, help="--fresh-train only; default from config.json")
     parser.add_argument("--train-n-max", type=int, default=None, help="--fresh-train only; default from config.json")
+    parser.add_argument("--train-p", type=float, nargs="+", default=None,
+                        help="--fresh-train only: ER edge probabilities to sample from; default from config.json. "
+                             "Denser graphs than the test set (e.g. 0.1 0.2 0.3 0.45 0.6) help larger graphs")
     parser.add_argument("--degree-normalize", action="store_true")
+    parser.add_argument("--close-call-weight", type=float, default=0.0,
+                        help="extra loss weight on vertices whose two best incoming paths differ by less "
+                             "than about 0.05 (weight 1 + value * exp(-gap / 0.05)); 0 disables, 3 tested")
     parser.add_argument("--loss", choices=("stablemax", "softmax"), default="stablemax")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--seed", type=int, default=0)
@@ -199,6 +205,8 @@ def main():
         parser.error("probe-max-iter must be positive")
     if not 0 <= args.ema < 1:
         parser.error("ema must lie in [0, 1)")
+    if args.close_call_weight < 0:
+        parser.error("--close-call-weight must be non-negative")
     if not 0 <= args.iter_jitter < args.max_iter:
         parser.error("require 0 <= iter-jitter < max-iter")
     if args.out.exists() and any(args.out.iterdir()):
@@ -221,11 +229,15 @@ def main():
         args.graphs_per_epoch = args.graphs_per_epoch or len(train)
         args.train_n_min = args.train_n_min or data_config.get("n_min", min(sizes))
         args.train_n_max = args.train_n_max or data_config.get("n_max", max(sizes))
-        args.train_p = data_config.get("p", [0.1, 0.2, 0.3])
+        args.train_p = args.train_p or data_config.get("p", [0.1, 0.2, 0.3])
         if data_config.get("undirected") or data_config.get("family", "er") != "er":
             parser.error("--fresh-train supports the default directed ER generator only")
         if args.graphs_per_epoch < 1 or not 1 <= args.train_n_min <= args.train_n_max:
             parser.error("require graphs-per-epoch >= 1 and 1 <= train-n-min <= train-n-max")
+        if not all(0 <= p <= 1 for p in args.train_p):
+            parser.error("--train-p values must lie in [0, 1]")
+    elif args.train_p is not None:
+        parser.error("--train-p requires --fresh-train")
     batches_per_epoch = math.ceil((args.graphs_per_epoch if args.fresh_train else len(train)) / args.batch_size)
     val_loader = DataLoader(val, batch_size=args.batch_size, collate_fn=collate_padded)
 
@@ -356,10 +368,13 @@ def main():
             loop_length = None
             if args.iter_jitter:
                 loop_length = config.max_iter + int(torch.randint(-args.iter_jitter, args.iter_jitter + 1, ()))
+            node_weight = (close_call_weights(batch, args.close_call_weight)
+                           if args.close_call_weight else None)
             for chunk, output in enumerate(model.training_steps(batch, max_iter=loop_length)):
                 optimizer.zero_grad(set_to_none=True)
                 loss = predecessor_loss(output["logits"], batch, output["active"],
-                                        degree_normalize=args.degree_normalize, loss_type=args.loss)
+                                        degree_normalize=args.degree_normalize, loss_type=args.loss,
+                                        node_weight=node_weight)
                 loss.backward()
                 grad_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
                 optimizer.step()
