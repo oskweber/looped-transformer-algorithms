@@ -123,6 +123,10 @@ def main():
     parser.add_argument("--warmup-frac", type=float, default=0.1, help="cosine warmup share of all batches")
     parser.add_argument("--schedule-epochs", type=int, default=None,
                         help="cosine horizon in epochs (default --epochs); fixed at the first run, kept on resume")
+    parser.add_argument("--restart-lr", type=float, default=None,
+                        help="cosine + --resume only: warm restart with a new warmup (--warmup-frac) and cosine "
+                             "decay from this peak to min-lr until --schedule-epochs (default --epochs); "
+                             "kept on later resumes")
     parser.add_argument("--lr-factor", type=float, default=0.5, help="plateau learning-rate multiplier")
     parser.add_argument("--lr-patience", type=int, default=1, help="allowed epochs without improved val graph_acc")
     parser.add_argument("--min-lr", type=float, default=1e-5)
@@ -165,9 +169,14 @@ def main():
         checkpoint = torch.load(args.resume, map_location="cpu", weights_only=False)
         runtime_options = {"data", "out", "epochs", "device", "eval_max_iter", "resume", "log_every",
                            "probe_every", "probe_sizes", "probe_graphs", "probe_max_iter"}
+        requested_restart, requested_horizon = args.restart_lr, args.schedule_epochs
         for key, value in checkpoint["args"].items():
             if key not in runtime_options:
                 setattr(args, key, value)
+        if requested_restart is not None and requested_restart != checkpoint["args"].get("restart_lr"):
+            # A new warm restart from this checkpoint replaces any earlier one.
+            args.restart_lr, args.restart_epoch = requested_restart, None
+            args.restart_until = requested_horizon  # optional --schedule-epochs: restart horizon
     if min(args.epochs, args.batch_size) < 1 or args.lr <= 0:
         parser.error("epochs, batch-size and lr must be positive")
     if args.eval_max_iter is not None and args.eval_max_iter < 1:
@@ -180,6 +189,14 @@ def main():
         parser.error("require 0 <= warmup-frac < 1 and 0 < min-lr <= lr")
     if args.schedule_epochs is None:
         args.schedule_epochs = args.epochs
+    if args.restart_lr is not None:
+        if checkpoint is None or args.lr_scheduler != "cosine" or not 0 < args.min_lr <= args.restart_lr:
+            parser.error("--restart-lr requires --resume, --lr-scheduler cosine and 0 < min-lr <= restart-lr")
+        if getattr(args, "restart_epoch", None) is None:  # first restart; later resumes keep its span
+            args.restart_epoch = checkpoint["epoch"]
+            args.restart_until = getattr(args, "restart_until", None) or args.epochs
+            if args.restart_until <= args.restart_epoch:
+                parser.error("restart horizon (--schedule-epochs or --epochs) must exceed the checkpoint epoch")
     if args.schedule_epochs < 1:
         parser.error("schedule-epochs must be positive")
     if min(args.log_every, args.probe_every) < 0 or args.probe_graphs < 1:
@@ -257,7 +274,22 @@ def main():
         optimizer.load_state_dict(checkpoint["optimizer"])
         if ema is not None:
             ema.load_state_dict(checkpoint.get("ema", checkpoint["model"]))
-        if args.lr_scheduler == "cosine" and checkpoint.get("scheduler") is not None:
+        if args.restart_lr is not None:
+            # Warm restart: fresh warmup + cosine from restart_lr over the epochs after restart_epoch.
+            saved_lrs = [group["lr"] for group in optimizer.param_groups]
+            for group in optimizer.param_groups:
+                group["initial_lr"] = args.restart_lr
+            total_steps = (args.restart_until - args.restart_epoch) * batches_per_epoch
+            scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, warmup_cosine(
+                total_steps, round(args.warmup_frac * total_steps), args.min_lr / args.restart_lr))
+            if checkpoint["epoch"] > args.restart_epoch and checkpoint.get("scheduler") is not None:
+                scheduler.load_state_dict(checkpoint["scheduler"])
+                for group, lr in zip(optimizer.param_groups, saved_lrs):
+                    group["lr"] = lr  # mid-restart resume: keep the saved schedule position
+            else:
+                print(f"warm restart: lr {args.restart_lr:g} -> {args.min_lr:g} over epochs "
+                      f"{args.restart_epoch + 1}-{args.restart_until}", flush=True)
+        elif args.lr_scheduler == "cosine" and checkpoint.get("scheduler") is not None:
             scheduler.load_state_dict(checkpoint["scheduler"])
         elif scheduler is not None and checkpoint.get("scheduler") is not None:
             previous_budget = checkpoint["args"].get("eval_max_iter") or checkpoint["config"]["max_iter"]
