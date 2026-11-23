@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from sssp_data import RandomShortestPathDataset, ShortestPathDataset, collate_padded  # noqa: E402
 from sssp_model import FPRMConfig, GraphFPRM, predecessor_loss  # noqa: E402
 from sssp_model.path_metrics import PathCostMetrics, batch_path_metrics  # noqa: E402
+from sssp_model.monitor import StepLogger, make_probe_sets, parse_sizes, run_probe  # noqa: E402
 
 
 def to_device(batch, device):
@@ -140,12 +141,24 @@ def main():
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--resume", type=Path, help="resume an epoch checkpoint; restores saved training options")
+    monitor = parser.add_argument_group("live monitoring (scripts/dashboard.py)")
+    monitor.add_argument("--log-every", type=int, default=20,
+                         help="write a steps.jsonl row every N optimizer updates; 0 disables")
+    monitor.add_argument("--probe-every", type=int, default=1,
+                         help="per-iteration probe every N epochs into probe.jsonl; 0 disables")
+    monitor.add_argument("--probe-sizes", default=None,
+                         help="comma-separated node ranges, e.g. 8-16,20-24,28-32,40-48 "
+                              "(default: validation range plus 20-24,28-32,40-48)")
+    monitor.add_argument("--probe-graphs", type=int, default=64, help="graphs per probe size range")
+    monitor.add_argument("--probe-max-iter", type=int, default=None,
+                         help="probe loop length (default: twice the evaluation budget)")
     args = parser.parse_args()
     checkpoint = None
     if args.resume is not None:
         # Checkpoints contain optimiser state and argparse Paths; load trusted files only.
         checkpoint = torch.load(args.resume, map_location="cpu", weights_only=False)
-        runtime_options = {"data", "out", "epochs", "device", "eval_max_iter", "resume"}
+        runtime_options = {"data", "out", "epochs", "device", "eval_max_iter", "resume", "log_every",
+                           "probe_every", "probe_sizes", "probe_graphs", "probe_max_iter"}
         for key, value in checkpoint["args"].items():
             if key not in runtime_options:
                 setattr(args, key, value)
@@ -163,6 +176,10 @@ def main():
         args.schedule_epochs = args.epochs
     if args.schedule_epochs < 1:
         parser.error("schedule-epochs must be positive")
+    if min(args.log_every, args.probe_every) < 0 or args.probe_graphs < 1:
+        parser.error("require log-every >= 0, probe-every >= 0 and probe-graphs >= 1")
+    if args.probe_max_iter is not None and args.probe_max_iter < 1:
+        parser.error("probe-max-iter must be positive")
     if not 0 <= args.ema < 1:
         parser.error("ema must lie in [0, 1)")
     if not 0 <= args.iter_jitter < args.max_iter:
@@ -249,6 +266,23 @@ def main():
     print(f"device={args.device} parameters={sum(p.numel() for p in model.parameters()):,}")
     print(f"checkpoint after each completed epoch: {(args.out / 'last.pt').resolve()}", flush=True)
     eval_limit = args.eval_max_iter or config.max_iter
+    step_logger = probe_sets = None
+    if args.log_every:
+        step_logger = StepLogger(args.out / "steps.jsonl", args.log_every, batches_per_epoch, args.device)
+    if args.probe_every:
+        config_path = args.data / "config.json"
+        data_config = json.loads(config_path.read_text()) if config_path.exists() else {}
+        val_sizes = [record["n"] for record in val.records]
+        sizes = args.probe_sizes or f"{min(val_sizes)}-{max(val_sizes)},20-24,28-32,40-48"
+        try:
+            sizes = parse_sizes(sizes)
+        except ValueError as error:
+            parser.error(f"--probe-sizes: {error}")
+        probe_sets = make_probe_sets(sizes, args.probe_graphs, data_config.get("p", [0.1, 0.2, 0.3]),
+                                     directed=not data_config.get("undirected", False))
+        probe_limit = args.probe_max_iter or 2 * eval_limit
+        print(f"probe: {', '.join(probe_sets)} x {args.probe_graphs} graphs, {probe_limit} iterations "
+              f"-> {args.out / 'probe.jsonl'}", flush=True)
     best_validation = None
     if checkpoint is not None:
         candidates = [checkpoint]
@@ -285,22 +319,28 @@ def main():
         loss_sum = updates = 0
         train_loader = DataLoader(training_data(args, train, epoch), batch_size=args.batch_size,
                                   shuffle=True, collate_fn=collate_padded)
-        for batch in train_loader:
+        for batch_index, batch in enumerate(train_loader, start=1):
             batch = to_device(batch, args.device)
             loop_length = None
             if args.iter_jitter:
                 loop_length = config.max_iter + int(torch.randint(-args.iter_jitter, args.iter_jitter + 1, ()))
-            for output in model.training_steps(batch, max_iter=loop_length):
+            for chunk, output in enumerate(model.training_steps(batch, max_iter=loop_length)):
                 optimizer.zero_grad(set_to_none=True)
                 loss = predecessor_loss(output["logits"], batch, output["active"],
                                         degree_normalize=args.degree_normalize, loss_type=args.loss)
                 loss.backward()
-                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                grad_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
                 optimizer.step()
                 if ema is not None:
                     update_ema(ema, model, args.ema)
                 loss_sum += loss.item()
                 updates += 1
+                if step_logger is not None:
+                    step_logger.update(loss.item(), grad_norm.item(), chunk)
+            if step_logger is not None:
+                step_logger.end_batch(epoch, batch_index, batch["source"].shape[0],
+                                      (epoch - 1) * batches_per_epoch + batch_index,
+                                      optimizer.param_groups[0]["lr"])
             if args.lr_scheduler == "cosine":
                 scheduler.step()
         if device.type == "cuda":
@@ -344,6 +384,9 @@ def main():
                                   "val_metrics": metrics, "is_best": improved,
                                   "lr": epoch_lr, "next_lr": next_lr,
                                   "train_seconds": train_seconds, "val_seconds": val_seconds}) + "\n")
+        if probe_sets is not None and (epoch % args.probe_every == 0 or epoch == args.epochs):
+            run_probe(evaluated, probe_sets, args.device, probe_limit, epoch, args.out / "probe.jsonl",
+                      train_iters=config.max_iter)
 
     # Evaluate held-out splits once, after training. They never select parameters.
     best = torch.load(args.out / "best.pt", map_location="cpu", weights_only=False)

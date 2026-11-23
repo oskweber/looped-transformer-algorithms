@@ -144,6 +144,50 @@ The wrapper's automatic generation uses the graph sizes above. For other graph
 families/sizes, use `make_dataset.py` and the Python entry points directly.
 Request a longer Slurm `--time` for longer training. Defaults are starting points.
 
+## Watch training live
+
+Training writes two extra logs into its run folder, and `scripts/dashboard.py`
+shows them in the browser while the run is going. The dashboard uses only the
+Python standard library, so nothing else needs installing:
+
+```bash
+# terminal 1: train as usual (local runs go to checkpoints/local_<timestamp>)
+bash scripts/train_local.sh
+# terminal 2: serve every run below checkpoints/, then open http://127.0.0.1:8050
+python scripts/dashboard.py checkpoints/
+```
+
+The page refreshes every 5 seconds. Tick several runs to overlay their loss,
+learning rate, gradient norm and validation curves. The size and iteration panels
+show the first ticked run.
+
+| Panel | Source |
+|---|---|
+| Status tiles: epoch, batch, ETA, best validation, throughput, peak GPU memory | `steps.jsonl`, `metrics.jsonl` |
+| Training loss, learning rate, gradient norm before clipping | `steps.jsonl`, one row per `--log-every` updates (default 20) |
+| Loss vs. loop iteration: mean loss of each truncated-backprop chunk, for a few epochs | `steps.jsonl` |
+| Validation graph/predecessor accuracy, optimal-path rate, residual (ring = `best.pt`) | `metrics.jsonl` |
+| Graph accuracy by graph size, at the training loop length and at the probe length | `probe.jsonl` |
+| Accuracy, changed predecessors, residual and converged share vs. loop iteration, with an epoch slider | `probe.jsonl` |
+| Held-out test/OOD table and configuration | `metrics.jsonl`, `run.json` |
+
+The **probe** runs after every `--probe-every` epochs (default 1; 0 turns it off).
+It uses fixed graphs generated from its own seed, never the dataset splits, and it
+never selects checkpoints. It runs on the EMA weights when `--ema` is set, without
+early stopping, for `--probe-max-iter` iterations (default twice the evaluation
+budget). `--probe-sizes` sets the node ranges (default: the validation range plus
+`20-24,28-32,40-48`) and `--probe-graphs` the graphs per range (default 64). With the
+small local model it adds about 4 seconds per epoch on a 4-core CPU, less on a GPU.
+It runs under a separate RNG stream, so training results are identical with and
+without it. Logging and probe options can
+be changed when resuming.
+
+For a cluster job, start the dashboard on the login node with the run folder
+(for example `python scripts/dashboard.py $TEAM_DIR/runs/$USER`) and forward the
+port from your laptop with `ssh -L 8050:127.0.0.1:8050 YOUR_ETH_USERNAME@student-cluster.inf.ethz.ch`.
+Use `--port` if 8050 is taken. The server listens only on localhost unless you
+pass `--host 0.0.0.0`.
+
 ## Logs, results and resume
 
 All three tasks use **`logs/sssp-JOB_ID.out`** plus
@@ -166,6 +210,7 @@ Default results: `$TEAM_DIR/runs/$USER/TASK_JOB_ID`. Training saves:
   earlier epoch. Final test/OOD evaluation loads this checkpoint.
 - `run.json`, `metrics.jsonl`, `timing.jsonl`: settings, metrics, learning rates
   and Python training/validation/total seconds.
+- `steps.jsonl`, `probe.jsonl`: live-monitoring logs for `scripts/dashboard.py`.
 
 Evaluation saves `evaluation.json`. Analysis saves `summary.json`, `graphs.jsonl`
 and `failed_examples.json` in its output folder. These are in shared network
@@ -215,7 +260,7 @@ Categories overlap; small groups and correlated properties need cautious reading
 Use validation to choose settings; reserve test/OOD for final reporting and compare
 several training seeds. More steps or latent convergence need not improve accuracy.
 
-Advanced tools remain separate Python entry points: `train_fprm.py`,
+Advanced tools remain separate Python entry points: `train_fprm.py`, `dashboard.py`,
 `evaluate_fprm.py`, `analyze_errors.py`, `make_dataset.py`, `export_weights.py`.
 Checkpoints are loaded with pickle-based PyTorch loading; use trusted files.
 
