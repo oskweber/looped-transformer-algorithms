@@ -145,6 +145,9 @@ def main():
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--resume", type=Path, help="resume an epoch checkpoint; restores saved training options")
+    parser.add_argument("--save-every", type=int, default=0,
+                        help="also keep epoch_NNN.pt every N epochs (evaluated/EMA weights under 'model', "
+                             "like best.pt); 0 disables")
     monitor = parser.add_argument_group("live monitoring (scripts/dashboard.py)")
     monitor.add_argument("--log-every", type=int, default=20,
                          help="write a steps.jsonl row every N optimizer updates; 0 disables")
@@ -162,7 +165,7 @@ def main():
         # Checkpoints contain optimiser state and argparse Paths; load trusted files only.
         checkpoint = torch.load(args.resume, map_location="cpu", weights_only=False)
         runtime_options = {"data", "out", "epochs", "device", "eval_max_iter", "resume", "log_every",
-                           "probe_every", "probe_sizes", "probe_graphs", "probe_max_iter"}
+                           "probe_every", "probe_sizes", "probe_graphs", "probe_max_iter", "save_every"}
         requested_restart, requested_horizon = args.restart_lr, args.schedule_epochs
         for key, value in checkpoint["args"].items():
             if key not in runtime_options:
@@ -193,8 +196,8 @@ def main():
                 parser.error("restart horizon (--schedule-epochs or --epochs) must exceed the checkpoint epoch")
     if args.schedule_epochs < 1:
         parser.error("schedule-epochs must be positive")
-    if min(args.log_every, args.probe_every) < 0 or args.probe_graphs < 1:
-        parser.error("require log-every >= 0, probe-every >= 0 and probe-graphs >= 1")
+    if min(args.log_every, args.probe_every, args.save_every) < 0 or args.probe_graphs < 1:
+        parser.error("require log-every >= 0, probe-every >= 0, save-every >= 0 and probe-graphs >= 1")
     if args.probe_max_iter is not None and args.probe_max_iter < 1:
         parser.error("probe-max-iter must be positive")
     if not 0 <= args.ema < 1:
@@ -409,6 +412,8 @@ def main():
             # best.pt's "model" holds the evaluated (EMA) weights for evaluate/export scripts.
             save_checkpoint(dict(checkpoint, model=evaluated.state_dict()), args.out / "best.pt")
             print(f"best.pt updated: epoch={epoch}", flush=True)
+        if args.save_every and epoch % args.save_every == 0:
+            save_checkpoint(dict(checkpoint, model=evaluated.state_dict()), args.out / f"epoch_{epoch:03d}.pt")
         # Keep previous checkpoints intact if saving is interrupted.
         save_checkpoint(checkpoint, args.out / "last.pt")
         with (args.out / "metrics.jsonl").open("a") as log:

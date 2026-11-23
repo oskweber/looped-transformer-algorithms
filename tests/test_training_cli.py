@@ -363,7 +363,12 @@ def test_cosine_warm_restart_and_its_resume(tmp_path):
     result = run(full, 3, "--resume", base / "last.pt", "--restart-lr", "5e-4")
     assert "warm restart: lr 0.0005 -> 1e-05 over epochs 2-3" in result.stdout
     run(split, 2, "--resume", base / "last.pt", "--restart-lr", "5e-4", "--schedule-epochs", "3")
-    run(split, 3, "--resume", split / "last.pt")  # restart span is restored, not re-applied
+    run(split, 3, "--resume", split / "last.pt", "--save-every", "1")  # restart span is restored
+    assert sorted(path.name for path in split.glob("epoch_*.pt")) == ["epoch_003.pt"]
+    snapshot = torch.load(split / "epoch_003.pt", weights_only=False)
+    assert snapshot["epoch"] == 3
+    for name in snapshot["ema"]:  # evaluated (EMA) weights under "model", like best.pt
+        torch.testing.assert_close(snapshot["model"][name], snapshot["ema"][name], rtol=0, atol=0)
     expected = torch.load(full / "last.pt", weights_only=False)
     actual = torch.load(split / "last.pt", weights_only=False)
     assert expected["scheduler"]["base_lrs"] == [5e-4, 5e-4]

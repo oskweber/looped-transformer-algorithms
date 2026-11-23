@@ -208,6 +208,9 @@ Default results: `$TEAM_DIR/runs/$USER/TASK_JOB_ID`. Training saves:
 - `last.pt`: latest completed epoch; full state for resume, including scheduler/RNG.
 - `best.pt`: highest validation `graph_acc`, then `pred_acc`; exact ties keep the
   earlier epoch. Final test/OOD evaluation loads this checkpoint.
+- `epoch_NNN.pt` (only with `--save-every N`): a snapshot every N epochs in
+  `best.pt` format (evaluated/EMA weights under `model`), for comparing epochs
+  afterwards, e.g. on larger graphs. About 200 KB each; resume from `last.pt`.
 - `run.json`, `metrics.jsonl`, `timing.jsonl`: settings, metrics, learning rates
   and Python training/validation/total seconds.
 - `steps.jsonl`, `probe.jsonl`: live-monitoring logs for `scripts/dashboard.py`.
