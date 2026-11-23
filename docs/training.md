@@ -225,6 +225,17 @@ sbatch --account=dl_jobs scripts/cluster.sbatch train \
     --resume /absolute/path/to/original_run/last.pt --epochs 20
 ```
 
+To continue a finished cosine run with a **warm restart** (a new warmup and cosine
+decay instead of staying at `--min-lr`), add `--restart-lr PEAK`. It decays to
+`--min-lr` by `--schedule-epochs` (default `--epochs`) and is kept on later resumes.
+The published model continues this way, for example:
+
+```bash
+python scripts/train_fprm.py --data datasets/er_5000_eval1000_8-16_seed0 \
+    --out checkpoints/improved_40ep_restart/seed2 --device cuda \
+    --resume checkpoints/improved_20ep/seed2/last.pt --epochs 40 --restart-lr 3e-4
+```
+
 `--epochs` is the total target, not additional epochs. Architecture and training
 options, optimizer, scheduler and RNG are restored; a partial epoch repeats.
 Runtime data/output/device/evaluation-budget options remain configurable. A changed

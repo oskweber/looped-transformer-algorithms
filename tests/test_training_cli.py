@@ -336,3 +336,39 @@ def test_improved_recipe_resumes_exactly(tmp_path):
         torch.testing.assert_close(best["model"][name], best["ema"][name], rtol=0, atol=0)
     run_args = json.loads((full / "run.json").read_text())["args"]
     assert (run_args["train_n_min"], run_args["train_n_max"], run_args["graphs_per_epoch"]) == (3, 7, 6)
+
+
+def test_cosine_warm_restart_and_its_resume(tmp_path):
+    """--restart-lr starts a new warmup + cosine after resume; resuming the restarted run is exact."""
+    root = Path(__file__).resolve().parents[1]
+    data = tmp_path / "data"
+    data.mkdir()
+    for i, split in enumerate(("train", "val", "test", "test_ood")):
+        torch.save(generate_examples(4, 3, 5, [0.4], seed=i), data / f"{split}.pt")
+
+    def run(out, epochs, *extra, check=True):
+        return subprocess.run(
+            [sys.executable, str(root / "scripts/train_fprm.py"),
+             "--data", str(data), "--out", str(out), "--epochs", str(epochs),
+             "--device", "cpu", "--batch-size", "2", "--dim", "8", "--pair-dim", "4",
+             "--num-heads", "2", "--num-layers", "1", "--max-iter", "4", "--n-backwards", "1",
+             "--lr-scheduler", "cosine", "--ema", "0.9", "--probe-every", "0", *map(str, extra)],
+            cwd=root, env={**os.environ, "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"},
+            capture_output=True, text=True, check=check,
+        )
+
+    base, full, split = tmp_path / "base", tmp_path / "full", tmp_path / "split"
+    run(base, 1)
+    assert run(tmp_path / "bad", 2, "--restart-lr", "1e-3", check=False).returncode != 0  # needs --resume
+    result = run(full, 3, "--resume", base / "last.pt", "--restart-lr", "5e-4")
+    assert "warm restart: lr 0.0005 -> 1e-05 over epochs 2-3" in result.stdout
+    run(split, 2, "--resume", base / "last.pt", "--restart-lr", "5e-4", "--schedule-epochs", "3")
+    run(split, 3, "--resume", split / "last.pt")  # restart span is restored, not re-applied
+    expected = torch.load(full / "last.pt", weights_only=False)
+    actual = torch.load(split / "last.pt", weights_only=False)
+    assert expected["scheduler"]["base_lrs"] == [5e-4, 5e-4]
+    assert actual["scheduler"]["last_epoch"] == expected["scheduler"]["last_epoch"]
+    assert abs(expected["optimizer"]["param_groups"][0]["lr"] - 1e-5) < 1e-12  # decayed to min-lr
+    for key in ("model", "ema"):
+        for name in expected[key]:
+            torch.testing.assert_close(actual[key][name], expected[key][name], rtol=0, atol=0)
