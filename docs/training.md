@@ -113,6 +113,29 @@ With `--train-n-max 24`, the default 20–24 OOD split overlaps the training
 sizes; evaluate a larger split (for example 28–32) for size generalisation.
 Larger graphs cost about 1.6× the training time.
 
+## Model-size variants
+
+`scripts/train_size_variants.sh` trains wider and deeper models with exactly the
+recipe of the published model (20 epochs, cosine LR with warmup, EMA 0.999, fresh
+8-24 vertex graphs each epoch, 16 loop iterations with jitter 6, seed 2):
+
+| Variant | Node / pair width | RT layers / heads | Parameters |
+|---|---|---|---:|
+| `base` | 32 / 8 | 1 / 4 | 13,537 |
+| `wide` | 64 / 8 | 1 / 4 | 46,817 |
+| `deep` | 32 / 8 | 2 / 4 | 24,529 |
+| `wide-deep` | 64 / 8 | 2 / 4 | 84,497 |
+
+```bash
+bash scripts/train_size_variants.sh                    # all four, one after another, on CUDA
+bash scripts/train_size_variants.sh wide deep -- --save-every 1
+SEED=0 bash scripts/train_size_variants.sh wide-deep   # another seed
+```
+
+Runs go to `checkpoints/size_variants/<variant>/seed<SEED>`. Compare them with
+`scripts/ood_sweep.py` (size generalisation) and repeat the sweep with other
+`--max-iter` values and `--out` files for loop-count robustness.
+
 ## Change an experiment
 
 Trailing options override defaults. The underlying Python scripts list all flags
