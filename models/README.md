@@ -74,6 +74,9 @@ Included files:
 - `fprm_sssp/best.pt`: the selected inference package, 62.0 KiB.
 - `fprm_sssp/metadata.json`: configuration, validation scores and source/export
   SHA256 checksums.
+- `size_variants/<variant>/seed<N>/`: exports of the model-size variant runs
+  (`base`, `deep` for seeds 0-2; `wide`, `wide-deep` for seed 2). See
+  [size_variants/README.md](size_variants/README.md).
 
 ## Export the selected checkpoint
 
