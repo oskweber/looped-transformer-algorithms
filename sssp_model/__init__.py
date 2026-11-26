@@ -2,3 +2,4 @@
 
 from .fprm import FPRMConfig, GraphFPRM
 from .loss import predecessor_loss
+from .hooked import HookedGraphFPRM

@@ -5,6 +5,26 @@ the upstream FPRM transformer; the fixed-point solver is kept in _fixed_point.py
 See docs/fprm.md for the equations, source revision and graph-specific choices.
 """
 
+'''
+Graph FPRM takes as input a graph processed by "collate_padded" (dataset.py), which is a
+dict of:
+- adjacency (B,N,N) (b,i,j = 1 if there is an edge i -> j at graph b)
+- weights (B,N,N)
+- source (B,) (gives index of source; graphFPRM will 1-hot encode this)
+- node_mask (B,N) (1 at real nodes, 0 else)
+
+Output type
+- logits: (B,N,N)
+- node_states: (B,N,D)
+- pair_states: (B, N, N, P)
+- steps: (B,)
+- residual: (B,)
+- converged: (B,)
+- trace: list of dicts (only with `return_trace=True`)
+'''
+
+
+
 from dataclasses import dataclass
 from types import SimpleNamespace
 
