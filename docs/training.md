@@ -136,6 +136,48 @@ Runs go to `checkpoints/size_variants/<variant>/seed<SEED>`. Compare them with
 `scripts/ood_sweep.py` (size generalisation) and repeat the sweep with other
 `--max-iter` values and `--out` files for loop-count robustness.
 
+### Results
+
+All runs used an RTX 2060. `base` takes about 250 s per epoch (train + validation),
+`wide` 242 s, `deep` 380 s and `wide-deep` 457 s. `base` seed 2 reproduces
+`models/fprm_sssp` exactly. The sweep JSONs are in `results/size_variants/`
+(`ood_sweep_it16.json`, `loop_sweep_it{8,12,16,24,32,48}.json`).
+
+Graph accuracy (%) of `best.pt` at 16 loop iterations, 2,000 ER graphs per size.
+`ood_mean` averages the seven sizes from 25-32 to 81-100:
+
+| Run | Best val graph_acc (epoch) | Test 8-16 | 25-32 | 41-48 | 65-80 | 81-100 | `ood_mean` | pred_acc 81-100 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `base` seed 0 | 0.986 (15) | 98.5 | 81.3 | 42.8 | 3.9 | 0.6 | 33.2 | 87.3 |
+| `base` seed 1 | 0.981 (12) | 97.8 | 80.6 | 52.9 | 17.6 | 5.3 | 42.1 | 95.5 |
+| `base` seed 2 | 0.989 (18) | 99.0 | 87.0 | 64.5 | 24.9 | 10.2 | 51.6 | 95.9 |
+| **`base` mean ± sd** | | 98.4 ± 0.6 | 83.0 ± 3.5 | 53.4 ± 10.8 | 15.4 ± 10.7 | 5.4 ± 4.8 | **42.3 ± 9.2** | 92.9 ± 4.9 |
+| `deep` seed 0 | 0.990 (19) | 98.9 | 87.9 | 62.3 | 24.4 | 10.4 | 50.1 | 96.6 |
+| `deep` seed 1 | 0.993 (18) | 99.5 | 92.0 | 79.0 | 43.9 | 21.8 | 65.1 | 97.4 |
+| `deep` seed 2 | 0.994 (19) | 99.5 | 92.4 | 77.8 | 52.3 | 32.0 | 68.2 | 98.5 |
+| **`deep` mean ± sd** | | 99.3 ± 0.3 | 90.8 ± 2.5 | 73.0 ± 9.3 | 40.2 ± 14.3 | 21.4 ± 10.8 | **61.1 ± 9.7** | 97.5 ± 0.9 |
+| `wide` seed 2 | 0.988 (20) | 98.7 | 90.4 | 71.8 | 32.1 | 17.9 | 56.9 | 95.6 |
+| `wide-deep` seed 2 | 0.993 (16) | 99.0 | 90.5 | 72.8 | 32.4 | 16.4 | 57.5 | 94.1 |
+
+With `last.pt` (epoch 20) instead, `ood_mean` is 43.9 ± 4.5 for `base` and
+59.4 ± 10.4 for `deep`.
+
+Loop-count robustness: graph accuracy (%) of `best.pt` on 25-32 / 65-80 vertex
+graphs (1,000 graphs per size), averaged over seeds 0-2:
+
+| Variant | 8 | 12 | 16 | 24 | 32 | 48 |
+|---|---|---|---|---|---|---|
+| `base` | 77.7 / 5.7 | 84.0 / 14.1 | 84.1 / 15.7 | 81.8 / 12.8 | 80.3 / 11.6 | 79.1 / 12.0 |
+| `deep` | 90.3 / 30.8 | 91.3 / 39.0 | 91.2 / 39.7 | 90.9 / 38.5 | 90.6 / 37.1 | 90.4 / 36.8 |
+
+On every seed, `deep` beats `base`: +16.9, +23.0 and +16.6 points of `ood_mean`
+for seeds 0, 1 and 2. It also has higher validation and in-distribution accuracy,
+and loses much less accuracy at short loop budgets. Seeds still vary a lot. `deep`
+seed 0 only matches the published model, and on 65-80 vertex graphs its accuracy
+decays from 27.5% at 12 iterations to 13.0% at 48, like `base` does. The published
+model is the best of the three `base` seeds. `wide` and `wide-deep` have only
+seed 2; on that seed both fall between `base` and `deep`.
+
 ## Change an experiment
 
 Trailing options override defaults. The underlying Python scripts list all flags
