@@ -125,6 +125,11 @@ recipe of the published model (20 epochs, cosine LR with warmup, EMA 0.999, fres
 | `wide` | 64 / 8 | 1 / 4 | 46,817 |
 | `deep` | 32 / 8 | 2 / 4 | 24,529 |
 | `wide-deep` | 64 / 8 | 2 / 4 | 84,497 |
+| `deep-1h` | 32 / 8 | 2 / 1 | 24,529 |
+| `wide-1h` | 64 / 8 | 1 / 1 | 46,817 |
+
+The single-head variants `deep-1h` and `wide-1h` have exactly as many parameters as
+`deep` and `wide`, because the heads only split the node width.
 
 ```bash
 bash scripts/train_size_variants.sh                    # all four, one after another, on CUDA
@@ -139,7 +144,7 @@ Runs go to `checkpoints/size_variants/<variant>/seed<SEED>`. Compare them with
 ### Results
 
 All runs used an RTX 2060. `base` takes about 250 s per epoch (train + validation),
-`wide` 242 s, `deep` 380 s and `wide-deep` 457 s. `base` seed 2 reproduces
+`wide` 242 s, `deep` 380 s, `wide-deep` 457 s, `deep-1h` 377 s and `wide-1h` 253 s. `base` seed 2 reproduces
 `models/fprm_sssp` exactly. The sweep JSONs are in `results/size_variants/`
 (`ood_sweep_it16.json`, `loop_sweep_it{8,12,16,24,32,48}.json`).
 
@@ -158,9 +163,11 @@ Graph accuracy (%) of `best.pt` at 16 loop iterations, 2,000 ER graphs per size.
 | **`deep` mean ± sd** | | 99.3 ± 0.3 | 90.8 ± 2.5 | 73.0 ± 9.3 | 40.2 ± 14.3 | 21.4 ± 10.8 | **61.1 ± 9.7** | 97.5 ± 0.9 |
 | `wide` seed 2 | 0.988 (20) | 98.7 | 90.4 | 71.8 | 32.1 | 17.9 | 56.9 | 95.6 |
 | `wide-deep` seed 2 | 0.993 (16) | 99.0 | 90.5 | 72.8 | 32.4 | 16.4 | 57.5 | 94.1 |
+| `deep-1h` seed 2 | 0.994 (16) | 99.0 | 88.6 | 64.8 | 7.2 | 0.4 | 44.8 | 84.6 |
+| `wide-1h` seed 2 | 0.987 (19) | 97.2 | 82.3 | 56.8 | 13.9 | 3.2 | 42.7 | 94.8 |
 
 With `last.pt` (epoch 20) instead, `ood_mean` is 43.9 ± 4.5 for `base` and
-59.4 ± 10.4 for `deep`.
+59.4 ± 10.4 for `deep`, 45.8 for `deep-1h` and 43.4 for `wide-1h`.
 
 Loop-count robustness: graph accuracy (%) of `best.pt` on 25-32 / 65-80 vertex
 graphs (1,000 graphs per size), averaged over seeds 0-2:
@@ -170,6 +177,15 @@ graphs (1,000 graphs per size), averaged over seeds 0-2:
 | `base` | 77.7 / 5.7 | 84.0 / 14.1 | 84.1 / 15.7 | 81.8 / 12.8 | 80.3 / 11.6 | 79.1 / 12.0 |
 | `deep` | 90.3 / 30.8 | 91.3 / 39.0 | 91.2 / 39.7 | 90.9 / 38.5 | 90.6 / 37.1 | 90.4 / 36.8 |
 
+The same on seed 2 only, to compare one head with four:
+
+| Variant (seed 2) | 8 | 12 | 16 | 24 | 32 | 48 |
+|---|---|---|---|---|---|---|
+| `deep` | 91.1 / 36.4 | 93.3 / 49.4 | 93.4 / 52.1 | 93.4 / 51.2 | 93.2 / 50.5 | 93.1 / 52.8 |
+| `deep-1h` | 90.5 / 17.7 | 91.0 / 14.9 | 89.3 / 7.4 | 88.2 / 1.9 | 86.8 / 2.6 | 88.0 / 6.4 |
+| `wide` | 81.6 / 7.1 | 89.5 / 25.6 | 91.0 / 33.7 | 88.2 / 36.2 | 87.3 / 35.5 | 86.3 / 36.3 |
+| `wide-1h` | 74.6 / 5.4 | 83.0 / 10.8 | 82.7 / 14.0 | 81.6 / 19.4 | 39.6 / 2.9 | 13.7 / 0.0 |
+
 On every seed, `deep` beats `base`: +16.9, +23.0 and +16.6 points of `ood_mean`
 for seeds 0, 1 and 2. It also has higher validation and in-distribution accuracy,
 and loses much less accuracy at short loop budgets. Seeds still vary a lot. `deep`
@@ -177,6 +193,16 @@ seed 0 only matches the published model, and on 65-80 vertex graphs its accuracy
 decays from 27.5% at 12 iterations to 13.0% at 48, like `base` does. The published
 model is the best of the three `base` seeds. `wide` and `wide-deep` have only
 seed 2; on that seed both fall between `base` and `deep`.
+
+A single attention head generalises much worse, although it fits the training
+sizes as well as four heads (validation graph_acc 0.994 and 0.987). Only seed 2 was
+run, because the gap is large: `ood_mean` drops by 23.4 points for `deep-1h` and
+14.2 for `wide-1h`, and both end below the 4-head `base`. `deep-1h` is also below
+all three 4-head `deep` seeds (50.1-68.2). `deep-1h` still does well on 25-32
+vertices, but on 65-100 vertices it is almost never correct, and more loop
+iterations make it worse. `wide-1h` does not stay stable past its training loop
+budget: on 25-32 vertices its accuracy falls from 83% at 16 iterations to 14% at 48,
+which no 4-head variant does.
 
 ## Change an experiment
 

@@ -17,6 +17,8 @@ seed changed. The sweep results are in `results/size_variants/`.
 | `deep/seed2` | 32 / 8 | 2 / 4 | 24,529 | 19 | 99.4% | 68.2% |
 | `wide/seed2` | 64 / 8 | 1 / 4 | 46,817 | 20 | 98.8% | 56.9% |
 | `wide-deep/seed2` | 64 / 8 | 2 / 4 | 84,497 | 16 | 99.3% | 57.5% |
+| `deep-1h/seed2` | 32 / 8 | 2 / 1 | 24,529 | 16 | 99.4% | 44.8% |
+| `wide-1h/seed2` | 64 / 8 | 1 / 1 | 46,817 | 19 | 98.7% | 42.7% |
 
 `base/seed2` has the same weights as `models/fprm_sssp/best.pt`, which is still the
 selected published model. Its file hash differs only because of the run ID in its
