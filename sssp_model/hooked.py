@@ -45,8 +45,8 @@ from contextlib import contextmanager
 import torch
 from torch import nn
 
-from scripts.RT import RelationalAttention
 from .fprm import FixedPointRTLayer, GraphFPRM, rms_norm
+from .rt import RelationalAttention
 
 
 class HookPoint(nn.Module):
@@ -75,7 +75,7 @@ class HookPoint(nn.Module):
 
 
 class HookedRelationalAttention(RelationalAttention):
-    """scripts.RT.RelationalAttention with hooks on the pattern and head outputs."""
+    """sssp_model.rt.RelationalAttention with hooks on the pattern and head outputs."""
 
     def __init__(self, dim, num_heads, pair_dim=None):
         super().__init__(dim, num_heads, pair_dim)

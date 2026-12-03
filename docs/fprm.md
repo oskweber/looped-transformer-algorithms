@@ -1,7 +1,8 @@
 # FPRM for shortest paths
 
 `sssp_model.GraphFPRM` connects the existing SSSP batches to a looped Relational
-Transformer. The data generator and `scripts/RT.py` are unchanged.
+Transformer. The data generator and the Relational Transformer (`sssp_model/rt.py`, formerly
+`scripts/RT.py`) are unchanged.
 
 ## Run it
 

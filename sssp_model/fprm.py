@@ -1,6 +1,6 @@
 """FPRM with node and pair states instead of a sequence of puzzle tokens.
 
-The attention comes from scripts/RT.py. Pre-norm and residual scaling follow
+The attention comes from sssp_model/rt.py. Pre-norm and residual scaling follow
 the upstream FPRM transformer; the fixed-point solver is kept in _fixed_point.py.
 See docs/fprm.md for the equations, source revision and graph-specific choices.
 """
@@ -32,8 +32,8 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from scripts.RT import RelationalAttention, RelationalTransformer
 from ._fixed_point import FixedPointOptimizer
+from .rt import RelationalAttention, RelationalTransformer
 
 
 @dataclass

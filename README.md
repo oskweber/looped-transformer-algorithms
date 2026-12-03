@@ -187,7 +187,7 @@ Bellman-Ford traces, Dijkstra settle order, distances, and hop counts are genera
 | `sssp_data/labels.py` | Dijkstra labels, Bellman–Ford traces, hop counts, and example construction. |
 | `sssp_data/dataset.py` | Saved and on-the-fly datasets; padded batch collation. |
 | `scripts/make_dataset.py` | Generate train, validation, in-distribution test, and OOD test splits. |
-| `scripts/RT.py` | Relational attention and Relational Transformer implementation. |
+| `sssp_model/rt.py` | Relational attention and Relational Transformer implementation. |
 | `sssp_model/fprm.py` | Graph encoders, RT/FPRM integration, pair updates, and predecessor decoder. |
 | `sssp_model/_fixed_point.py` | Fixed-point solver adapted from upstream FPRM. |
 | `sssp_model/loss.py` | Predecessor prediction loss. |
