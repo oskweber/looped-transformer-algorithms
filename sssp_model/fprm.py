@@ -184,7 +184,8 @@ class GraphFPRM(nn.Module):
         x, p = self._unpack(state["y"], node_mask.shape[1])
         a1, b1, a2, b2 = self._scales(self.node_alpha1, self.node_alpha2)
         c1, d1, c2, d2 = self._scales(self.pair_alpha1, self.pair_alpha2)
-        x, p = a2 * x + b2 * inputs[0], c2 * p + d2 * inputs[1]
+        inject_x, inject_p = self._injected(inputs)
+        x, p = a2 * x + b2 * inject_x, c2 * p + d2 * inject_p
         allowed = RelationalTransformer._allowed(*node_mask.shape, x.device, node_mask)
         for layer in self.layers:
             x, p = layer(x, p, allowed, (a1, b1), (c1, d1))
@@ -193,6 +194,11 @@ class GraphFPRM(nn.Module):
         # Freeze halted graphs, including their damping and iteration counts.
         return {key: torch.where(active.reshape((-1,) + (1,) * (value.ndim - 1)),
                                  value, previous[key]) for key, value in state.items()}
+
+    def _injected(self, inputs):
+        """Graph input re-injected in the current iteration. Identity here;
+        HookedGraphFPRM hooks it so the input can be edited per iteration."""
+        return inputs
 
     def _finished(self, state):
         return ((state["residues"] < self.config.fp_thresh)

@@ -14,8 +14,10 @@ iteration that is running, or None for the input embeddings).
 
 Hook points (B batch, N vertices, D dim, P pair_dim, h heads, d = D/h):
 
-    hook_embed_x            (B,N,D)      encoded input, injected every iteration
+    hook_embed_x            (B,N,D)      encoded input, once per forward (iteration None)
     hook_embed_p            (B,N,N,P)
+    hook_inject_x           (B,N,D)      input re-injected in THIS iteration; edits only
+    hook_inject_p           (B,N,N,P)    affect the iterations where the hook returns them
     layers.{l}.attn.hook_pattern  (B,h,N,N)    attention weights, [b,head,receiver,sender]
     layers.{l}.attn.hook_z        (B,h,N,d)    per-head attention output
     layers.{l}.hook_attn_out      (B,N,D)      attention output after projection
@@ -33,7 +35,9 @@ graphs that have already halted (their results are then discarded).
 
 For interventions use early_stop=False, so clean and patched runs perform the
 same iterations. The graph input is re-injected each iteration, so an edit to
-hook_state_* can be partly washed out; edit hook_embed_* to change the input.
+hook_state_* can be partly washed out. Edit hook_embed_* to change the input for
+all iterations, or hook_inject_* (checking hook.iteration) to change it only in
+some, e.g. switching an edge weight from iteration t on.
 """
 
 from contextlib import contextmanager
@@ -135,6 +139,8 @@ class HookedGraphFPRM(GraphFPRM):
         ])
         self.hook_embed_x = HookPoint()
         self.hook_embed_p = HookPoint()
+        self.hook_inject_x = HookPoint()
+        self.hook_inject_p = HookPoint()
         self.hook_state_x = HookPoint()
         self.hook_state_p = HookPoint()
         self.hook_logits = HookPoint()
@@ -239,6 +245,9 @@ class HookedGraphFPRM(GraphFPRM):
             return self.hook_embed_x(x), self.hook_embed_p(p)
         finally:
             self._ctx["iteration"] = saved
+
+    def _injected(self, inputs):
+        return self.hook_inject_x(inputs[0]), self.hook_inject_p(inputs[1])
 
     def _step(self, state, inputs, node_mask, active):
         if self._ctx["iteration"] is not None:
