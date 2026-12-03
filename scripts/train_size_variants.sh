@@ -8,7 +8,9 @@
 #   wide       64 / 8 / 1 / 4
 #   deep       32 / 8 / 2 / 4
 #   wide-deep  64 / 8 / 2 / 4
-# With no variant names, all four run one after another. Every run uses the recipe of
+#   deep-1h    32 / 8 / 2 / 1   (deep with a single attention head)
+#   wide-1h    64 / 8 / 1 / 1   (wide with a single attention head)
+# With no variant names, the four 4-head variants run one after another. Every run uses the recipe of
 # models/fprm_sssp: 20 epochs, cosine LR with warmup, EMA 0.999, fresh 8-24 vertex
 # graphs each epoch, 16 loop iterations with jitter 6 (10-22 per batch).
 # Environment: DATA_DIR, OUT_ROOT (runs go to $OUT_ROOT/<variant>/seed<SEED>), SEED,
@@ -28,7 +30,9 @@ variant_flags() {
         wide)      echo "--dim 64 --pair-dim 8 --num-layers 1 --num-heads 4" ;;
         deep)      echo "--dim 32 --pair-dim 8 --num-layers 2 --num-heads 4" ;;
         wide-deep) echo "--dim 64 --pair-dim 8 --num-layers 2 --num-heads 4" ;;
-        *) echo "unknown variant '$1' (base, wide, deep, wide-deep)" >&2; return 1 ;;
+        deep-1h)   echo "--dim 32 --pair-dim 8 --num-layers 2 --num-heads 1" ;;
+        wide-1h)   echo "--dim 64 --pair-dim 8 --num-layers 1 --num-heads 1" ;;
+        *) echo "unknown variant '$1' (base, wide, deep, wide-deep, deep-1h, wide-1h)" >&2; return 1 ;;
     esac
 }
 
