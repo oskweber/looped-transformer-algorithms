@@ -115,6 +115,46 @@ Larger graphs cost about 1.6× the training time.
 
 ## Change an experiment
 
+### Attention heads at fixed depth (ETH cluster)
+
+`scripts/submit_head_sweep.sh` compares **1, 2 and 8 heads**, keeping the Deep
+architecture fixed at node/pair widths **32/8 and 2 RT layers**. Each model has
+24,529 parameters; the 4-head Deep runs are the existing baseline. These are
+fresh training runs, not checkpoint resumes.
+
+The launcher uses the improved recipe from the model comparison: 20 epochs,
+5,000 fresh graphs per epoch with 8–24 nodes, batch size 8, cosine LR from
+1e-3 to 1e-5 with 10% warmup, EMA 0.999, training iterations 16 ± 6,
+16 evaluation iterations and chunk length 2. Validation/test use the shared
+seed-0 dataset with 8–16 nodes. The default 20–24 split overlaps training;
+use `scripts/ood_sweep.py` on the resulting `best.pt` files for the comparison
+on unseen sizes 25–100, with the same settings as the baseline.
+
+On the cluster, after updating your checkout and setting up `.venv` as above:
+
+```bash
+# Preview only: 3 head counts × seeds 0/1/2 = 9 jobs; no submission or training
+bash scripts/submit_head_sweep.sh
+
+# Submit all nine runs, serially, with one GPU and a 3-hour limit per job
+bash scripts/submit_head_sweep.sh --submit
+
+# Alternatively, submit only the three seed-2 runs for an initial comparison
+bash scripts/submit_head_sweep.sh --submit 2
+```
+
+Choose one submission command. Each invocation reserves a new directory below
+`$TEAM_DIR/runs/$USER/head_sweep_<timestamp>/`, with `heads1_seed0/` etc.
+`jobs.tsv` records job ID, head count and seed. `SWEEP_DIR` selects a custom,
+previously nonexistent directory; `TRAIN_TIME` overrides the per-job time limit.
+Nine jobs request at most 27 GPU hours in total; this is a time-limit budget,
+not a runtime estimate. Confirm the available course budget with `courses`.
+Each job depends on completion of the previous one (`afterany`), so a failed
+run does not prevent the other configurations from starting. Leave the checkout
+unchanged until the jobs finish. Logs are `logs/heads<HEADS>_s<SEED>-<JOB_ID>.out`.
+
+### Individual options
+
 Trailing options override defaults. The underlying Python scripts list all flags
 with `--help`; `bash scripts/cluster.sbatch --help` summarizes the wrapper.
 
