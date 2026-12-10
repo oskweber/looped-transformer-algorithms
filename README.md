@@ -192,8 +192,13 @@ Bellman-Ford traces, Dijkstra settle order, distances, and hop counts are genera
 | `sssp_model/_fixed_point.py` | Fixed-point solver adapted from upstream FPRM. |
 | `sssp_model/loss.py` | Predecessor prediction loss. |
 | `scripts/train_fprm.py` | Training and evaluation entry point. |
+| `sssp_model/hooked.py` | `HookedGraphFPRM`: the model with hook points for caching and interventions. |
+| `sssp_data/probe_graphs.py` | Small hand-made graphs for probing the trained model. |
+| `interpretability/` | Plots, attention inspection, edge-weight sweeps, and activation patching. |
+| `probes/` | Linear probes on the per-iteration node states. |
 | `tests/` | Tests for labels, masking, model behaviour, and solver integration. |
 | `docs/fprm.md` | Detailed model equations, solver details, training, and adaptation notes. |
+| `docs/interpretability.md` | Interpretability tools, how to run them, and findings so far. |
 | `docs/images/` | Architecture diagrams. |
 
 ## Setup
@@ -325,6 +330,8 @@ pair_states = first_step["pair_states"]
 ```
 
 Trace entries can be compared with the stored `bf_pred`, `bf_dist`, `hops`, and `dijkstra_order` metadata to study how predictions and representations evolve. Use `return_trace=False` for normal training/evaluation because storing every intermediate state consumes additional memory. See [`docs/fprm.md`](docs/fprm.md) for details about fixed iteration runs and trace semantics.
+
+For hooks, plots, probes, and patching, see [`docs/interpretability.md`](docs/interpretability.md).
 
 ## Configuration
 

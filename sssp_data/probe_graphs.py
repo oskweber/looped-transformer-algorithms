@@ -32,7 +32,50 @@ TRAP_EDGES = [(0, 1, 0.30), (1, 3, 0.30), (0, 2, 0.60), (3, 2, 0.20), (0, 4, 0.9
 #      1.00 + 0.30 = 1.30, so the true parent is 1.
 TRAP8_EDGES = TRAP_EDGES + [(4, 5, 0.20), (2, 6, 0.40), (5, 6, 0.10), (6, 7, 0.30), (1, 7, 0.90)]
 
-PROBE_GRAPHS = ("trap5", "trap8", "random")
+
+def two_paths(len_a=5, len_b=6, w_a=0.1, w_b=None):
+    """Two disjoint paths of len_a and len_b edges from source 0 to the last vertex.
+
+    Path A uses vertices 1 .. len_a-1, path B the next len_b-1 vertices, and both
+    end at vertex n-1, with n = len_a + len_b.
+    w_a, w_b: edge weights of path A and B, either one number for every edge of the
+    path or a list with one weight per edge (in order from the source). w_b = None
+    means the same as w_a.
+
+    two_paths(5, 6):   0 -> 1 -> 2 -> 3 -> 4 -> 10        (cost 0.5)
+                       0 -> 5 -> 6 -> 7 -> 8 -> 9 -> 10   (cost 0.6)
+    True parent of 10 is 4. 11 vertices, inside the training range (8-16).
+    """
+    if min(len_a, len_b) < 1:
+        raise ValueError("Both paths need at least one edge.")
+    if len_a == len_b == 1:
+        raise ValueError("Two one-edge paths would be the same edge 0 -> end.")
+    w_b = w_a if w_b is None else w_b
+    n = len_a + len_b
+    end = n - 1
+    edges = []
+    for path, w in (([0, *range(1, len_a), end], w_a), ([0, *range(len_a, end), end], w_b)):
+        weights = np.broadcast_to(np.asarray(w, dtype=np.float32), (len(path) - 1,))
+        edges += [(u, v, wt) for (u, v), wt in zip(zip(path, path[1:]), weights)]
+    return make_graph(n, edges)
+
+
+def cost_gap_graph(L, c):
+    """two_paths where the path with fewer edges is the more expensive one by 0.1 c.
+
+    Path A: L edges of weight 0.1 (cost 0.1 L). Path B: L - 2 edges of weight
+    0.1 (L + c) / (L - 2) (cost 0.1 (L + c)). Both end at vertex n - 1, n = 2L - 2;
+    the last vertex of A is L - 1, the last vertex of B is n - 2.
+    c > 0: A is the shortest path, but B's distance reaches the end vertex first (fewer
+    hops). For L>5 the trained model picks B unless c is large enough (c > ~5.2 at L = 7).
+    c < 0: B is the shortest path.
+    """
+    if L < 3:
+        raise ValueError("Path B has L - 2 edges, so L must be at least 3.")
+    return two_paths(L, L - 2, w_a=0.1, w_b=0.1 * (L + c) / (L - 2))
+
+
+PROBE_GRAPHS = ("trap5", "trap8", "random", "costly_path")
 
 
 def probe_graph(name):
@@ -41,6 +84,8 @@ def probe_graph(name):
         return make_graph(5, TRAP_EDGES)
     if name == "trap8":
         return make_graph(8, TRAP8_EDGES)
+    if name == "costly_path":                # 12 vertices; the model picks the wrong parent of 11
+        return cost_gap_graph(7, 1.0)
     if name == "random":                     # Max's original example: n = 20, above 16
         return sample_er_graph(20, 0.2, np.random.default_rng(0))
     raise ValueError(f"Unknown probe graph {name!r}, choose from {PROBE_GRAPHS}")

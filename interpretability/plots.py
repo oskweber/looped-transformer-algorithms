@@ -1,7 +1,11 @@
 """Plot functions for looking inside a trained HookedGraphFPRM.
 
-Library only: the runnable scripts are inspect_attention.py and edge_sweep.py in
-this folder. Functions that run the model take it as their first argument.
+Library only: the runnable scripts are inspect_attention.py, edge_sweep.py and
+patching.py in this folder. Functions that run the model take it as their first argument.
+
+Graph drawings (draw_prediction, draw_pair_norms) put vertex 0 at the top of a circle and
+number the rest clockwise. Edge u -> v is a curved arc that bends to the right of its
+direction, so u -> v and v -> u never overlap.
 """
 
 from pathlib import Path
@@ -32,6 +36,44 @@ def stablemax(logits): #Take in (B,N,N) of logits and return the stablemax proba
     scores = torch.where(logits >= 0, logits + 1, 1/(1-logits))
     return scores/scores.sum(dim=-1,keepdim=True)
 
+
+NODE_RADIUS = 0.07          # in the data units of the circle layout (circle radius 1)
+ARC_RAD = 0.15              # curvature of the edge arcs
+
+
+def _circle_positions(n):
+    """(n, 2) positions on the unit circle, vertex 0 at the top, then clockwise."""
+    angles = np.pi / 2 - 2 * np.pi * np.arange(n) / n
+    return np.stack((np.cos(angles), np.sin(angles)), 1)
+
+
+def _arc(ax, pos, u, v, colour, width, style="-", z=1, head=12):
+    """Curved arrow u -> v that starts and ends on the node circles (data units, so it
+    fits at any figure size)."""
+    unit = (pos[v] - pos[u]) / np.linalg.norm(pos[v] - pos[u])
+    gap = 1.15 * NODE_RADIUS
+    ax.add_patch(FancyArrowPatch(pos[u] + gap * unit, pos[v] - gap * unit,
+                                 connectionstyle=f"arc3,rad={ARC_RAD}", arrowstyle="-|>",
+                                 mutation_scale=head, color=colour, lw=width, linestyle=style,
+                                 shrinkA=0, shrinkB=0, zorder=z))
+
+
+def _arc_label(ax, pos, u, v, text, colour, z, **kwargs):
+    """Text at the midpoint of the arc u -> v, on a white background."""
+    d = pos[v] - pos[u]
+    mid = (pos[u] + pos[v]) / 2 + 0.5 * ARC_RAD * np.array([d[1], -d[0]])
+    ax.text(*mid, text, fontsize=7, ha="center", va="center", color=colour, zorder=z,
+            bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.8), **kwargs)
+
+
+def format_prob(p):
+    """Probability as short text; values near 1 as 1-x so they stay distinguishable."""
+    p = float(p)
+    if p > 0.999:
+        return f"1-{1 - p:.1e}"
+    return f"{p:.1e}" if p < 1e-3 else f"{p:.3f}"
+
+
 def draw_prediction(weight, probs, source, adj=None, ax=None, min_prob=1e-4, title=None):
     """Draw the graph on a circle with the model's predecessor predictions on its edges.
 
@@ -43,7 +85,9 @@ def draw_prediction(weight, probs, source, adj=None, ax=None, min_prob=1e-4, tit
       v wrong:   true parent edge green; other in-edges red, intensity ~ log P
     Edges with P < min_prob are thin grey and unlabelled. A dashed red arrow marks
     a predicted parent with no edge, a dashed red ring a vertex predicted as its
-    own parent. Each node shows its true distance d from the source.
+    own parent. Each node shows its true distance d and hop count h. A wrong vertex
+    also shows (red) the best distance via its predicted parent and that parent's
+    probability, and (green) the probability of its true parent.
     """
     weight = np.asarray(weight)
     adj = weight != 0 if adj is None else np.asarray(adj, dtype=bool)
@@ -56,27 +100,18 @@ def draw_prediction(weight, probs, source, adj=None, ax=None, min_prob=1e-4, tit
     pred = probs.argmax(-1)
     wrong = reachable & (pred != true_pred)
 
-    angles =np.pi / 2 - 2 * np.pi * np.arange(n) / n     # vertex 0 at the top, clockwise
-    pos = np.stack((np.cos(angles), np.sin(angles)), 1)
-
+    pos = _circle_positions(n)
     if ax is None:
         _, ax = plt.subplots(figsize=(8, 8))
-    node_radius = 0.07
+    node_radius = NODE_RADIUS
 
     def strength(p):                                      # log10 P mapped from [min_prob, 1] to [0, 1]
         return float(np.clip(1 - np.log10(max(p, 1e-30)) / np.log10(min_prob), 0, 1))
 
     def arrow(u, v, colour, width, style="-", label=None, z=1):
-        # Curved arcs bend to the right of their direction, so u->v and v->u never overlap.
-        rad = 0.15
-        ax.add_patch(FancyArrowPatch(pos[u], pos[v], connectionstyle=f"arc3,rad={rad}",
-                                     arrowstyle="-|>", mutation_scale=12, color=colour, lw=width,
-                                     linestyle=style, shrinkA=13, shrinkB=13, zorder=z))
+        _arc(ax, pos, u, v, colour, width, style, z)
         if label is not None:
-            d = pos[v] - pos[u]
-            mid = (pos[u] + pos[v]) / 2 + 0.5 * rad * np.array([d[1], -d[0]])   # midpoint of the arc
-            ax.text(*mid, label, fontsize=7, ha="center", va="center", color=colour, zorder=z + 1,
-                    bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.8))
+            _arc_label(ax, pos, u, v, label, colour, z + 1)
 
     for v in range(n):
         for u in np.flatnonzero(adj[:, v]):
@@ -118,11 +153,15 @@ def draw_prediction(weight, probs, source, adj=None, ax=None, min_prob=1e-4, tit
             else:
                 alt = dist[u] + weight[u, v]
                 via = f"via {u}: d={alt:.2f} (+{alt - dist[v]:.3g})"
-            # offset in points: beyond the two grey lines (~10 pt each at fontsize 8)
-            offset, via_va = {"bottom": ((0, 21), "bottom"), "top": ((0, -21), "top"),
-                              "center": ((0, -11), "top")}[va]
-            ax.annotate(via, anchor, xytext=offset, textcoords="offset points",
-                        ha=ha, va=via_va, fontsize=8, color="red")
+            via += f", P={format_prob(probs[v, u])}"
+            true_line = f"true {true_pred[v]}: P={format_prob(probs[v, true_pred[v]])}"
+            # offsets in points, beyond the two grey lines (~10 pt per line at fontsize 8)
+            step = {"bottom": 10, "top": -10, "center": -10}[va]
+            first = {"bottom": 21, "top": -21, "center": -11}[va]
+            line_va = "bottom" if va == "bottom" else "top"
+            for k, (text, colour) in enumerate(((via, "red"), (true_line, "green"))):
+                ax.annotate(text, anchor, xytext=(0, first + k * step), textcoords="offset points",
+                            ha=ha, va=line_va, fontsize=8, color=colour)
 
     ax.legend(handles=[
         Line2D([], [], color=plt.cm.Blues(0.9), lw=2.5, label="in-edge of correct vertex (∝ log P)"),
@@ -202,6 +241,93 @@ def plot_attention(pattern, probs, weight, adj, source, iteration, min_attn=1e-3
         Rectangle((0, 0), 1, 1, fill=False, ec="magenta", ls="--",
                   label=f"best parent using ≤ {iteration} edges"),
     ], loc="lower right", ncol=3, fontsize=8, frameon=False, bbox_to_anchor=(0.98, -0.05))
+    return fig
+
+
+def draw_pair_norms(weight, pair_states, source, adj=None, ax=None, norm_lo=1.0, norm_hi=65.0,
+                    flag_above=20.0, title=None):
+    """The graph on a circle with the size of every ordered pair's pair state on top.
+
+    weight: (N, N), weight[u, v] = weight of edge u -> v (0 if none).
+    pair_states: (N, N, P) tensor/array, pair_states[v, u] = state of the pair (receiver v,
+                 sender u), i.e. of edge u -> v, e.g. out["trace"][t - 1]["pair_states"][0].
+
+    Every ordered pair u -> v gets a blue arc whose strength falls with |pair_states[v, u]|
+    (log scale): full at norm_lo or below, invisible at norm_hi or above. Real edges are thin
+    grey arrows underneath, labelled with their pair-state norm: green if the edge is on a
+    true shortest path, red and bold above flag_above.
+
+    In the trained model, pairs without an edge have norms of ~60-65 and every in-edge the
+    model does not pick as a parent is pushed to that size over the iterations, so the
+    remaining blue arcs are the model's shortest-path tree.
+    """
+    weight = np.asarray(weight)
+    adj = weight != 0 if adj is None else np.asarray(adj, dtype=bool)
+    p = pair_states.detach().cpu() if torch.is_tensor(pair_states) else torch.as_tensor(pair_states)
+    norms = p.norm(dim=-1).numpy()
+    n = weight.shape[0]
+    dist, true_pred, _ = dijkstra(weight, adj, source)
+    pos = _circle_positions(n)
+    if ax is None:
+        _, ax = plt.subplots(figsize=(7, 7))
+
+    def strength(norm):                                   # log norm mapped from [norm_hi, norm_lo] to [0, 1]
+        return float(np.clip(np.log(norm_hi / max(norm, 1e-9)) / np.log(norm_hi / norm_lo), 0, 1))
+
+    for v in range(n):
+        for u in range(n):
+            if u == v:
+                continue
+            if adj[u, v]:
+                _arc(ax, pos, u, v, "0.6", 0.8, z=1, head=10)
+            s = strength(norms[v, u])
+            if s > 0.03:
+                _arc(ax, pos, u, v, plt.cm.Blues(0.3 + 0.7 * s), 0.4 + 3.0 * s, z=2 + s, head=10)
+    for v in range(n):                                     # labels last, on top of the arcs
+        for u in np.flatnonzero(adj[:, v]):
+            big = norms[v, u] > flag_above
+            colour = "red" if big else ("green" if u == true_pred[v] else "0.2")
+            _arc_label(ax, pos, u, v, f"{norms[v, u]:.0f}", colour, z=6,
+                       fontweight="bold" if big else "normal")
+
+    for v in range(n):
+        face = "gold" if v == source else ("0.85" if not np.isfinite(dist[v]) else "white")
+        ax.add_patch(plt.Circle(pos[v], NODE_RADIUS, fc=face, ec="black", lw=1, zorder=10))
+        ax.text(*pos[v], str(v), ha="center", va="center", fontsize=9, zorder=11)
+    ax.legend(handles=[
+        Line2D([], [], color=plt.cm.Blues(1.0), lw=3.4, label=f"pair state small (|p| ≤ {norm_lo:g})"),
+        Line2D([], [], color=plt.cm.Blues(0.5), lw=1.5, label="medium"),
+        Line2D([], [], color="0.6", lw=0.8, label="real edge (label: |p|; green = on a shortest path)"),
+        Line2D([], [], color="red", lw=0, marker="$61$", ms=9, label=f"real edge with |p| > {flag_above:g}"),
+    ], loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=2, fontsize=7, frameon=False)
+    ax.set_aspect("equal")
+    ax.set_xlim(-1.3, 1.3)
+    ax.set_ylim(-1.3, 1.3)
+    ax.axis("off")
+    ax.set_title(title or "pair-state norms")
+    return ax
+
+
+def plot_pair_norm_iterations(model, adj, weight, iterations, source=0, cols=4, label=""):
+    """Run the model on one graph and draw_pair_norms after each of the given iterations
+    (counted from 1, e.g. [1, 4, 8, 16]) in one figure with a shared legend."""
+    batch = collate_padded([make_example(adj, weight, source)])
+    with torch.no_grad():
+        out = model(batch, max_steps=max(iterations), early_stop=False, return_trace=True)
+    rows = -(-len(iterations) // cols)
+    fig, axes = plt.subplots(rows, cols, figsize=(5 * cols, 5.4 * rows), squeeze=False)
+    for ax, t in zip(axes.flat, iterations):
+        draw_pair_norms(weight, out["trace"][t - 1]["pair_states"][0], source, adj=adj, ax=ax,
+                        title=f"{label} after iteration {t}".strip())
+    for ax in axes.flat[len(iterations):]:
+        ax.axis("off")
+    legend = axes.flat[0].get_legend()                     # one shared legend
+    fig.legend(legend.legend_handles, [text.get_text() for text in legend.get_texts()],
+               loc="lower center", ncol=4, fontsize=9, frameon=False)
+    for ax in axes.flat:
+        if ax.get_legend() is not None:
+            ax.get_legend().remove()
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
     return fig
 
 
