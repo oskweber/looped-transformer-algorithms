@@ -32,7 +32,7 @@ def stablemax(logits): #Take in (B,N,N) of logits and return the stablemax proba
     scores = torch.where(logits >= 0, logits + 1, 1/(1-logits))
     return scores/scores.sum(dim=-1,keepdim=True)
 
-def draw_prediction(weight, probs, source, adj=None, ax=None, min_prob=1e-4, title=None):
+def draw_prediction(weight, probs, source, adj=None, ax=None, min_prob=1e-4, title=None, annotate=True):
     """Draw the graph on a circle with the model's predecessor predictions on its edges.
 
     weight: (N, N) np.float32, weight[u, v] = weight of edge u -> v (0 if none).
@@ -44,6 +44,7 @@ def draw_prediction(weight, probs, source, adj=None, ax=None, min_prob=1e-4, tit
     Edges with P < min_prob are thin grey and unlabelled. A dashed red arrow marks
     a predicted parent with no edge, a dashed red ring a vertex predicted as its
     own parent. Each node shows its true distance d from the source.
+    annotate=False drops edge weights and d/h labels (for large graphs).
     """
     weight = np.asarray(weight)
     adj = weight != 0 if adj is None else np.asarray(adj, dtype=bool)
@@ -72,7 +73,7 @@ def draw_prediction(weight, probs, source, adj=None, ax=None, min_prob=1e-4, tit
         ax.add_patch(FancyArrowPatch(pos[u], pos[v], connectionstyle=f"arc3,rad={rad}",
                                      arrowstyle="-|>", mutation_scale=12, color=colour, lw=width,
                                      linestyle=style, shrinkA=13, shrinkB=13, zorder=z))
-        if label is not None:
+        if label is not None and annotate:
             d = pos[v] - pos[u]
             mid = (pos[u] + pos[v]) / 2 + 0.5 * rad * np.array([d[1], -d[0]])   # midpoint of the arc
             ax.text(*mid, label, fontsize=7, ha="center", va="center", color=colour, zorder=z + 1,
@@ -105,8 +106,9 @@ def draw_prediction(weight, probs, source, adj=None, ax=None, min_prob=1e-4, tit
         va = "bottom" if y > 0.3 else "top" if y < -0.3 else "center"
         anchor = (1 + 1.6 * node_radius) * pos[v]
         label = f"d={dist[v]:.2f}\nh={hops[v]}" if reachable[v] else "d=∞\nh=∞"
-        ax.annotate(label, anchor, ha=ha, va=va, fontsize=8, color="0.25")
-        if wrong[v]:
+        if annotate:
+            ax.annotate(label, anchor, ha=ha, va=va, fontsize=8, color="0.25")
+        if wrong[v] and annotate:
             # Shortest path to v whose last edge is the predicted one: dist[u] + w(u -> v).
             u = pred[v]
             if u == v:
@@ -202,6 +204,75 @@ def plot_attention(pattern, probs, weight, adj, source, iteration, min_attn=1e-3
         Rectangle((0, 0), 1, 1, fill=False, ec="magenta", ls="--",
                   label=f"best parent using ≤ {iteration} edges"),
     ], loc="lower right", ncol=3, fontsize=8, frameon=False, bbox_to_anchor=(0.98, -0.05))
+    return fig
+
+
+def plot_attention_rows(patterns, probs, weight, adj, source, iterations, min_attn=1e-3, title=None):
+    """One row per iteration: the prediction graph, then the attention of every head.
+
+    patterns:   (T, h, N, N) attention of one layer, [iteration, head, receiver i, sender j].
+    probs:      (T, N, N) predecessor probabilities after each iteration.
+    iterations: 1-based iterations to show, one row each (e.g. first, middle, last).
+    Same marks as plot_attention: black dots = edges j -> i, green box = true predecessor,
+    dashed magenta = best predecessor using at most `iteration` edges if it differs.
+    """
+    patterns = patterns.detach().cpu().numpy() if torch.is_tensor(patterns) else np.asarray(patterns)
+    weight, adj = np.asarray(weight), np.asarray(adj, dtype=bool)
+    _, h, n, _ = patterns.shape
+    dist, true_pred, _ = dijkstra(weight, adj, source)
+    reachable = np.isfinite(dist)
+    _, bf_pred = bellman_ford_trace(weight, adj, source)
+    edge_i, edge_j = np.nonzero(adj.T)
+    tick_step = 1 if n <= 16 else int(np.ceil(n / 16))
+    ticks = list(range(0, n, tick_step))
+    labels = ["s" if v == source else str(v) for v in ticks]
+    norm = LogNorm(min_attn, 1)
+
+    rows = len(iterations)
+    fig, axes = plt.subplots(rows, h + 1, figsize=(3.6 * (h + 1) + 1, 3.7 * rows), squeeze=False,
+                             constrained_layout=True)
+    for row, t in enumerate(iterations):
+        pattern = patterns[t - 1]
+        budget = bf_pred[min(t, len(bf_pred) - 1)]
+        draw_prediction(weight, probs[t - 1], source, adj=adj, ax=axes[row, 0],
+                        title=f"iteration {t}: prediction", annotate=n <= 20)
+        if row < rows - 1:
+            axes[row, 0].get_legend().remove()
+        for head in range(h):
+            ax = axes[row, head + 1]
+            image = ax.imshow(np.clip(pattern[head], min_attn, 1), cmap="Blues", norm=norm)
+            if n <= 10:
+                for i in range(n):
+                    for j in range(n):
+                        value = pattern[head, i, j]
+                        ax.text(j, i + 0.3, f"{value:.2f}", ha="center", va="center", fontsize=5,
+                                color="white" if value > 0.1 else "black", zorder=5)
+            ax.scatter(edge_j, edge_i, s=4 if n <= 32 else 1, c="black", edgecolors="white",
+                       linewidths=0.3, zorder=3)
+            for i in np.flatnonzero(reachable):
+                if i == source:
+                    continue
+                ax.add_patch(Rectangle((true_pred[i] - 0.5, i - 0.5), 1, 1, fill=False,
+                                       ec="limegreen", lw=1.2, zorder=4))
+                if budget[i] not in (i, true_pred[i]):
+                    ax.add_patch(Rectangle((budget[i] - 0.5, i - 0.5), 1, 1, fill=False,
+                                           ec="magenta", lw=1.0, ls="--", zorder=4))
+            ax.set_xticks(ticks, labels, fontsize=6)
+            ax.set_yticks(ticks, labels, fontsize=6)
+            ax.set_title(f"iteration {t}: head {head}", fontsize=9)
+            if row == rows - 1:
+                ax.set_xlabel("j (sender / candidate parent)", fontsize=8)
+            if head == 0:
+                ax.set_ylabel("i (receiver)", fontsize=8)
+    fig.colorbar(image, ax=axes[:, 1:], shrink=0.6, label="attention weight (log)")
+    fig.legend(handles=[
+        Line2D([], [], ls="", marker="o", mfc="black", mec="white", label="edge j → i"),
+        Rectangle((0, 0), 1, 1, fill=False, ec="limegreen", lw=1.2, label="true predecessor"),
+        Rectangle((0, 0), 1, 1, fill=False, ec="magenta", ls="--",
+                  label="best parent within the iteration's hop budget"),
+    ], loc="lower right", ncol=3, fontsize=8, frameon=False, bbox_to_anchor=(0.98, -0.03))
+    if title:
+        fig.suptitle(title)
     return fig
 
 
