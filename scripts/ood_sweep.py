@@ -31,7 +31,8 @@ from sssp_model import FPRMConfig, GraphFPRM  # noqa: E402
 from sssp_model.monitor import parse_sizes  # noqa: E402
 
 DEFAULT_SIZES = "20-24,25-32,33-40,41-48,49-56,57-64,65-80,81-100"
-METRICS = ("graph_acc", "pred_acc", "optimal_path_rate")
+METRICS = ("graph_acc", "pred_acc", "optimal_path_rate", "valid_path_rate",
+           "converged", "mean_steps", "mean_residual")
 
 
 def load_weights(path):
@@ -63,6 +64,7 @@ def main():
         parser.error("--out must not overwrite a checkpoint")
 
     settings = dict(sizes=args.sizes, graphs=args.graphs, seed=args.seed, max_iter=args.max_iter,
+                    train_n_max=args.train_n_max,
                     test=str(args.test) if args.test else None)
     results = {}
     if args.out.exists():

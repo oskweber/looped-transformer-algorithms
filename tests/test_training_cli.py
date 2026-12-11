@@ -13,7 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from sssp_data import generate_examples  # noqa: E402
 
 
-def test_resume_matches_uninterrupted_training(tmp_path):
+@pytest.mark.parametrize("ff_activation", ["relu", "swiglu"])
+def test_resume_matches_uninterrupted_training(tmp_path, ff_activation):
     root = Path(__file__).resolve().parents[1]
     data = tmp_path / "data"
     data.mkdir()
@@ -26,6 +27,7 @@ def test_resume_matches_uninterrupted_training(tmp_path):
              "--data", str(data), "--out", str(out), "--epochs", str(epochs),
              "--device", "cpu", "--batch-size", "2", "--dim", "8",
              "--pair-dim", "4", "--num-heads", "2", "--num-layers", "1",
+             "--ff-activation", ff_activation,
              "--max-iter", "2", "--n-backwards", "1",
              "--lr-scheduler", "plateau", "--lr-patience", "0", *map(str, extra)],
             cwd=root, env={**os.environ, "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"},

@@ -30,8 +30,11 @@ class FPRMConfig:
     stepsize_decay_eval: float = 0.99
     decay_patience: int = 5
     init_std: float = 0.0         # zero init preserves permutation equivariance
+    ff_activation: str = "relu"  # node_ff and pair_ff only; message/decoder stay ReLU
 
     def __post_init__(self):
+        if self.ff_activation not in ("relu", "swiglu"):
+            raise ValueError("ff_activation must be relu or swiglu.")
         if min(self.dim, self.pair_dim, self.num_heads, self.num_layers,
                self.max_iter, self.n_backwards, self.decay_patience) < 1:
             raise ValueError("Dimensions and iteration counts must be positive.")
@@ -47,21 +50,39 @@ def rms_norm(x):
     return x * torch.rsqrt(x.square().mean(dim=-1, keepdim=True) + 1e-5)
 
 
+class SwiGLUFeedForward(nn.Module):
+    """Keep the ReLU MLP's hidden width and biases; add a learned SiLU gate."""
+
+    def __init__(self, dim, hidden_dim):
+        super().__init__()
+        self.value = nn.Linear(dim, hidden_dim)
+        self.gate = nn.Linear(dim, hidden_dim)
+        self.out = nn.Linear(hidden_dim, dim)
+
+    def forward(self, x):
+        return self.out(F.silu(self.gate(x)) * self.value(x))
+
+
+def feedforward(dim, activation):
+    if activation == "swiglu":
+        return SwiGLUFeedForward(dim, 2 * dim)
+    # Preserve the original ReLU parameter names, shapes and initialization.
+    return nn.Sequential(nn.Linear(dim, 2 * dim), nn.ReLU(), nn.Linear(2 * dim, dim))
+
+
 class FixedPointRTLayer(nn.Module):
     """The existing relational attention, with FPRM's pre-norm residuals."""
 
-    def __init__(self, dim, pair_dim, num_heads):
+    def __init__(self, dim, pair_dim, num_heads, ff_activation="relu"):
         super().__init__()
         self.attn = RelationalAttention(dim, num_heads, pair_dim)
         self.attn_out = nn.Linear(dim, dim)
-        self.node_ff = nn.Sequential(nn.Linear(dim, 2 * dim), nn.ReLU(), nn.Linear(2 * dim, dim))
+        self.node_ff = feedforward(dim, ff_activation)
         self.pair_msg = nn.Sequential(
             nn.Linear(2 * pair_dim + 2 * dim, 2 * pair_dim), nn.ReLU(),
             nn.Linear(2 * pair_dim, pair_dim),
         )
-        self.pair_ff = nn.Sequential(
-            nn.Linear(pair_dim, 2 * pair_dim), nn.ReLU(), nn.Linear(2 * pair_dim, pair_dim),
-        )
+        self.pair_ff = feedforward(pair_dim, ff_activation)
 
     def forward(self, x, p, allowed, node_scales, pair_scales):
         a, b = node_scales
@@ -95,7 +116,7 @@ class GraphFPRM(nn.Module):
         self.node_encoder = nn.Linear(1, cfg.dim)
         self.pair_encoder = nn.Linear(3, cfg.pair_dim)
         self.layers = nn.ModuleList([
-            FixedPointRTLayer(cfg.dim, cfg.pair_dim, cfg.num_heads)
+            FixedPointRTLayer(cfg.dim, cfg.pair_dim, cfg.num_heads, cfg.ff_activation)
             for _ in range(cfg.num_layers)
         ])
         # Sigmoid(0) = 0.5, matching upstream's alpha initialisation.

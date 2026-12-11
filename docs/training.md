@@ -153,6 +153,263 @@ Each job depends on completion of the previous one (`afterany`), so a failed
 run does not prevent the other configurations from starting. Leave the checkout
 unchanged until the jobs finish. Logs are `logs/heads<HEADS>_s<SEED>-<JOB_ID>.out`.
 
+### Compare the head sweep
+
+The `compare-heads` cluster task evaluates the seed-2 runs with the original
+4-head Deep baseline. It checks that all three runs completed 20 epochs and
+that every model configuration matches except for `num_heads`. It evaluates
+the selected `best.pt` checkpoints, using the original held-out 8–16 test split
+and 2,000 identical fresh graphs per size range from 20–24 through 81–100
+(generator seed 2026). Step limits are 8, 16, 24, 32 and 48, with the existing
+early stopping rule. Accuracy and latent convergence are reported separately.
+
+The baseline is **not** `models/fprm_sssp/best.pt` on this branch, which has only
+one layer. Extract Deep seed 2 from the size-variants branch on a Git checkout:
+
+```bash
+mkdir -p checkpoints/head_comparison_baseline
+git show origin/claude/project-thread-qmy2qg:models/size_variants/deep/seed2/best.pt \
+    > checkpoints/head_comparison_baseline/best.pt
+```
+
+Transfer that baseline and the updated scripts to the cluster, then run:
+
+```bash
+sbatch --account=dl_jobs --time=03:00:00 --job-name=head-compare \
+    scripts/cluster.sbatch compare-heads \
+    --sweep-dir /work/courses/dl/team-24/runs/rawald/head_sweep_20261208_095319 \
+    --baseline checkpoints/head_comparison_baseline/best.pt
+```
+
+Results are saved incrementally in `comparison.json` and `summary.csv` under
+the job's output directory (printed in its log). Use `--graphs 100` for a small
+initial check; keep 2,000 for the comparison with the published size sweep.
+The export may omit original training arguments; configuration validation alone
+does not establish complete training-recipe equivalence. Checkpoint paths,
+hashes and available training arguments are recorded for review. Test/OOD results
+do not change weights or select another epoch.
+
+### Deep seed 2: SwiGLU feedforward comparison
+
+`scripts/submit_swiglu.sh` prepares one fresh training run with 4 heads and 2 RT
+layers. Only `node_ff` and `pair_ff` change from `Linear → ReLU → Linear` to
+`out(SiLU(gate(x)) * value(x))`. Hidden widths remain 64 (nodes) and 16 (pairs),
+and all linear projections retain biases. The additional gate projections raise
+the total from **24,529 to 29,041 parameters** (+18.4%); this is a fixed-width
+comparison, not an equal-parameter comparison. Pair-message MLPs and the decoder
+remain ReLU. Attention, encoders, RMS pre-norm, learned residual scaling and
+solver behavior are unchanged. Existing checkpoints default to ReLU when the new
+`ff_activation` field is absent.
+
+The run uses the same improved Deep seed-2 recipe as the head sweep: node/pair
+widths 32/8; seed 2; 20 epochs; batch size 8; AdamW at 1e-3, min LR 1e-5;
+cosine schedule and 10% warmup; EMA 0.999; 5,000 fresh ER graphs per epoch,
+8–24 nodes, p in {0.1, 0.2, 0.3}; 16 ± 6 training iterations; 16 evaluation
+iterations; truncation length 2; StableMax loss; gradient clipping 1.0;
+weight decay 0.01 (0 for residual scales). Validation/test use the original
+seed-0 dataset, 8–16 nodes. Seed 2 fixes the seed setting, but the added
+projections consume additional random numbers during initialization; identical
+initial weights or batch/jitter sequences are not guaranteed. The original
+baseline was trained on an RTX 2060; the new run uses the ETH cluster GPU.
+
+After copying `sssp_model/fprm.py`, `scripts/train_fprm.py` and
+`scripts/submit_swiglu.sh` into the cluster checkout:
+
+```bash
+bash scripts/submit_swiglu.sh             # preview only
+bash scripts/submit_swiglu.sh --submit    # one GPU job, up to 3 hours
+```
+
+The launcher prints the new run directory and job ID. Follow the training with
+`tail -f logs/deep-swiglu-JOB_ID.out`. Keep the cluster checkout unchanged while
+jobs run. SwiGLU is explicitly recorded in training arguments and checkpoint
+configuration, so evaluation/export automatically reconstruct the right MLPs.
+Evaluate `best.pt` with the same test graphs and loop budget as the ReLU baseline;
+do not resume the ReLU checkpoint into the new architecture.
+
+### FP32 versus FP64: paired inference precision test
+
+`scripts/compare_precision.py` runs the **same checkpoint on identical graph
+batches** in FP32 and FP64, without training. The cluster task defaults to
+`checkpoints/head_comparison_baseline/best.pt`, the original 4-head / 2-layer
+Deep seed-2 export. It does not use the one-layer published model or the new
+SwiGLU run. All model parameters are verified to be exact FP64 widenings of
+the FP32 weights. Mixed precision/autocast and TF32 are disabled. The model,
+input weight features, latent states and floating-point solver control tensors
+use the selected dtype; masks and indices retain their integer/bool types.
+
+Default evaluation uses exactly 16 iterations, **without early stopping**, to
+avoid introducing different stopping times into the arithmetic comparison.
+The solver's existing adaptive damping remains active in both precisions.
+Use `--early-stop` only for a separate comparison with the original stopping
+rule. The original 8–16 held-out test split plus 2,000 fresh ER graphs per size
+range (20–24 through 81–100) match the head comparison's inputs and graph seed
+2026. Both precisions use the same already-generated records and labels.
+
+On the laptop, transfer the script, cluster entry point and original baseline:
+
+```bash
+rsync -avR scripts/compare_precision.py scripts/cluster.sbatch \
+    checkpoints/head_comparison_baseline/ \
+    rawald@student-cluster.inf.ethz.ch:~/DeepLearningProject/
+```
+
+Then on the cluster, with no jobs using this checkout during code updates:
+
+```bash
+cd ~/DeepLearningProject
+mkdir -p logs
+sbatch --account=dl_jobs --time=03:00:00 --job-name=precision \
+    scripts/cluster.sbatch compare-precision
+```
+
+FP64 may be much slower on the student GPU. For a short initial run, append
+`--graphs 100`; `TRAIN_TIME` is not used here, so change the `sbatch --time`
+argument when needed. Results are written incrementally per completed size
+range to the printed output directory (`comparison.json`, `summary.csv`).
+The log is `logs/precision-JOB_ID.out`. `--checkpoint`, `--max-iter`, `--sizes`,
+`--graphs`, `--batch-size`, `--out` and `--test` can override task defaults.
+
+The report includes accuracy/path metrics and paired counts of changed
+predecessors, FP64 corrections, FP64 regressions, whole-graph corrections and
+regressions, and examples of changed predictions. It also records checkpoint
+SHA256, hardware, PyTorch version, TF32 settings and inference timing.
+The OOD mean equally weights ranges starting above 24 nodes.
+
+This isolates sensitivity of inference to arithmetic precision. It cannot undo
+quantization already present in the stored FP32 inputs or trained weights,
+or rule out precision effects during training. Little FP64 improvement would
+argue against inference rounding as the main explanation on these test graphs;
+it would not by itself establish why the learned model makes mistakes.
+
+### Compare SwiGLU against ReLU on unseen graph sizes
+
+The training run's `test_ood` split is 20–24 nodes, which overlaps training.
+It cannot establish generalization to 25–100 nodes. Run both validation-selected
+checkpoints through the same OOD sweep instead:
+
+```bash
+sbatch --account=dl_jobs --time=03:00:00 --job-name=activation-ood \
+    scripts/cluster.sbatch ood-sweep \
+    checkpoints/head_comparison_baseline/best.pt \
+    /work/courses/dl/team-24/runs/rawald/deep_swiglu_seed2_20261209_090859/best.pt \
+    --max-iter 16 --graphs 2000 --seed 2026
+```
+
+The task runs on one GPU with the same test split and fresh graphs as the head
+sweep. `ood_sweep.json` includes graph/predecessor accuracy, optimal/valid path
+rates and convergence metrics. The output directory is printed in the job log,
+`logs/activation-ood-JOB_ID.out`. Copy the updated `scripts/cluster.sbatch` and
+`scripts/ood_sweep.py` before submission. The script's cache retains older rows
+as written, so select a fresh output for the expanded metrics.
+
+### Four heads, four ReLU layers (seed 2)
+
+`scripts/submit_four_layers.sh` trains a fresh model with the best Deep model's
+recipe, changing **only `num_layers` from 2 to 4**. It explicitly selects ReLU,
+not SwiGLU. Node/pair widths remain 32/8, heads 4, seed 2, 20 epochs, batch 8,
+5,000 fresh 8–24-node ER graphs per epoch, cosine LR 1e-3 to 1e-5 with 10%
+warmup, EMA 0.999, training iterations 16 ± 6, evaluation iterations 16,
+truncation length 2 and StableMax loss. Pre-norm, learned residual scaling,
+solver and optimizer settings use the same implementation. The existing
+residual-scaling formula automatically accounts for the number of layers.
+
+Parameters increase from **24,529 to 46,513**. Each iteration now applies four
+RT layers rather than two, so computation per iteration increases. The default
+Slurm time limit is 5 hours to accommodate the deeper model; it is not a runtime
+estimate or a change to the training budget. Same seed and recipe do not imply
+identical initial weights or random draws after changing the architecture.
+
+Copy the new launcher into the existing cluster checkout, then run:
+
+```bash
+bash scripts/submit_four_layers.sh             # preview
+bash scripts/submit_four_layers.sh --submit    # submit one GPU job
+# Additional seeds; serial GPU jobs, without repeating seed 2
+bash scripts/submit_four_layers.sh --dry-run 0 1
+bash scripts/submit_four_layers.sh --submit 0 1
+```
+
+The launcher prints a fresh `deep_4layers_relu_seed2_<timestamp>` output folder
+and the job ID. Use `tail -f logs/deep-4layers-sSEED-JOB_ID.out` for progress.
+With multiple seeds, each job waits for the previous job to finish (`afterany`);
+each uses a distinct run folder. The training seed is the only training option
+that varies. `OUT_DIR` can only be overridden when submitting a single seed.
+`TRAIN_TIME` overrides the time limit; `OUT_DIR` selects a new run directory.
+Evaluate the selected `best.pt` with the same OOD graph seed and 16-step budget
+as the original two-layer model; keep the cluster checkout unchanged during jobs.
+
+### Train the original two-layer model on 8–48 nodes
+
+`scripts/submit_large_graphs.sh` submits one fresh run using the original Deep
+architecture: 4 heads, 2 layers, ReLU, node/pair widths 32/8, 24,529 parameters,
+seed 2. The training-size maximum changes from 24 to 48, and the nominal training
+iteration budget increases from 16 to 24. Keep 20 epochs,
+5,000 fresh graphs per epoch, batch 8, the same ER densities and weights, AdamW,
+cosine schedule with 10% warmup, EMA 0.999, StableMax loss, 24 ± 6 training
+iterations, 16 evaluation iterations and truncation length 2.
+Thus training uses 18–30 iterations per batch. This also increases optimizer
+updates per batch at fixed truncation length, so the experiment changes both
+training graph sizes and computation/update budget. Evaluate the resulting
+checkpoint at 16, 24, 32 and 48 steps separately to inspect inference scaling.
+
+Validation, checkpoint selection and the held-out test remain the original
+8–16-node seed-0 dataset. Its on-disk `train.pt` is not used for training with
+`--fresh-train`; its configuration still supplies the original generator
+settings. The training range override is explicit. This retains the original
+checkpoint-selection rule even though training now includes larger graphs.
+The stored `test_ood` split (20–24 nodes) overlaps training. For a later sweep,
+pass `--train-n-max 48` so only ranges starting above 48 count toward the OOD
+mean. The 25–48 ranges remain useful comparisons but are now within training
+sizes. The old OOD mean over 25–100 is no longer a strictly size-OOD metric
+for this model.
+
+Copy the launcher to the existing cluster checkout and run:
+
+```bash
+bash scripts/submit_large_graphs.sh             # preview only
+bash scripts/submit_large_graphs.sh --submit    # one fresh seed-2 run
+```
+
+The default Slurm time limit is 11 hours (`TRAIN_TIME` overrides it). This is a
+resource ceiling, not a measured runtime; larger pair states increase compute
+and memory requirements. The number of training examples/epochs is unchanged.
+The launcher prints the unique `deep_train8-48_seed2_<timestamp>` run directory
+and job ID. Follow `logs/train8-48-JOB_ID.out` for progress. Keep the checkout
+unchanged until the job finishes. Training from the original seed-2 setting
+does not guarantee identical sampled graph topologies when the size range changes.
+
+### Evaluate the 8–48 training run against the original model
+
+The `compare-training-sizes` cluster task evaluates two checkpoints at maximum
+inference budgets 16, 24, 32, 48, 64, 80 and 96. Each budget uses identical test data and
+2,000 ER graphs per size range (seed 2026). The original 8–16 test split is
+included. Ranges 20–48 test sizes seen by the new model; the common OOD mean
+for both models equally weights only 49–56, 57–64, 65–80 and 81–100 nodes.
+
+Transfer updated `scripts/cluster.sbatch` and `scripts/ood_sweep.py`, then run:
+
+```bash
+sbatch --account=dl_jobs --time=03:00:00 --job-name=train-size-ood \
+    scripts/cluster.sbatch compare-training-sizes \
+    checkpoints/head_comparison_baseline/best.pt \
+    /work/courses/dl/team-24/runs/rawald/deep_train8-48_seed2_20261210_234320/best.pt
+```
+
+Results are `ood_it16.json`, `ood_it24.json`, `ood_it32.json`, `ood_it48.json`,
+`ood_it64.json`, `ood_it80.json`, `ood_it96.json`
+under the printed job output directory. Metrics include graph/predecessor
+accuracy, valid/optimal path rates and convergence. Existing inference early
+stopping is retained. The recorded `train_n_max=48` prevents confusion about
+which ranges count toward the OOD mean. Older cached sweeps without this field
+must use a new output file. The original 68.2% OOD figure averaged 25–100 nodes
+and is not the common 49–100 baseline for this comparison.
+
+The new run changed both training sizes (8–24 to 8–48) and training iterations
+(16 ± 6 to 24 ± 6, with more optimizer updates). Equal inference budgets make
+the evaluations comparable, but do not isolate the effect of training sizes
+from the increased training computation. Checkpoints stay validation-selected.
+
 ### Individual options
 
 Trailing options override defaults. The underlying Python scripts list all flags

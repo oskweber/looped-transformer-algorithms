@@ -113,6 +113,8 @@ def main():
     parser.add_argument("--pair-dim", type=int, default=16)
     parser.add_argument("--num-heads", type=int, default=4)
     parser.add_argument("--num-layers", type=int, default=2)
+    parser.add_argument("--ff-activation", choices=("relu", "swiglu"), default="relu",
+                        help="node/pair feedforward only; SwiGLU retains hidden widths and adds gate parameters")
     parser.add_argument("--max-iter", type=int, default=32)
     parser.add_argument("--n-backwards", type=int, default=4)
     parser.add_argument("--fp-thresh", type=float, default=1e-3)
@@ -237,6 +239,7 @@ def main():
         dim=args.dim, pair_dim=args.pair_dim, num_heads=args.num_heads,
         num_layers=args.num_layers, max_iter=args.max_iter,
         n_backwards=args.n_backwards, fp_thresh=args.fp_thresh,
+        ff_activation=args.ff_activation,
     )
     if checkpoint is not None:
         config = FPRMConfig(**checkpoint["config"])

@@ -21,6 +21,7 @@ def test_sweep_scores_ood_ranges_and_reuses_cache(tmp_path):
     out = tmp_path / "sweep.json"
     sweep(out)
     saved = json.loads(out.read_text())
+    assert saved['settings']['train_n_max'] == 5
     row = saved["results"][str(PUBLISHED)]
     assert row["epoch"] == json.loads((PUBLISHED.parent / "metadata.json").read_text())["epoch"]
     assert set(row) >= {"n3-5", "n6-8", "n9-10", "ood_mean"}
