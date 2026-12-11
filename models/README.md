@@ -5,7 +5,55 @@ remain in git-ignored `checkpoints/` or team storage. Exported packages contain
 weights, the architecture configuration, epoch and validation metadata; they
 omit optimizer, scheduler and RNG state and are intended for inference/evaluation.
 
-The current selected model is the improved-recipe run **`local-improved_20ep-seed2`**,
+## Recommended model: trained on 8–48 nodes
+
+The best evaluated model for large graphs is
+[`fprm_sssp_train8-48_seed2/best.pt`](fprm_sssp_train8-48_seed2/best.pt):
+**4 heads, 2 RT layers, ReLU, node/pair widths 32/8, 24,529 parameters**.
+The weights are from epoch **19**, selected on validation graph accuracy
+(8–16 nodes), from the 20-epoch `deep_train8-48_seed2_20261210_234320` run.
+
+Training uses seed 2, 5,000 fresh directed ER graphs per epoch with **8–48 nodes**,
+batch 8, AdamW, cosine LR 1e-3 to 1e-5 with 10% warmup, EMA 0.999, StableMax
+loss, **24 ± 6 training iterations**, and truncation length 2. Validation and
+test retain the original 8–16-node seed-0 dataset and a 16-step evaluation limit.
+
+On the same test graphs, at **16 inference steps**:
+
+| Graph accuracy | Original Deep (trained on 8–24) | This model (trained on 8–48) |
+|---|---:|---:|
+| Test, 8–16 nodes | 99.5% | 99.5% |
+| OOD mean, 49–100 nodes | 55.3% | **78.3%** |
+| 81–100 nodes | 32.0% | **66.5%** |
+
+The common OOD mean equally weights 49–56, 57–64, 65–80 and 81–100 nodes,
+with 2,000 graphs per range (evaluation seed 2026). Sizes 25–48 are **not OOD**
+for this model. At 24 steps the OOD mean is 78.7%; longer budgets do not help.
+This is a single training seed. Training graph sizes and iteration/update budgets
+both changed, so their contributions are not isolated. The checkpoint was not
+selected using OOD scores; the recommendation compares validation-selected models
+on the existing evaluation benchmark and is not an independent final holdout claim.
+
+Files include [`metadata.json`](fprm_sssp_train8-48_seed2/metadata.json) with
+source/export SHA256 hashes, [`training.json`](fprm_sssp_train8-48_seed2/training.json)
+with the recipe, and [`evaluation.json`](fprm_sssp_train8-48_seed2/evaluation.json)
+with results for 16, 24, 32, 48, 64, 80 and 96 steps. Full optimizer checkpoints
+remain on team storage and in the local ignored `checkpoints/` directory.
+
+```python
+import torch
+from sssp_model import FPRMConfig, GraphFPRM
+
+package = torch.load("models/fprm_sssp_train8-48_seed2/best.pt",
+                     map_location="cpu", weights_only=True)
+model = GraphFPRM(FPRMConfig(**package["config"])).eval()
+model.load_state_dict(package["model"])
+# output = model(batch, max_steps=16)
+```
+
+## Earlier published one-layer model
+
+The earlier selected model is the improved-recipe run **`local-improved_20ep-seed2`**,
 `best.pt`, epoch **18** of 20, selected by validation graph accuracy. It has the
 same architecture as run 4591: 13,537 parameters, node/pair widths 32/8, one RT
 layer, four heads and a 16-iteration budget. It was trained on one RTX 2060 with
