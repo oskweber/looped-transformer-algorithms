@@ -91,7 +91,8 @@ def main():
     ap.add_argument("--n-min", type=int, default=8)
     ap.add_argument("--n-max", type=int, default=16)
     ap.add_argument("--p", type=float, nargs="+", default=[0.1, 0.2, 0.3], help="ER edge probabilities")
-    ap.add_argument("--iterations", type=int, default=16, help="the model's training budget is 16")
+    ap.add_argument("--iterations", type=int, default=None,
+                    help="default: the model's training budget, config.max_iter (16 for run4591)")
     ap.add_argument("--seed", type=int, default=12345, help="different from the dataset seeds")
     ap.add_argument("--out", type=Path, default=None,
                     help="default probes/data/activations.pt (run4591) or activations_<model>.pt")
@@ -100,6 +101,7 @@ def main():
     args.out = args.out or data_path(args.model)
 
     model = load_model(args.model)
+    args.iterations = args.iterations or model.config.max_iter
     print(f"generating {args.graphs} graphs, n in {args.n_min}..{args.n_max}, p in {args.p}")
     examples = generate_examples(args.graphs, args.n_min, args.n_max, args.p, seed=args.seed)
     data = collect(model, examples, args.iterations)

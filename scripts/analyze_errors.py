@@ -1,4 +1,9 @@
-"""Analyze predecessor failures and graph properties without updating weights."""
+"""Analyze predecessor failures and graph properties without updating weights.
+
+--halting threshold (default, as in the FPRM paper): run until residual < --fp-thresh
+(default 0.1), --max-iter an optional cap. --halting budget (the old behaviour): exactly
+--max-iter iterations (default 16) with the checkpoint's own threshold, as in training.
+"""
 
 import argparse
 import json
@@ -23,16 +28,23 @@ def main():
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True, help="new results directory")
     parser.add_argument("--split", choices=("val", "test", "test_ood"), default="val")
+    parser.add_argument("--halting", choices=("threshold", "budget"), default="threshold",
+                        help="threshold: halt at residual < --fp-thresh (FPRM paper, default); "
+                             "budget: fixed --max-iter as in training (old behaviour)")
     parser.add_argument("--max-iter", type=iteration_cap, default=None,
-                        help="iteration cap; 'none' = halting rule only (default)")
-    parser.add_argument("--fp-thresh", type=float, default=PAPER_FP_THRESH,
-                        help="residual threshold for halting (default 0.1, FPRM paper)")
+                        help="threshold: iteration cap, 'none' = no cap (default); budget: iterations (default 16)")
+    parser.add_argument("--fp-thresh", type=float, default=None,
+                        help="residual threshold (default: 0.1 for threshold, the checkpoint's for budget)")
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--examples", type=int, default=10, help="failed graphs to export with edges")
     parser.add_argument("--device", default=default_device())
     args = parser.parse_args()
+    if args.halting == "budget":
+        args.max_iter = args.max_iter or 16
+    elif args.fp_thresh is None:
+        args.fp_thresh = PAPER_FP_THRESH
     if (args.max_iter is not None and args.max_iter < 1) or args.batch_size < 1 or args.examples < 0 \
-            or args.fp_thresh <= 0:
+            or (args.fp_thresh is not None and args.fp_thresh <= 0):
         parser.error("max-iter, batch-size and fp-thresh must be positive; examples must be nonnegative")
     if args.out.exists():
         parser.error("--out already exists; choose a new results directory")
@@ -41,6 +53,8 @@ def main():
         parser.error("CUDA unavailable; use --device cpu or a CUDA-enabled environment")
     started = time.perf_counter()
     model, checkpoint = load_checkpoint(args.checkpoint, device, full_checkpoint=True)
+    if args.fp_thresh is None:                           # budget mode: the checkpoint's threshold
+        args.fp_thresh = model.config.fp_thresh
     dataset = ShortestPathDataset(args.data / f"{args.split}.pt")
     if not len(dataset):
         parser.error("dataset must contain at least one graph")
@@ -61,7 +75,7 @@ def main():
     report = summarize_diagnostics(rows)
     report.update(checkpoint=str(model_path(args.checkpoint).resolve()), checkpoint_epoch=checkpoint["epoch"],
                   data=str(args.data.resolve()), split=args.split, max_iter=args.max_iter,
-                  fp_thresh=args.fp_thresh,
+                  halting=args.halting, fp_thresh=args.fp_thresh,
                   config=checkpoint["config"], seconds=time.perf_counter() - started)
     examples = []
     for row in (row for row in rows if not row["correct"]):

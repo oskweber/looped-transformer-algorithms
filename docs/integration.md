@@ -123,6 +123,14 @@ the package. The old imports still work.
 `scripts/evaluate_fprm.py` and `scripts/analyze_errors.py` now also accept a model name
 for `--checkpoint`, e.g. `--checkpoint experiments/train8-48_20epochs_seed2`.
 
+Both take `--halting threshold|budget`. The default, `threshold`, follows the FPRM paper:
+run until residual < 0.1, and `--max-iters` / `--max-iter` are only caps. `budget` is the
+old behaviour of the training branch: exactly the given iterations (evaluate_fprm: 8 16
+32 64 by default, analyze_errors: 16) with the checkpoint's own threshold. It reproduces
+the old outputs exactly. Numbers that should be comparable with training, model
+selection or the OOD sweeps need `--halting budget`; note that `scripts/cluster.sbatch
+evaluate` passes `--max-iters 16 32 64`, which are caps in the default mode.
+
 ## Running the analyses on another model
 
 Every script in `interpretability/` and `probes/` takes `--model NAME` (default
@@ -145,7 +153,8 @@ python -m probes.collect --model size_variants/base/seed0     # then probes.line
   `budget<T>/` (exactly the model's training budget `config.max_iter`: 16 for run4591,
   24 for the 8–48 models). `--halting threshold` gives the old output exactly (checked on
   run4591: identical tables and CSVs); `--budget T` and `--hard-cut T` still work.
-  `probes/` and `patching.py` keep their fixed budget (`--iterations`).
+  `probes/` and `patching.py` keep a fixed budget (`--iterations`); `probes.collect`
+  defaults to the model's training budget.
 - **Predecessor heads:** `ablate_attention` and `near_ties` study the head that points at
   the predecessor. They now find every head with at least 0.5 attention on the true
   predecessor and report each one (`near_ties`: one table and CSV per head;
@@ -193,14 +202,9 @@ python tests/regression/capture.py out.json  # re-record (only for an intended c
 ## Open points
 
 - `ablate_attention` and `near_ties` do not support multi-layer models (decided: not
-  needed for now). `probes.collect` defaults to 16 iterations for every model, also for
-  models trained with a budget of 24.
+  needed for now).
 - `scripts/ood_sweep.py`, `compare_heads.py` and `compare_precision.py` keep their own
   loading code: they load EMA weights or several checkpoints with extra checks.
-- `scripts/evaluate_fprm.py` and `analyze_errors.py` default to threshold halting at 0.1,
-  where `--max-iters 16` is a cap, not a fixed budget. This came from the attention
-  branch; the training branch evaluated with a fixed budget. To be settled with the
-  halting choice below.
 - `HookedGraphFPRM` ignores `--ff-activation swiglu`, so a SwiGLU model would not load
   hooked. No published model uses SwiGLU.
 - "Accuracy" includes the source vertex in `sssp_model.evaluation.evaluate` but not in

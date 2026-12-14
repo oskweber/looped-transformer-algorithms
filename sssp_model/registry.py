@@ -76,15 +76,19 @@ def add_model_argument(parser, default=ANALYSIS_DEFAULT):
 
 
 def model_slug(name_or_path):
-    """File-name-safe label of a model, e.g. 'experiments_train8-48_20epochs_seed2'."""
+    """File-name-safe label of a model, e.g. 'experiments_train8-48_20epochs_seed2'.
+    A file other than best.pt keeps its name: models/run4591/last.pt -> 'run4591_last'."""
     path = Path(name_or_path)
+    stem = ""
     if path.is_file() or (path / "best.pt").is_file():
-        path = model_path(path).resolve().parent
+        file = model_path(path).resolve()
+        stem = "" if file.name == "best.pt" else "_" + file.stem
+        path = file.parent
         try:
             path = path.relative_to(MODELS_DIR)
         except ValueError:
             pass
-    return str(path).replace("\\", "/").strip("/").replace("/", "_")
+    return str(path).replace("\\", "/").strip("/").replace("/", "_") + stem
 
 
 def output_dir(base, name_or_path, default=ANALYSIS_DEFAULT):

@@ -141,7 +141,7 @@ def uniform_attention(heads, node_mask, layer=0):
 def oracle_predecessor(head, pred, layer=0):
     """Attention of `head` (one head or a list) = 1 on the true predecessor (the source
     on itself), in every iteration. pred: (B, N) true predecessors from the collated batch."""
-    heads = [head] if isinstance(head, int) else list(head)
+    heads = [int(head)] if np.ndim(head) == 0 else [int(h) for h in head]   # also numpy ints
     onehot = torch.nn.functional.one_hot(pred.clamp_min(0), pred.shape[1]).float()
 
     def fn(pattern, hook):

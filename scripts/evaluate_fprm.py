@@ -1,7 +1,11 @@
-"""Evaluate a saved model with the FPRM halting rule, optionally under several iteration caps.
+"""Evaluate a saved model under one of two halting modes.
 
-Default: no cap, halting at residual < 0.1 (the FPRM paper's threshold). Pass
---max-iters 8 16 32 64 to compare budgets, --fp-thresh 1e-3 for the training threshold.
+--halting threshold (default, as in the FPRM paper): run until residual < --fp-thresh
+    (default 0.1). --max-iters are optional caps; default none.
+--halting budget (the old behaviour of the training branch): run each of --max-iters
+    iterations (default 8 16 32 64) with the checkpoint's own threshold (1e-3 for all
+    published models, which practically never stops a run early), i.e. a fixed budget.
+    This is what training, model selection and the OOD sweeps use.
 """
 
 import argparse
@@ -26,15 +30,25 @@ def main():
                         help="model name (e.g. run4591) or trusted best.pt / last.pt")
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--split", choices=("val", "test", "test_ood"), default="val")
-    parser.add_argument("--max-iters", type=iteration_cap, nargs="+", default=[None],
-                        help="iteration caps to compare; 'none' = halting rule only (default)")
-    parser.add_argument("--fp-thresh", type=float, default=PAPER_FP_THRESH,
-                        help="residual threshold for halting (default 0.1, FPRM paper)")
+    parser.add_argument("--halting", choices=("threshold", "budget"), default="threshold",
+                        help="threshold: halt at residual < --fp-thresh (FPRM paper, default); "
+                             "budget: fixed --max-iters as in training (old behaviour)")
+    parser.add_argument("--max-iters", type=iteration_cap, nargs="+", default=None,
+                        help="threshold: iteration caps, 'none' = no cap (default); "
+                             "budget: the budgets to compare (default 8 16 32 64)")
+    parser.add_argument("--fp-thresh", type=float, default=None,
+                        help="residual threshold (default: 0.1 for threshold, the checkpoint's for budget)")
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--device", default=default_device())
     parser.add_argument("--out", type=Path, help="optional new JSON results file")
     args = parser.parse_args()
-    if args.batch_size < 1 or any(cap is not None and cap < 1 for cap in args.max_iters) or args.fp_thresh <= 0:
+    if args.max_iters is None:
+        args.max_iters = [None] if args.halting == "threshold" else [8, 16, 32, 64]
+    if args.halting == "budget" and None in args.max_iters:
+        parser.error("--halting budget needs a number of iterations for every --max-iters entry")
+    if args.fp_thresh is None and args.halting == "threshold":
+        args.fp_thresh = PAPER_FP_THRESH
+    if args.batch_size < 1 or any(cap is not None and cap < 1 for cap in args.max_iters) or (args.fp_thresh is not None and args.fp_thresh <= 0):
         parser.error("batch-size and iteration budgets must be positive")
     if args.out is not None:
         if args.out.resolve() == args.checkpoint.resolve():
@@ -48,11 +62,13 @@ def main():
     if device.type == "mps" and not torch.backends.mps.is_available():
         parser.error("MPS is unavailable; use --device cpu")
     model, checkpoint = load_checkpoint(args.checkpoint, device, full_checkpoint=True)
+    if args.fp_thresh is None:                           # budget mode: the checkpoint's threshold
+        args.fp_thresh = model.config.fp_thresh
     loader = DataLoader(ShortestPathDataset(args.data / f"{args.split}.pt"),
                         batch_size=args.batch_size, collate_fn=collate_padded)
     print(f"checkpoint={args.checkpoint} epoch={checkpoint['epoch']} "
           f"trained_max_iter={model.config.max_iter} trained_fp_thresh={model.config.fp_thresh} "
-          f"eval_fp_thresh={args.fp_thresh}", flush=True)
+          f"halting={args.halting} eval_fp_thresh={args.fp_thresh}", flush=True)
     rows = []
     for limit in args.max_iters:
         synchronize(device)
@@ -60,7 +76,7 @@ def main():
         metrics = evaluate(model, loader, device, NO_CAP if limit is None else limit, args.fp_thresh)
         synchronize(device)
         seconds = time.perf_counter() - started
-        row = dict(max_iter=limit, fp_thresh=args.fp_thresh, seconds=seconds, **metrics)
+        row = dict(halting=args.halting, max_iter=limit, fp_thresh=args.fp_thresh, seconds=seconds, **metrics)
         rows.append(row)
         print(f"split={args.split} max_iter={limit if limit is not None else 'none'} "
               f"{format_metrics(metrics)} seconds={seconds:.2f}", flush=True)
