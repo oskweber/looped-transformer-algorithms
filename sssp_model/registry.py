@@ -61,3 +61,34 @@ def load_checkpoint(name_or_path, device="cpu", hooked=False, full_checkpoint=Fa
 def load_model(name_or_path, device="cpu", hooked=False, full_checkpoint=False, model_class=None):
     """Load a model by name or path, in eval mode; see load_checkpoint for the options."""
     return load_checkpoint(name_or_path, device, hooked, full_checkpoint, model_class)[0]
+
+
+# ----- command-line helpers for the analysis scripts --------------------------------
+
+ANALYSIS_DEFAULT = "run4591"   # the model all findings so far use (docs/interpretability.md)
+
+
+def add_model_argument(parser, default=ANALYSIS_DEFAULT):
+    """--model NAME (a name from available_models(), or a path to a best.pt)."""
+    parser.add_argument("--model", default=default,
+                        help=f"model name under models/ or path to a best.pt (default {default}); "
+                             "outputs of other models go to a subfolder named after it")
+
+
+def model_slug(name_or_path):
+    """File-name-safe label of a model, e.g. 'experiments_train8-48_20epochs_seed2'."""
+    path = Path(name_or_path)
+    if path.is_file() or (path / "best.pt").is_file():
+        path = model_path(path).resolve().parent
+        try:
+            path = path.relative_to(MODELS_DIR)
+        except ValueError:
+            pass
+    return str(path).replace("\\", "/").strip("/").replace("/", "_")
+
+
+def output_dir(base, name_or_path, default=ANALYSIS_DEFAULT):
+    """The output folder for a model: `base` itself for the default model (as before
+    --model existed), otherwise base/<model_slug>."""
+    base = Path(base)
+    return base if model_slug(name_or_path) == model_slug(default) else base / model_slug(name_or_path)

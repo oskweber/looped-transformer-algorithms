@@ -24,6 +24,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 
+from probes.collect import load_data
+from sssp_model.registry import add_model_argument, output_dir
 TARGETS = ("dist", "bf", "hops", "shuffled")
 
 
@@ -209,7 +211,8 @@ def plot_shared(per_iteration, shared, name):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--data", type=Path, default=Path("probes/data/activations.pt"))
+    ap.add_argument("--data", type=Path, default=None, help="default: the --model's file from probes.collect")
+    add_model_argument(ap)
     ap.add_argument("--targets", nargs="+", default=list(TARGETS), choices=TARGETS)
     ap.add_argument("--ridge", type=float, default=1e-3, help="ridge penalty, relative to the number of vertices")
     ap.add_argument("--shared", action="store_true",
@@ -217,7 +220,9 @@ def main():
     ap.add_argument("--save", type=Path, help="directory to save the plots as PNG instead of showing them")
     args = ap.parse_args()
 
-    data = torch.load(args.data, weights_only=False)
+    data = load_data(args.data, args.model)
+    if args.save:
+        args.save = output_dir(args.save, args.model)
     T, V, D = data["states"].shape
     print(f"{V} vertices from {len(data['graph'].unique())} graphs, {T} iterations, node dim {D}")
     results = fit_all(data, args.targets, args.ridge)

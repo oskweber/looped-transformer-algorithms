@@ -22,7 +22,8 @@ gives the same numbers. A regression test checks this (see the last section).
 | `2bc35af` | Merge `claude/project-thread-qmy2qg`: model size variants and their sweeps |
 | `61e05d4` | Merge `interpretability-analysis-ferdi` (abdc5d5): attention analysis, halting option, near ties |
 | `eda51aa` | Explicit model names and one loader |
-| (step 4) | Shared evaluation helpers moved from `scripts/` into `sssp_model/evaluation.py` |
+| `037d42f` | Shared evaluation helpers moved from `scripts/` into `sssp_model/evaluation.py` |
+| (step 5) | `--model` and both halting modes for the interpretability and probe scripts |
 
 Not merged: `claude/project-thread-ojxxz6`. Its `--close-call-weight` and `--train-p`
 options are experimental, and no published model uses them.
@@ -122,6 +123,42 @@ the package. The old imports still work.
 `scripts/evaluate_fprm.py` and `scripts/analyze_errors.py` now also accept a model name
 for `--checkpoint`, e.g. `--checkpoint experiments/train8-48_20epochs_seed2`.
 
+## Running the analyses on another model
+
+Every script in `interpretability/` and `probes/` takes `--model NAME` (default
+`run4591`, so the commands from before still do the same thing):
+
+```bash
+python -m interpretability.attention_maps --model experiments/train8-48_20epochs_seed2
+python -m probes.collect --model size_variants/base/seed0     # then probes.linear --model ... the same
+```
+
+- **Outputs** of run4591 go where they always went. For other models they go into a
+  subfolder named after the model, e.g. `outputs/attention_maps/experiments_train8-48_20epochs_seed2/`.
+- **Probe data:** `probes.collect` writes `probes/data/activations.pt` for run4591 and
+  `activations_<model>.pt` for other models, and records the model in the file.
+  `probes.linear`, `costly_path` and `steering` load the file of their `--model` and
+  stop if it holds another model's activations.
+- **Halting:** the attention scripts (`attention_maps`, `attention_groups`,
+  `ablate_attention`, `near_ties`) now report both halting modes by default, one
+  subfolder or printed section each: `threshold/` (residual < 0.1, no cap) and
+  `budget<T>/` (exactly the model's training budget `config.max_iter`: 16 for run4591,
+  24 for the 8–48 models). `--halting threshold` gives the old output exactly (checked on
+  run4591: identical tables and CSVs); `--budget T` and `--hard-cut T` still work.
+  `probes/` and `patching.py` keep their fixed budget (`--iterations`).
+- **Predecessor heads:** `ablate_attention` and `near_ties` study the head that points at
+  the predecessor. They now find every head with at least 0.5 attention on the true
+  predecessor and report each one (`near_ties`: one table and CSV per head;
+  `ablate_attention`: knock-out, oracle and patching per head and for the group). If a
+  head lies between 0.3 and 0.7 the call is unclear and they print a warning with the
+  per-head table: check the outputs, or choose with `--head`. These cut-offs are rough
+  choices; which heads become pointers looks like an accident of the random
+  initialisation. Run4591 has one predecessor head (h3, 0.97; h1 ~0.3 gives the
+  warning); base/seed0 has two (h3, h1), wide/seed2 three.
+- **One layer only:** those two scripts stop on multi-layer models and print the
+  attention table per layer and head. The other scripts work on any model and show the
+  last layer's attention.
+
 ## Halting: read this before comparing numbers
 
 Branches stop the loop in different ways, so their numbers are not directly comparable:
@@ -155,9 +192,9 @@ python tests/regression/capture.py out.json  # re-record (only for an intended c
 
 ## Open points
 
-- The interpretability and probe scripts always use `run4591`. A `--model` option is
-  needed to re-run them on the 2-layer models. Several helpers also assume one layer
-  (`layer=0` in `analysis.py`).
+- `ablate_attention` and `near_ties` do not support multi-layer models (decided: not
+  needed for now). `probes.collect` defaults to 16 iterations for every model, also for
+  models trained with a budget of 24.
 - `scripts/ood_sweep.py`, `compare_heads.py` and `compare_precision.py` keep their own
   loading code: they load EMA weights or several checkpoints with extra checks.
 - `scripts/evaluate_fprm.py` and `analyze_errors.py` default to threshold halting at 0.1,

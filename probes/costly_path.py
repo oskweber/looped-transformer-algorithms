@@ -23,6 +23,8 @@ import numpy as np
 import torch
 
 from interpretability.plots import load_model, stablemax
+from probes.collect import load_data
+from sssp_model.registry import add_model_argument, output_dir
 from probes.linear import fit_all, fit_shared, predict
 from sssp_data.dataset import collate_padded
 from sssp_data.labels import make_example
@@ -102,7 +104,8 @@ def plot_case(model, probes, L, iterations=32, axes=None, probe_name="per-iterat
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--data", type=Path, default=Path("probes/data/activations.pt"))
+    ap.add_argument("--data", type=Path, default=None, help="default: the --model's file from probes.collect")
+    add_model_argument(ap)
     ap.add_argument("--lengths", type=int, nargs="+", default=[5, 7])
     ap.add_argument("--iterations", type=int, default=32)
     ap.add_argument("--probe", choices=("per-iteration", "shared"), default="per-iteration",
@@ -110,12 +113,14 @@ def main():
     ap.add_argument("--save", type=Path, help="directory to save the plot as PNG instead of showing it")
     args = ap.parse_args()
 
-    data = torch.load(args.data, weights_only=False)
+    data = load_data(args.data, args.model)
+    if args.save:
+        args.save = output_dir(args.save, args.model)
     if args.probe == "shared":
         probes = [fit_shared(data, "bf")]            # one probe, used at every iteration
     else:
         probes = fit_all(data, ["dist"])["dist"]
-    model = load_model()
+    model = load_model(args.model)
 
     fig, axes = plt.subplots(2, len(args.lengths), figsize=(8 * len(args.lengths), 7),
                              sharex=True, height_ratios=(2, 1), squeeze=False)

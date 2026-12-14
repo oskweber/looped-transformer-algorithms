@@ -24,7 +24,9 @@ Printed / written:
      Uniform attention puts 1/n on any single vertex: compare with the "1/n" value.
   2. model metrics per group, plus the share of targets with margin < 0.03
   3. accuracy by margin bucket per group
-Files in --out: attention_groups.png, head_stats.csv, metrics.csv.
+Files in --out: attention_groups.png, head_stats.csv, metrics.csv; with both halting
+modes (default) one subfolder per mode (threshold/, budget<T>/), and for a --model
+other than run4591 everything goes into a subfolder named after the model.
 
 Model metrics cover all reachable non-source vertices of a group, so "G + downstream"
 includes the (reachable) extras; ablate_attention.py scores G's vertices only.
@@ -43,10 +45,12 @@ import matplotlib.pyplot as plt
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # also works as a plain script
 from interpretability.analysis import (MARGIN_BUCKETS, METRIC_COLUMNS, accuracy_by_margin,  # noqa: E402
-                                       add_halting_arguments, format_table, halting_kwargs,
+                                       add_halting_arguments, describe_halting, format_table,
+                                       halting_modes, mode_dir,
                                        head_statistics, keep_last, pattern_hook, records_from, run,
                                        summarize, target_margins, vertex_metrics)
 from interpretability.plots import ROOT, load_model  # noqa: E402
+from sssp_model.registry import add_model_argument, output_dir  # noqa: E402
 from sssp_data.probe_graphs import (add_small_margins, add_extra_vertices, er_records_spec,  # noqa: E402
                                     line_graph, enforce_min_margin)
 
@@ -140,11 +144,20 @@ def main():
     parser.add_argument("--batch-size", type=int, default=25)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--out", type=Path, default=ROOT / "outputs/attention_groups")
+    add_model_argument(parser)
     args = parser.parse_args()
 
-    model = load_model()
-    run_kwargs = halting_kwargs(args)
+    model = load_model(args.model)
     groups = build_groups(args, np.random.default_rng(args.seed))
+    out = output_dir(args.out, args.model)
+    modes = halting_modes(args, model)
+    for label, run_kwargs in modes:
+        print(f"\n######## model {args.model}, {label}: {describe_halting(label, run_kwargs)}\n")
+        report(model, args, groups, run_kwargs, mode_dir(out, label, modes))
+
+
+def report(model, args, groups, run_kwargs, out):
+    """Print the three tables and write the files for one halting mode into `out`."""
     stats, metrics, by_margin = {}, {}, {}
     for group, graphs in groups.items():
         stats[group], metrics[group], by_margin[group] = analyse(model, graphs, run_kwargs, args.batch_size)
@@ -165,22 +178,22 @@ def main():
     for group, cells in by_margin.items():
         print(f"{group:<{width}}" + "".join(f"{a:9.3f} ({c:5d})" if c else f"{'-':>17}" for a, c in cells))
 
-    args.out.mkdir(parents=True, exist_ok=True)
-    plot(groups, stats, metrics, heads, args.out / "attention_groups.png")
-    with (args.out / "head_stats.csv").open("w", newline="") as handle:
+    out.mkdir(parents=True, exist_ok=True)
+    plot(groups, stats, metrics, heads, out / "attention_groups.png")
+    with (out / "head_stats.csv").open("w", newline="") as handle:
         writer = csv.writer(handle)
         writer.writerow(["group", "stat"] + [f"head{h}" for h in range(heads)])
         for group in groups:
             for stat in STATS:
                 writer.writerow([group, stat] + [f"{v:.6g}" for v in stats[group][stat]])
-    with (args.out / "metrics.csv").open("w", newline="") as handle:
+    with (out / "metrics.csv").open("w", newline="") as handle:
         columns = METRIC_COLUMNS + ("margin_lt_0.03",)
         writer = csv.writer(handle)
         writer.writerow(("graph",) + columns + tuple(f"acc_margin_{e}" for e in edges))
         for group in groups:
             writer.writerow([group] + [metrics[group].get(c) for c in columns]
                             + [a for a, _ in by_margin[group]])
-    print(f"\nFiles in {args.out}")
+    print(f"\nFiles in {out}")
 
 
 if __name__ == "__main__":

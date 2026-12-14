@@ -139,13 +139,14 @@ def uniform_attention(heads, node_mask, layer=0):
 
 
 def oracle_predecessor(head, pred, layer=0):
-    """Attention of `head` = 1 on the true predecessor (the source on itself), in
-    every iteration. pred: (B, N) true predecessors from the collated batch."""
+    """Attention of `head` (one head or a list) = 1 on the true predecessor (the source
+    on itself), in every iteration. pred: (B, N) true predecessors from the collated batch."""
+    heads = [head] if isinstance(head, int) else list(head)
     onehot = torch.nn.functional.one_hot(pred.clamp_min(0), pred.shape[1]).float()
 
     def fn(pattern, hook):
         pattern = pattern.clone()
-        pattern[:, head] = onehot
+        pattern[:, heads] = onehot[:, None].expand(-1, len(heads), -1, -1)
         return pattern
     return [(pattern_hook(layer), fn)]
 
@@ -174,6 +175,65 @@ def parent_head(model, records, layer=0, max_steps=16):
     target = batch["reachable"] & (torch.arange(n)[None] != batch["source"][:, None])
     mass = pattern.gather(3, batch["pred"].clamp_min(0)[:, None, :, None].expand(-1, pattern.shape[1], -1, 1))
     return int(mass.squeeze(-1).permute(1, 0, 2)[:, target].mean(-1).argmax())
+
+
+def parent_mass_table(model, records, max_steps=16):
+    """(layers, heads) array: mean attention on the true predecessor after max_steps
+    iterations, over reachable non-source receivers. parent_head picks the maximum of
+    one layer; with several layers the pointer may sit in any layer or be shared."""
+    names = [pattern_hook(layer) for layer in range(model.config.num_layers)]
+    batch, _, cache = run(model, records, max_steps=max_steps, converge=False, names=names)
+    n = batch["pred"].shape[1]
+    target = batch["reachable"] & (torch.arange(n)[None] != batch["source"][:, None])
+    rows = []
+    for name in names:
+        pattern = cache[name][-1]                                      # (B, h, N, N)
+        mass = pattern.gather(3, batch["pred"].clamp_min(0)[:, None, :, None].expand(-1, pattern.shape[1], -1, 1))
+        rows.append(mass.squeeze(-1).permute(1, 0, 2)[:, target].mean(-1).numpy())
+    return np.stack(rows)
+
+
+# Attention on the true predecessor (iteration 16, mean over targets) that makes a head a
+# "predecessor head", and the band in which that call is unclear. Both are rough choices
+# (looked at the models we have, not derived from anything): how the pointer is spread over
+# heads differs between seeds, so it is largely an accident of the random initialisation.
+PREDECESSOR_MASS = 0.5
+UNCLEAR_MASS = (0.3, 0.7)
+
+
+def predecessor_heads(model, records, script, heads=None):
+    """Predecessor heads for the head-specific analyses (ablate_attention, near_ties):
+    every head with at least PREDECESSOR_MASS attention on the true predecessor, most
+    attention first. `heads` (from --head) overrides the detection.
+
+    Stops for multi-layer models (not supported). Prints a warning, with the
+    per-head table, if a head lies in the UNCLEAR_MASS band or no head reaches
+    PREDECESSOR_MASS (then the best head is used): check the outputs in that case.
+    """
+    table = parent_mass_table(model, records)
+    lines = "\n".join(f"  layer {layer}: " + "  ".join(f"h{h} {m:.3f}" for h, m in enumerate(row))
+                      for layer, row in enumerate(table))
+    where = "attention on the true predecessor (iteration 16, mean over targets):\n" + lines
+    if model.config.num_layers > 1:
+        raise SystemExit(f"{script} works on 1-layer models only; this model has "
+                         f"{model.config.num_layers} layers. Per layer and head, {where}")
+    if heads:
+        return list(heads)
+    mass = table[0]
+    order = [int(h) for h in mass.argsort()[::-1]]
+    found = [h for h in order if mass[h] >= PREDECESSOR_MASS]
+    lo, hi = UNCLEAR_MASS
+    unclear = [h for h in order if lo <= mass[h] < hi]
+    if not found:
+        found = order[:1]
+        print(f"WARNING ({script}): no head has >= {PREDECESSOR_MASS} {where}\n"
+              f"Using the best head {found[0]}; check the outputs.\n")
+    elif unclear:
+        print(f"WARNING ({script}): head(s) {', '.join(map(str, unclear))} between {lo} and {hi}, "
+              f"so it is unclear whether they act as predecessor heads; {where}\n"
+              f"Using predecessor heads {', '.join(map(str, found))}; check the outputs "
+              f"(or choose with --head).\n")
+    return found
 
 
 def keep_last(names):
@@ -228,21 +288,59 @@ def head_statistics(batch, pattern):
 
 
 def add_halting_arguments(parser, default_thresh=EVAL_FP_THRESH):
-    """--fp-thresh, --max-steps and --hard-cut, shared by the scripts."""
+    """--halting, --budget, --fp-thresh, --max-steps and --hard-cut, shared by the scripts.
+
+    For now every analysis reports both halting modes by default (docs/integration.md):
+    threshold halting as in the FPRM paper, and a fixed budget as in training. This is
+    temporary; threshold-only is how FPRM is meant to run.
+    """
+    parser.add_argument("--halting", choices=("both", "threshold", "budget"), default="both",
+                        help="threshold: run until residual < --fp-thresh (FPRM paper); budget: exactly "
+                             "--budget iterations (as in training); both (default): one report per mode")
+    parser.add_argument("--budget", type=int, default=None, metavar="T",
+                        help="iterations of the budget mode (default: the model's training budget, config.max_iter)")
     parser.add_argument("--fp-thresh", type=float, default=default_thresh,
                         help=f"residual threshold for halting (default {default_thresh}: FPRM paper; "
                              "use 1e-3 for fixed-point analyses)")
     parser.add_argument("--max-steps", type=int, default=None,
-                        help="optional iteration cap (default: none, the halting rule decides)")
+                        help="optional iteration cap for the threshold mode (default: none)")
     parser.add_argument("--hard-cut", type=int, default=None, metavar="T",
-                        help="ignore the halting and run exactly T iterations (old behaviour: 16)")
+                        help="only the budget mode, with T iterations (same as --halting budget --budget T)")
 
 
 def halting_kwargs(args):
-    """run() keyword arguments for the parsed --fp-thresh / --max-steps / --hard-cut."""
+    """run() keyword arguments for one halting mode: --hard-cut T if given, else threshold
+    halting. Scripts that report several modes use halting_modes instead."""
     if args.hard_cut is not None:
         return dict(max_steps=args.hard_cut, converge=False, fp_thresh=args.fp_thresh)
     return dict(max_steps=args.max_steps or NO_CAP, converge=True, fp_thresh=args.fp_thresh)
+
+
+def halting_modes(args, model):
+    """[(label, run() keyword arguments)] for the selected halting modes, in a fixed order:
+    ("threshold", ...) and/or ("budget<T>", ...). --hard-cut T gives only ("budget<T>", ...)."""
+    if args.hard_cut is not None:
+        return [(f"budget{args.hard_cut}", halting_kwargs(args))]
+    budget = args.budget or model.config.max_iter
+    modes = []
+    if args.halting in ("both", "threshold"):
+        modes.append(("threshold", dict(max_steps=args.max_steps or NO_CAP, converge=True, fp_thresh=args.fp_thresh)))
+    if args.halting in ("both", "budget"):
+        modes.append((f"budget{budget}", dict(max_steps=budget, converge=False, fp_thresh=args.fp_thresh)))
+    return modes
+
+
+def describe_halting(label, run_kwargs):
+    """One line for printed reports, e.g. 'halting: residual < 0.1, no cap'."""
+    if run_kwargs["converge"]:
+        cap = "no cap" if run_kwargs["max_steps"] >= NO_CAP else f"cap {run_kwargs['max_steps']}"
+        return f"halting: residual < {run_kwargs['fp_thresh']:g}, {cap}"
+    return f"halting: fixed {run_kwargs['max_steps']} iterations"
+
+
+def mode_dir(out, label, modes):
+    """Output folder of one halting mode: `out` itself if only one mode runs, else out/label."""
+    return out if len(modes) == 1 else out / label
 
 
 def target_margins(graphs):
