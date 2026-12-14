@@ -87,3 +87,16 @@ def test_extra_vertices_do_not_change_original_labels(mode):
     assert big_adj.shape == (30, 30) and not big_adj[10:, :10].any()
     assert np.allclose(d2[:10], dist) and (p2[:10] == pred).all()
     assert np.isinf(d2[10:]).all() == (mode == "island")
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_distance_order_prefix_keeps_labels(seed):
+    from sssp_data.probe_graphs import order_by_distance
+    adj, weight = _er(seed, n=40, p=0.15)
+    big_adj, big_weight, order = order_by_distance(adj, weight, 5)
+    assert order[0] == 5
+    dist, pred, _ = dijkstra(big_weight, big_adj, 0)
+    for m in (6, 12):
+        m = min(m, int(np.isfinite(dist).sum()))
+        d2, p2, _ = dijkstra(big_weight[:m, :m], big_adj[:m, :m], 0)
+        assert np.allclose(d2, dist[:m]) and (p2 == pred[:m]).all()

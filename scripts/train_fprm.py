@@ -20,15 +20,37 @@ def to_device(batch, device):
     return {key: value.to(device) for key, value in batch.items()}
 
 
+# Evaluation without an iteration cap: the FPRM halting always ends a run, at the
+# latest when the damped step size drops below 1e-3 (decay 0.99 every 5
+# non-improving iterations: at most ~3,400 iterations). The cap is only a guard.
+NO_CAP = 10_000
+PAPER_FP_THRESH = 0.1   # FPRM paper (arXiv 2606.18206, App. D.3) and upstream configs
+
+
+def default_device():
+    """cuda if available, else Apple-silicon mps, else cpu."""
+    if torch.cuda.is_available():
+        return "cuda"
+    if torch.backends.mps.is_available():
+        return "mps"
+    return "cpu"
+
+
+def iteration_cap(text):
+    """argparse type: a positive int, or 'none' for no cap."""
+    return None if text.lower() == "none" else int(text)
+
+
 @torch.no_grad()
-def evaluate(model, loader, device, max_steps=None):
+def evaluate(model, loader, device, max_steps=None, fp_thresh=None):
+    """max_steps None: config.max_iter. fp_thresh None: the checkpoint's threshold."""
     model.eval()
     correct = total = exact = graphs = converged = steps = 0
     residual_sum = max_residual = 0.0
     paths = PathCostMetrics()
     for batch in loader:
         batch = to_device(batch, device)
-        output = model(batch, max_steps=max_steps)
+        output = model(batch, max_steps=max_steps, fp_thresh=fp_thresh)
         valid = batch["node_mask"] & batch["reachable"]
         prediction = output["logits"].argmax(dim=-1)
         matches = prediction == batch["pred"]
@@ -40,7 +62,7 @@ def evaluate(model, loader, device, max_steps=None):
         graphs += valid.shape[0]
         converged += output["converged"].sum().item()
         steps += output["steps"].sum().item()
-        residual_sum += output["residual"].double().sum().item()
+        residual_sum += output["residual"].detach().cpu().double().sum().item()
         max_residual = max(max_residual, output["residual"].max().item())
     if graphs == 0:
         raise ValueError("Cannot evaluate an empty dataset")

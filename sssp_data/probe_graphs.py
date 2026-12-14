@@ -170,3 +170,13 @@ def er_records_spec(count, n_min, n_max, rng, ps=(0.1, 0.2, 0.3)):
         adj, weight = sample_er_graph(n, p, rng)
         graphs.append((adj, weight, int(rng.integers(n)), p))
     return graphs
+
+
+def order_by_distance(adj, weight, source):
+    """Relabel vertices by Dijkstra order (source -> 0, then increasing distance,
+    unreachable vertices last). The first m vertices of the result are closed under
+    predecessors, so the induced subgraph [:m, :m] keeps their dist and pred exactly:
+    the same graph, smaller, without the part further away. Returns (adj, weight, order)."""
+    dist, _, rank = dijkstra(weight, adj, source)
+    order = np.argsort(np.where(rank >= 0, rank, adj.shape[0] + np.arange(adj.shape[0])), kind="stable")
+    return adj[np.ix_(order, order)], weight[np.ix_(order, order)], order

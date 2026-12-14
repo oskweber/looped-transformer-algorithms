@@ -5,7 +5,7 @@ Everything goes through HookedGraphFPRM: interventions are (hook name, fn) pairs
 come from `run_with_cache`.
 
 Halting: by default the model runs until the FPRM criterion stops it (residual
-< fp_thresh, or the damped step size < 1e-3), capped at `max_steps`. A halted graph
+< fp_thresh, or the damped step size < 1e-3); max_steps is only an optional cap. A halted graph
 is frozen, so its cache entries after halting repeat its final state; output["steps"]
 says how many iterations each graph really ran.
 """
@@ -18,6 +18,10 @@ from sssp_data.labels import make_example
 from sssp_model.path_metrics import predicted_path_costs
 
 
+EVAL_FP_THRESH = 0.1     # FPRM paper / upstream configs (tau = 0.1); training used 1e-3
+NO_CAP = 10_000          # "no iteration cap": the halting rule always ends the run first
+
+
 def pattern_hook(layer=0):
     return f"layers.{layer}.attn.hook_pattern"
 
@@ -26,15 +30,16 @@ def z_hook(layer=0):
     return f"layers.{layer}.attn.hook_z"
 
 
-def run(model, records, max_steps=500, converge=True, names=(), fwd_hooks=(), trace=False):
-    """Run a batch of records. converge=True: FPRM halting, at most max_steps
-    iterations. converge=False: exactly max_steps iterations (the old hard cut).
-    Returns (batch, output, cache)."""
+def run(model, records, max_steps=NO_CAP, converge=True, names=(), fwd_hooks=(), trace=False,
+        fp_thresh=None):
+    """Run a batch of records. converge=True: FPRM halting (residual < fp_thresh,
+    default the checkpoint's value), at most max_steps iterations. converge=False:
+    exactly max_steps iterations (the old hard cut). Returns (batch, output, cache)."""
     batch = collate_padded(records)
     with torch.no_grad():
         output, cache = model.run_with_cache(batch, names=list(names), fwd_hooks=list(fwd_hooks),
                                              max_steps=max_steps, early_stop=converge,
-                                             return_trace=trace)
+                                             return_trace=trace, fp_thresh=fp_thresh)
     return batch, output, cache
 
 
@@ -221,33 +226,22 @@ def head_statistics(batch, pattern):
             for k, v in stats.items()}
 
 
-EVAL_FP_THRESH = 0.1     # FPRM paper / upstream configs (tau = 0.1); training used 1e-3
-
-
-def set_fp_thresh(model, value):
-    """Change the halting threshold of a loaded model. The model's halting test reads
-    config.fp_thresh; the solver keeps its own copy for the step-size decay."""
-    model.config.fp_thresh = value
-    model.solver.fp_thresh = value
-    return model
-
-
 def add_halting_arguments(parser, default_thresh=EVAL_FP_THRESH):
-    """--max-steps, --hard-cut and --fp-thresh, shared by the scripts."""
+    """--fp-thresh, --max-steps and --hard-cut, shared by the scripts."""
     parser.add_argument("--fp-thresh", type=float, default=default_thresh,
                         help=f"residual threshold for halting (default {default_thresh}: FPRM paper; "
                              "use 1e-3 for fixed-point analyses)")
-    parser.add_argument("--max-steps", type=int, default=500, help="iteration cap for the halting")
+    parser.add_argument("--max-steps", type=int, default=None,
+                        help="optional iteration cap (default: none, the halting rule decides)")
     parser.add_argument("--hard-cut", type=int, default=None, metavar="T",
                         help="ignore the halting and run exactly T iterations (old behaviour: 16)")
 
 
-def halting_kwargs(model, args):
-    """Apply --fp-thresh to the model and return the run() keyword arguments."""
-    set_fp_thresh(model, args.fp_thresh)
+def halting_kwargs(args):
+    """run() keyword arguments for the parsed --fp-thresh / --max-steps / --hard-cut."""
     if args.hard_cut is not None:
-        return dict(max_steps=args.hard_cut, converge=False)
-    return dict(max_steps=args.max_steps, converge=True)
+        return dict(max_steps=args.hard_cut, converge=False, fp_thresh=args.fp_thresh)
+    return dict(max_steps=args.max_steps or NO_CAP, converge=True, fp_thresh=args.fp_thresh)
 
 
 def target_margins(graphs):
