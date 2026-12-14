@@ -19,6 +19,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import FancyArrowPatch
 
 from sssp_model import HookedGraphFPRM
+from sssp_model.loss import stablemax  # noqa: F401  (re-exported: scripts import it from here)
 from sssp_data.dataset import collate_padded
 from sssp_data.labels import bellman_ford_trace, dijkstra, hop_counts, make_example
 
@@ -30,11 +31,6 @@ DEFAULT_CHECKPOINT = "run4591"   # model name (folder under models/); all findin
 def load_model(path=DEFAULT_CHECKPOINT):
     """A model with hooks, in eval mode, by name (see sssp_model/registry.py) or path."""
     return HookedGraphFPRM.from_checkpoint(path)
-
-
-def stablemax(logits): #Take in (B,N,N) of logits and return the stablemax probabilities
-    scores = torch.where(logits >= 0, logits + 1, 1/(1-logits))
-    return scores/scores.sum(dim=-1,keepdim=True)
 
 
 NODE_RADIUS = 0.07          # in the data units of the circle layout (circle radius 1)

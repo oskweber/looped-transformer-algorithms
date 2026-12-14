@@ -15,75 +15,10 @@ from torch.utils.data import DataLoader
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from sssp_data import RandomShortestPathDataset, ShortestPathDataset, collate_padded  # noqa: E402
 from sssp_model import FPRMConfig, GraphFPRM, predecessor_loss  # noqa: E402
-from sssp_model.path_metrics import PathCostMetrics, batch_path_metrics  # noqa: E402
+# Evaluation helpers live in sssp_model/evaluation.py; re-exported here for old imports.
+from sssp_model.evaluation import (NO_CAP, PAPER_FP_THRESH, default_device, evaluate,  # noqa: E402,F401
+                                   format_metrics, iteration_cap, to_device)
 from sssp_model.monitor import StepLogger, make_probe_sets, parse_sizes, run_probe  # noqa: E402
-
-
-def to_device(batch, device):
-    return {key: value.to(device) for key, value in batch.items()}
-
-
-# Evaluation without an iteration cap: the FPRM halting always ends a run, at the
-# latest when the damped step size drops below 1e-3 (decay 0.99 every 5
-# non-improving iterations: at most ~3,400 iterations). The cap is only a guard.
-NO_CAP = 10_000
-PAPER_FP_THRESH = 0.1   # FPRM paper (arXiv 2606.18206, App. D.3) and upstream configs
-
-
-def default_device():
-    """cuda if available, else Apple-silicon mps, else cpu."""
-    if torch.cuda.is_available():
-        return "cuda"
-    if torch.backends.mps.is_available():
-        return "mps"
-    return "cpu"
-
-
-def iteration_cap(text):
-    """argparse type: a positive int, or 'none' for no cap."""
-    return None if text.lower() == "none" else int(text)
-
-
-@torch.no_grad()
-def evaluate(model, loader, device, max_steps=None, fp_thresh=None):
-    """max_steps None: config.max_iter. fp_thresh None: the checkpoint's threshold."""
-    model.eval()
-    correct = total = exact = graphs = converged = steps = 0
-    residual_sum = max_residual = 0.0
-    paths = PathCostMetrics()
-    for batch in loader:
-        batch = to_device(batch, device)
-        output = model(batch, max_steps=max_steps, fp_thresh=fp_thresh)
-        valid = batch["node_mask"] & batch["reachable"]
-        prediction = output["logits"].argmax(dim=-1)
-        matches = prediction == batch["pred"]
-        costs, path_valid, path_targets = batch_path_metrics(batch, prediction)
-        paths.update(costs, batch["dist"], path_targets, path_valid)
-        correct += (matches & valid).sum().item()
-        total += valid.sum().item()
-        exact += (matches | ~valid).all(dim=1).sum().item()
-        graphs += valid.shape[0]
-        converged += output["converged"].sum().item()
-        steps += output["steps"].sum().item()
-        residual_sum += output["residual"].detach().cpu().double().sum().item()
-        max_residual = max(max_residual, output["residual"].max().item())
-    if graphs == 0:
-        raise ValueError("Cannot evaluate an empty dataset")
-    return dict(pred_acc=correct / total, graph_acc=exact / graphs,
-                converged=converged / graphs, mean_steps=steps / graphs,
-                mean_residual=residual_sum / graphs, max_residual=max_residual, **paths.summary())
-
-
-def format_metrics(metrics):
-    text = (f"pred_acc={metrics['pred_acc']:.3f} graph_acc={metrics['graph_acc']:.3f} "
-            f"converged={metrics['converged']:.3f} mean_steps={metrics['mean_steps']:.1f} "
-            f"mean_residual={metrics['mean_residual']:.3e} max_residual={metrics['max_residual']:.3e}")
-    for key in ("valid_path_rate", "optimal_path_rate", "mean_path_excess", "mean_relative_path_excess",
-                "mean_path_excess_nonoptimal", "max_path_excess"):
-        if key in metrics:
-            value = metrics[key]
-            text += f" {key}={value:.4g}" if value is not None else f" {key}=n/a"
-    return text
 
 
 def validation_score(metrics):

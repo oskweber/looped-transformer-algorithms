@@ -22,6 +22,7 @@ gives the same numbers. A regression test checks this (see the last section).
 | `2bc35af` | Merge `claude/project-thread-qmy2qg`: model size variants and their sweeps |
 | `61e05d4` | Merge `interpretability-analysis-ferdi` (abdc5d5): attention analysis, halting option, near ties |
 | `eda51aa` | Explicit model names and one loader |
+| (step 4) | Shared evaluation helpers moved from `scripts/` into `sssp_model/evaluation.py` |
 
 Not merged: `claude/project-thread-ojxxz6`. Its `--close-call-weight` and `--train-p`
 options are experimental, and no published model uses them.
@@ -105,6 +106,22 @@ Two files had real merge conflicts, both resolved by keeping both sides:
 `model(batch, fp_thresh=...)` (from the attention branch) sets the halting threshold for
 a single run. Without it, the model uses the threshold it was trained with, as before.
 
+## Shared helpers moved out of `scripts/`
+
+Several scripts used to import helpers from `scripts/train_fprm.py`. They now live in
+the package. The old imports still work.
+
+| Old | New |
+|---|---|
+| `from scripts.train_fprm import evaluate, format_metrics, to_device, default_device, iteration_cap, NO_CAP, PAPER_FP_THRESH` | `from sssp_model.evaluation import ...` (same names) |
+| `synchronize` in `scripts/evaluate_fprm.py` | `sssp_model.evaluation.synchronize` |
+| `interpretability.analysis.NO_CAP`, `EVAL_FP_THRESH` (own copies) | the same values from `sssp_model.evaluation` (`EVAL_FP_THRESH` = `PAPER_FP_THRESH`) |
+| `interpretability.plots.stablemax` | `sssp_model.loss.stablemax` (next to the loss that uses it) |
+| loading code copied into `evaluate_fprm.py` and `analyze_errors.py` | `sssp_model.registry.load_checkpoint`, which returns `(model, package)` |
+
+`scripts/evaluate_fprm.py` and `scripts/analyze_errors.py` now also accept a model name
+for `--checkpoint`, e.g. `--checkpoint experiments/train8-48_20epochs_seed2`.
+
 ## Halting: read this before comparing numbers
 
 Branches stop the loop in different ways, so their numbers are not directly comparable:
@@ -141,13 +158,15 @@ python tests/regression/capture.py out.json  # re-record (only for an intended c
 - The interpretability and probe scripts always use `run4591`. A `--model` option is
   needed to re-run them on the 2-layer models. Several helpers also assume one layer
   (`layer=0` in `analysis.py`).
-- The training and evaluation scripts still have their own copy of the loading code.
-  Their evaluation helpers live inside `scripts/train_fprm.py`.
+- `scripts/ood_sweep.py`, `compare_heads.py` and `compare_precision.py` keep their own
+  loading code: they load EMA weights or several checkpoints with extra checks.
+- `scripts/evaluate_fprm.py` and `analyze_errors.py` default to threshold halting at 0.1,
+  where `--max-iters 16` is a cap, not a fixed budget. This came from the attention
+  branch; the training branch evaluated with a fixed budget. To be settled with the
+  halting choice below.
 - `HookedGraphFPRM` ignores `--ff-activation swiglu`, so a SwiGLU model would not load
   hooked. No published model uses SwiGLU.
-- Duplicates still to clean up: `stablemax` exists in `loss.py` and `plots.py`. The
-  halting constants exist in `scripts/train_fprm.py` and `interpretability/analysis.py`.
-  "Accuracy" includes the source vertex in `train_fprm.evaluate` but not in
-  `analysis.vertex_metrics`. "Margin" is computed in two places.
+- "Accuracy" includes the source vertex in `sssp_model.evaluation.evaluate` but not in
+  `interpretability.analysis.vertex_metrics`, so their numbers differ slightly.
 - Halting: decide whether to retrain with threshold halting and/or a residual penalty,
   so that the models actually converge (see "Halting").

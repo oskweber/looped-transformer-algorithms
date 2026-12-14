@@ -40,8 +40,8 @@ def model_path(name_or_path):
     raise FileNotFoundError(f"No model {str(name_or_path)!r}. Available: {', '.join(available_models())}")
 
 
-def load_model(name_or_path, device="cpu", hooked=False, full_checkpoint=False, model_class=None):
-    """Load a model by name or path, in eval mode.
+def load_checkpoint(name_or_path, device="cpu", hooked=False, full_checkpoint=False, model_class=None):
+    """(model, package): the model in eval mode and the loaded file (epoch, config, ...).
 
     hooked=True returns a HookedGraphFPRM (needed for caching and interventions).
     full_checkpoint=True is needed for raw training checkpoints (best.pt / last.pt
@@ -55,4 +55,9 @@ def load_model(name_or_path, device="cpu", hooked=False, full_checkpoint=False, 
     package = torch.load(model_path(name_or_path), map_location="cpu", weights_only=not full_checkpoint)
     model = cls(FPRMConfig(**package["config"]))
     model.load_state_dict(package["model"], strict=True)
-    return model.to(device).eval()
+    return model.to(device).eval(), package
+
+
+def load_model(name_or_path, device="cpu", hooked=False, full_checkpoint=False, model_class=None):
+    """Load a model by name or path, in eval mode; see load_checkpoint for the options."""
+    return load_checkpoint(name_or_path, device, hooked, full_checkpoint, model_class)[0]

@@ -10,15 +10,16 @@ import torch
 from torch.utils.data import DataLoader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.train_fprm import NO_CAP, PAPER_FP_THRESH, default_device, iteration_cap, to_device  # noqa: E402
 from sssp_data import ShortestPathDataset, collate_padded  # noqa: E402
-from sssp_model import FPRMConfig, GraphFPRM  # noqa: E402
+from sssp_model.evaluation import NO_CAP, PAPER_FP_THRESH, default_device, iteration_cap, to_device  # noqa: E402
+from sssp_model.registry import load_checkpoint, model_path  # noqa: E402
 from sssp_model.diagnostics import diagnose_graph, summarize_diagnostics  # noqa: E402
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--checkpoint", type=Path, required=True)
+    parser.add_argument("--checkpoint", type=Path, required=True,
+                        help="model name (e.g. run4591) or trusted best.pt / last.pt")
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True, help="new results directory")
     parser.add_argument("--split", choices=("val", "test", "test_ood"), default="val")
@@ -39,9 +40,7 @@ def main():
     if device.type == "cuda" and not torch.cuda.is_available():
         parser.error("CUDA unavailable; use --device cpu or a CUDA-enabled environment")
     started = time.perf_counter()
-    checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
-    model = GraphFPRM(FPRMConfig(**checkpoint["config"])).to(device).eval()
-    model.load_state_dict(checkpoint["model"])
+    model, checkpoint = load_checkpoint(args.checkpoint, device, full_checkpoint=True)
     dataset = ShortestPathDataset(args.data / f"{args.split}.pt")
     if not len(dataset):
         parser.error("dataset must contain at least one graph")
@@ -60,7 +59,7 @@ def main():
                 row.update(residual=float(residuals[i]), steps=int(steps[i]), converged=bool(converged[i]))
                 rows.append(row)
     report = summarize_diagnostics(rows)
-    report.update(checkpoint=str(args.checkpoint.resolve()), checkpoint_epoch=checkpoint["epoch"],
+    report.update(checkpoint=str(model_path(args.checkpoint).resolve()), checkpoint_epoch=checkpoint["epoch"],
                   data=str(args.data.resolve()), split=args.split, max_iter=args.max_iter,
                   fp_thresh=args.fp_thresh,
                   config=checkpoint["config"], seconds=time.perf_counter() - started)

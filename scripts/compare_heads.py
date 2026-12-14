@@ -11,7 +11,7 @@ import torch
 from torch.utils.data import DataLoader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.train_fprm import evaluate
+from sssp_model.evaluation import evaluate
 from sssp_data import ShortestPathDataset, collate_padded, generate_examples
 from sssp_model import FPRMConfig, GraphFPRM
 from sssp_model.monitor import parse_sizes

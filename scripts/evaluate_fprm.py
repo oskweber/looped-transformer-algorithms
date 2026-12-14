@@ -14,22 +14,16 @@ import torch
 from torch.utils.data import DataLoader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.train_fprm import (NO_CAP, PAPER_FP_THRESH, default_device, evaluate,  # noqa: E402
-                               format_metrics, iteration_cap)
 from sssp_data import ShortestPathDataset, collate_padded  # noqa: E402
-from sssp_model import FPRMConfig, GraphFPRM  # noqa: E402
-
-
-def synchronize(device):
-    if device.type == "cuda":
-        torch.cuda.synchronize(device)
-    elif device.type == "mps":
-        torch.mps.synchronize()
+from sssp_model.evaluation import (NO_CAP, PAPER_FP_THRESH, default_device, evaluate,  # noqa: E402
+                                   format_metrics, iteration_cap, synchronize)
+from sssp_model.registry import load_checkpoint, model_path  # noqa: E402
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--checkpoint", type=Path, required=True, help="trusted best.pt or last.pt")
+    parser.add_argument("--checkpoint", type=Path, required=True,
+                        help="model name (e.g. run4591) or trusted best.pt / last.pt")
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--split", choices=("val", "test", "test_ood"), default="val")
     parser.add_argument("--max-iters", type=iteration_cap, nargs="+", default=[None],
@@ -53,9 +47,7 @@ def main():
         parser.error("CUDA is unavailable; use a CUDA-enabled environment or --device cpu")
     if device.type == "mps" and not torch.backends.mps.is_available():
         parser.error("MPS is unavailable; use --device cpu")
-    checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
-    model = GraphFPRM(FPRMConfig(**checkpoint["config"])).to(device)
-    model.load_state_dict(checkpoint["model"])
+    model, checkpoint = load_checkpoint(args.checkpoint, device, full_checkpoint=True)
     loader = DataLoader(ShortestPathDataset(args.data / f"{args.split}.pt"),
                         batch_size=args.batch_size, collate_fn=collate_padded)
     print(f"checkpoint={args.checkpoint} epoch={checkpoint['epoch']} "
@@ -75,7 +67,7 @@ def main():
     if args.out is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         with args.out.open("x") as output:
-            json.dump(dict(checkpoint=str(args.checkpoint.resolve()), epoch=checkpoint["epoch"],
+            json.dump(dict(checkpoint=str(model_path(args.checkpoint).resolve()), epoch=checkpoint["epoch"],
                            split=args.split, config=checkpoint["config"], results=rows), output, indent=2)
             output.write("\n")
 

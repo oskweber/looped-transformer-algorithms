@@ -4,6 +4,14 @@ import torch
 from torch.nn import functional as F
 
 
+def stablemax(logits):
+    """Stablemax probabilities over the last dimension, e.g. P(u is v's parent) from
+    (B, N, N) logits: s(x) = x + 1 for x >= 0, else 1 / (1 - x), normalised.
+    predecessor_loss computes the same in log space; this is for reading out the model."""
+    scores = torch.where(logits >= 0, logits + 1, 1/(1-logits))
+    return scores/scores.sum(dim=-1,keepdim=True)
+
+
 def predecessor_loss(logits, batch, graph_mask=None, degree_normalize=False, loss_type="stablemax"):
     """Mean per-graph predecessor loss over reachable, non-padded vertices.
 

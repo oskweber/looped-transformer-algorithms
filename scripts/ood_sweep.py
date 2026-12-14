@@ -25,7 +25,7 @@ import torch
 from torch.utils.data import DataLoader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.train_fprm import evaluate  # noqa: E402
+from sssp_model.evaluation import evaluate  # noqa: E402
 from sssp_data import ShortestPathDataset, collate_padded, generate_examples  # noqa: E402
 from sssp_model import FPRMConfig, GraphFPRM  # noqa: E402
 from sssp_model.monitor import parse_sizes  # noqa: E402

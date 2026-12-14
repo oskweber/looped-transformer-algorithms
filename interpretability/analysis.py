@@ -18,8 +18,9 @@ from sssp_data.labels import make_example
 from sssp_model.path_metrics import predicted_path_costs
 
 
-EVAL_FP_THRESH = 0.1     # FPRM paper / upstream configs (tau = 0.1); training used 1e-3
-NO_CAP = 10_000          # "no iteration cap": the halting rule always ends the run first
+# FPRM paper threshold (tau = 0.1; training used 1e-3) and "no iteration cap": the halting
+# rule always ends the run first. Defined once in sssp_model/evaluation.py.
+from sssp_model.evaluation import NO_CAP, PAPER_FP_THRESH as EVAL_FP_THRESH  # noqa: E402
 
 
 def pattern_hook(layer=0):
