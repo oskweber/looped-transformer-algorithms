@@ -16,6 +16,7 @@ import matplotlib.pyplot as plt
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # also works as a plain script
 from interpretability.plots import edge_weight_sweep, load_model  # noqa: E402
+from sssp_model.registry import add_model_argument  # noqa: E402
 from sssp_data.probe_graphs import PROBE_GRAPHS, probe_graph  # noqa: E402
 
 
@@ -33,9 +34,10 @@ def main():
                         metavar=("LOW", "HIGH", "COUNT"), help="weights to try (linspace)")
     parser.add_argument("--starts", type=start, nargs="+", default=[None, 8],
                         help="'none' = change the graph; t = re-inject from iteration t on")
+    add_model_argument(parser)
     args = parser.parse_args()
 
-    model = load_model()
+    model = load_model(args.model)
     adj, weight = probe_graph(args.graph)
     low, high, count = args.range
     values = np.round(np.linspace(low, high, int(count)), 3)

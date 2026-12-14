@@ -31,6 +31,8 @@ import torch
 
 from interpretability.patching import batch_for, parent_probs
 from interpretability.plots import load_model
+from probes.collect import load_data
+from sssp_model.registry import add_model_argument, output_dir
 from probes.linear import fit_all, predict
 from sssp_data.probe_graphs import cost_gap_graph
 
@@ -59,7 +61,8 @@ def readings(out, probes, vertex):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--data", type=Path, default=Path("probes/data/activations.pt"))
+    ap.add_argument("--data", type=Path, default=None, help="default: the --model's file from probes.collect")
+    add_model_argument(ap)
     ap.add_argument("--L", type=int, default=7)
     ap.add_argument("--c", type=float, default=1.0, help="path B costs 0.1 (L + c); model fails for c < ~5.2 at L=7")
     ap.add_argument("--vertex", type=int, default=None, help="vertex to steer (default: last vertex of path A)")
@@ -76,8 +79,10 @@ def main():
     end, a_last, b_last = n - 1, L - 1, n - 2
     vertex = a_last if args.vertex is None else args.vertex
 
-    probes = fit_all(torch.load(args.data, weights_only=False), ["dist"])["dist"]
-    model = load_model()
+    probes = fit_all(load_data(args.data, args.model), ["dist"])["dist"]
+    model = load_model(args.model)
+    if args.save:
+        args.save = output_dir(args.save, args.model)
     batch = batch_for(*cost_gap_graph(L, args.c))
 
     W = torch.stack([probes[min(t, len(probes)) - 1]["w"] for t in range(1, args.iterations + 1)]).float()

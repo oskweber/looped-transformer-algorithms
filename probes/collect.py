@@ -22,7 +22,28 @@ from pathlib import Path
 import torch
 
 from interpretability.plots import load_model
+from sssp_model.registry import ANALYSIS_DEFAULT, add_model_argument, model_slug
 from sssp_data.dataset import collate_padded, generate_examples
+
+
+def data_path(model):
+    """Default activations file of a model: probes/data/activations.pt for run4591 (as
+    before --model existed), probes/data/activations_<model>.pt for the others."""
+    if model_slug(model) == model_slug(ANALYSIS_DEFAULT):
+        return Path("probes/data/activations.pt")
+    return Path(f"probes/data/activations_{model_slug(model)}.pt")
+
+
+def load_data(path, model):
+    """Saved activations, checked to come from `model`. Files written before --model
+    existed have no model entry; they come from run4591."""
+    path = path or data_path(model)
+    data = torch.load(path, weights_only=False)
+    recorded = data.get("config", {}).get("model", ANALYSIS_DEFAULT)
+    if model_slug(recorded) != model_slug(model):
+        raise SystemExit(f"{path} holds activations of {recorded}, not {model}; "
+                         f"run python -m probes.collect --model {model} first")
+    return data
 
 
 def collect(model, examples, iterations=16, batch_size=100):
@@ -70,12 +91,17 @@ def main():
     ap.add_argument("--n-min", type=int, default=8)
     ap.add_argument("--n-max", type=int, default=16)
     ap.add_argument("--p", type=float, nargs="+", default=[0.1, 0.2, 0.3], help="ER edge probabilities")
-    ap.add_argument("--iterations", type=int, default=16, help="the model's training budget is 16")
+    ap.add_argument("--iterations", type=int, default=None,
+                    help="default: the model's training budget, config.max_iter (16 for run4591)")
     ap.add_argument("--seed", type=int, default=12345, help="different from the dataset seeds")
-    ap.add_argument("--out", type=Path, default=Path("probes/data/activations.pt"))
+    ap.add_argument("--out", type=Path, default=None,
+                    help="default probes/data/activations.pt (run4591) or activations_<model>.pt")
+    add_model_argument(ap)
     args = ap.parse_args()
+    args.out = args.out or data_path(args.model)
 
-    model = load_model()
+    model = load_model(args.model)
+    args.iterations = args.iterations or model.config.max_iter
     print(f"generating {args.graphs} graphs, n in {args.n_min}..{args.n_max}, p in {args.p}")
     examples = generate_examples(args.graphs, args.n_min, args.n_max, args.p, seed=args.seed)
     data = collect(model, examples, args.iterations)

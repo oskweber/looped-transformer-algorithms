@@ -50,8 +50,11 @@ class FPRMConfig:
     stepsize_decay_eval: float = 0.99
     decay_patience: int = 5
     init_std: float = 0.0         # zero init preserves permutation equivariance
+    ff_activation: str = "relu"  # node_ff and pair_ff only; message/decoder stay ReLU
 
     def __post_init__(self):
+        if self.ff_activation not in ("relu", "swiglu"):
+            raise ValueError("ff_activation must be relu or swiglu.")
         if min(self.dim, self.pair_dim, self.num_heads, self.num_layers,
                self.max_iter, self.n_backwards, self.decay_patience) < 1:
             raise ValueError("Dimensions and iteration counts must be positive.")
@@ -67,21 +70,39 @@ def rms_norm(x):
     return x * torch.rsqrt(x.square().mean(dim=-1, keepdim=True) + 1e-5)
 
 
+class SwiGLUFeedForward(nn.Module):
+    """Keep the ReLU MLP's hidden width and biases; add a learned SiLU gate."""
+
+    def __init__(self, dim, hidden_dim):
+        super().__init__()
+        self.value = nn.Linear(dim, hidden_dim)
+        self.gate = nn.Linear(dim, hidden_dim)
+        self.out = nn.Linear(hidden_dim, dim)
+
+    def forward(self, x):
+        return self.out(F.silu(self.gate(x)) * self.value(x))
+
+
+def feedforward(dim, activation):
+    if activation == "swiglu":
+        return SwiGLUFeedForward(dim, 2 * dim)
+    # Preserve the original ReLU parameter names, shapes and initialization.
+    return nn.Sequential(nn.Linear(dim, 2 * dim), nn.ReLU(), nn.Linear(2 * dim, dim))
+
+
 class FixedPointRTLayer(nn.Module):
     """The existing relational attention, with FPRM's pre-norm residuals."""
 
-    def __init__(self, dim, pair_dim, num_heads):
+    def __init__(self, dim, pair_dim, num_heads, ff_activation="relu"):
         super().__init__()
         self.attn = RelationalAttention(dim, num_heads, pair_dim)
         self.attn_out = nn.Linear(dim, dim)
-        self.node_ff = nn.Sequential(nn.Linear(dim, 2 * dim), nn.ReLU(), nn.Linear(2 * dim, dim))
+        self.node_ff = feedforward(dim, ff_activation)
         self.pair_msg = nn.Sequential(
             nn.Linear(2 * pair_dim + 2 * dim, 2 * pair_dim), nn.ReLU(),
             nn.Linear(2 * pair_dim, pair_dim),
         )
-        self.pair_ff = nn.Sequential(
-            nn.Linear(pair_dim, 2 * pair_dim), nn.ReLU(), nn.Linear(2 * pair_dim, pair_dim),
-        )
+        self.pair_ff = feedforward(pair_dim, ff_activation)
 
     def forward(self, x, p, allowed, node_scales, pair_scales):
         a, b = node_scales
@@ -115,7 +136,7 @@ class GraphFPRM(nn.Module):
         self.node_encoder = nn.Linear(1, cfg.dim)
         self.pair_encoder = nn.Linear(3, cfg.pair_dim)
         self.layers = nn.ModuleList([
-            FixedPointRTLayer(cfg.dim, cfg.pair_dim, cfg.num_heads)
+            FixedPointRTLayer(cfg.dim, cfg.pair_dim, cfg.num_heads, cfg.ff_activation)
             for _ in range(cfg.num_layers)
         ])
         # Sigmoid(0) = 0.5, matching upstream's alpha initialisation.
@@ -200,9 +221,9 @@ class GraphFPRM(nn.Module):
         HookedGraphFPRM hooks it so the input can be edited per iteration."""
         return inputs
 
-    def _finished(self, state):
-        return ((state["residues"] < self.config.fp_thresh)
-                | (state["stepsize"].flatten() < 1e-3))
+    def _finished(self, state, fp_thresh=None):
+        thresh = self.config.fp_thresh if fp_thresh is None else fp_thresh
+        return (state["residues"] < thresh) | (state["stepsize"].flatten() < 1e-3)
 
     def decode(self, x, p, node_mask):
         B, N, D = x.shape
@@ -212,19 +233,25 @@ class GraphFPRM(nn.Module):
         # All real vertices are candidates, including self. No edge-only mask.
         return logits.masked_fill(~node_mask[:, None, :], float("-inf"))
 
-    def _output(self, state, batch):
+    def _output(self, state, batch, fp_thresh=None):
+        thresh = self.config.fp_thresh if fp_thresh is None else fp_thresh
         x, p = self._unpack(state["y"], batch["node_mask"].shape[1])
         return dict(logits=self.decode(x, p, batch["node_mask"]),
                     node_states=x, pair_states=p, steps=state["iter_idx"],
                     residual=state["residues"],
-                    converged=state["residues"] < self.config.fp_thresh)
+                    converged=state["residues"] < thresh)
 
-    def forward(self, batch, max_steps=None, return_trace=False, early_stop=True):
+    def forward(self, batch, max_steps=None, return_trace=False, early_stop=True, fp_thresh=None):
         """Run up to max_steps iterations; optionally record each decoded state.
 
         Trace tensors are detached. early_stop=False gives a fixed-length trace,
         useful when comparing predictions with Bellman-Ford or Dijkstra traces.
         Convergence only measures the latent state; it does not imply correctness.
+        fp_thresh: residual threshold for halting and `converged` (default
+        config.fp_thresh, the training value; the FPRM paper evaluates with 0.1).
+        It does not change the solver's step-size decay, which keeps the training
+        threshold; for fp_thresh >= that value the decay only acts on graphs that
+        have not halted anyway.
         """
         limit = self.config.max_iter if max_steps is None else max_steps
         if limit < 1:
@@ -235,30 +262,34 @@ class GraphFPRM(nn.Module):
         for _ in range(limit):
             state = self._step(state, inputs, batch["node_mask"], active)
             if return_trace:
-                trace.append({k: v.detach() for k, v in self._output(state, batch).items()})
+                trace.append({k: v.detach() for k, v in self._output(state, batch, fp_thresh).items()})
             if early_stop:
-                active = active & ~self._finished(state)
+                active = active & ~self._finished(state, fp_thresh)
                 if not active.any():
                     break
-        output = self._output(state, batch)
+        output = self._output(state, batch, fp_thresh)
         if return_trace:
             output["trace"] = trace
         return output
 
-    def training_steps(self, batch):
+    def training_steps(self, batch, max_iter=None):
         """Yield one supervised output per truncated chunk of iterations.
 
         The caller does loss.backward() and optimizer.step() after each yield.
         The latent state continues, but its gradient history is cut between
         chunks. Input embeddings are recomputed after each parameter update.
+        max_iter overrides config.max_iter for this batch (loop-length jitter).
         """
         if not self.training:
             raise RuntimeError("Call model.train() before training_steps().")
+        limit = self.config.max_iter if max_iter is None else max_iter
+        if limit < 1:
+            raise ValueError("max_iter must be positive.")
         state = self.initial_state(batch)
         active = torch.ones_like(batch["source"], dtype=torch.bool)
-        for start in range(0, self.config.max_iter, self.config.n_backwards):
+        for start in range(0, limit, self.config.n_backwards):
             inputs = self.encode(batch)
-            count = min(self.config.n_backwards, self.config.max_iter - start)
+            count = min(self.config.n_backwards, limit - start)
             for _ in range(count):
                 state = self._step(state, inputs, batch["node_mask"], active)
             output = self._output(state, batch)

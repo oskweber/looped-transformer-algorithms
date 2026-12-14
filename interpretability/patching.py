@@ -44,6 +44,7 @@ import numpy as np
 import torch
 
 from interpretability.plots import load_model, stablemax
+from sssp_model.registry import add_model_argument, output_dir
 from sssp_data.dataset import collate_padded
 from sssp_data.labels import make_example
 from sssp_data.probe_graphs import cost_gap_graph
@@ -114,9 +115,12 @@ def main():
     ap.add_argument("--mode", choices=("once", "onward"), default="once")
     ap.add_argument("--iterations", type=int, default=32)
     ap.add_argument("--save", type=Path, help="directory to save the plot as PNG instead of showing it")
+    add_model_argument(ap)
     args = ap.parse_args()
 
-    model = load_model()
+    model = load_model(args.model)
+    if args.save:
+        args.save = output_dir(args.save, args.model)
     L = args.L
     n = 2 * L - 2
     end, a_last, b_last = n - 1, L - 1, n - 2

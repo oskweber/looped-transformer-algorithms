@@ -12,13 +12,15 @@ def predicted_path_costs(batch, prediction):
     """
     node_mask = batch["node_mask"]
     _, n = prediction.shape
+    # float64 for exact sums; MPS has no float64, so path costs fall back to float32 there.
+    cost_dtype = torch.float32 if prediction.device.type == "mps" else torch.float64
     in_range = (prediction >= 0) & (prediction < n)
     parent = prediction.clamp(0, n - 1)
     incoming = batch["adj"].transpose(1, 2).gather(2, parent.unsqueeze(-1)).squeeze(-1)
-    edge_cost = batch["weight"].double().transpose(1, 2).gather(2, parent.unsqueeze(-1)).squeeze(-1)
+    edge_cost = batch["weight"].to(cost_dtype).transpose(1, 2).gather(2, parent.unsqueeze(-1)).squeeze(-1)
     source = torch.arange(n, device=prediction.device)[None] == batch["source"][:, None]
     valid = source & node_mask
-    costs = torch.zeros_like(batch["weight"][:, 0], dtype=torch.float64)
+    costs = torch.zeros_like(batch["weight"][:, 0], dtype=cost_dtype)
     for _ in range(n - 1):
         next_valid = node_mask & in_range & incoming & valid.gather(1, parent)
         next_costs = edge_cost + costs.gather(1, parent)
@@ -44,7 +46,8 @@ class PathCostMetrics:
     def update(self, costs, reference, eligible, valid):
         self.targets += int(eligible.sum().item())
         selected = eligible & valid
-        costs, reference = costs[selected].double(), reference[selected].double()
+        costs = costs[selected].detach().cpu().double()           # collect on the CPU (works for mps)
+        reference = reference[selected].detach().cpu().double()
         gap = (costs - reference).clamp_min(0)
         # Stored distances are float32; do not count rounding as an error.
         gap = torch.where(torch.isclose(costs, reference, rtol=1e-5, atol=1e-5), 0.0, gap)

@@ -154,18 +154,16 @@ class HookedGraphFPRM(GraphFPRM):
                 module.layer = int(parts[1]) if parts[0] == "layers" else None
 
     @classmethod
-    def from_checkpoint(cls, path="models/fprm_sssp/best.pt", device="cpu", full_checkpoint=False):
-        """Load a GraphFPRM checkpoint into a HookedGraphFPRM in eval mode.
+    def from_checkpoint(cls, path="run4591", device="cpu", full_checkpoint=False):
+        """Load a model (name under models/, or path) into a HookedGraphFPRM in eval mode.
 
+        Same as sssp_model.load_model(path, hooked=True); see sssp_model/registry.py.
         full_checkpoint=True is needed for raw training checkpoints (best.pt /
         last.pt of a run), which require weights_only=False: trusted files only.
         """
-        from .fprm import FPRMConfig
+        from .registry import load_model
 
-        package = torch.load(path, map_location="cpu", weights_only=not full_checkpoint)
-        model = cls(FPRMConfig(**package["config"]))
-        model.load_state_dict(package["model"], strict=True)
-        return model.to(device).eval()
+        return load_model(path, device=device, full_checkpoint=full_checkpoint, model_class=cls)
 
     # ----- hook management -------------------------------------------------
 
