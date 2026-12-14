@@ -200,6 +200,7 @@ Bellman-Ford traces, Dijkstra settle order, distances, and hop counts are genera
 | `tests/` | Tests for labels, masking, model behaviour, and solver integration. |
 | `docs/fprm.md` | Detailed model equations, solver details, training, and adaptation notes. |
 | `docs/interpretability.md` | Interpretability tools, how to run them, and findings so far. |
+| `docs/integration.md` | What the `integrate/unify` merge changed, model names, and how to load models. |
 | `docs/images/` | Architecture diagrams. |
 
 ## Setup
