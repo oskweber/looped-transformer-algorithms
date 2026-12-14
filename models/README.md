@@ -5,9 +5,28 @@ remain in git-ignored `checkpoints/` or team storage. Exported packages contain
 weights, the architecture configuration, epoch and validation metadata; they
 omit optimizer, scheduler and RNG state and are intended for inference/evaluation.
 
-## Recommended model: trained on 8–48 nodes
+## Newer models with descriptive names
 
-The best evaluated model for large graphs is
+See the [experiment model catalog](experiments/README.md) for three additional
+completed runs, with validation-selected weights, metadata, training settings
+and recorded evaluation results. Folder names encode training sizes, total
+epochs and seed; architecture and training-step details are in the metadata.
+
+For example, the 50-epoch 8–48 model is stored at:
+
+```text
+models/experiments/train8-48_50epochs_seed2/best.pt
+```
+
+Its selected checkpoint is from epoch 40. On the existing common 49–100-node
+benchmark it achieves 79.75% graph accuracy at 16 inference steps and 80.89%
+at 64 steps (one training seed). The 8–100/20-epoch model is also included;
+its true size-OOD range starts above 100 nodes, so its OOD scores use a different
+definition. The new 8–100/50-epoch run is not yet included locally.
+
+## Previously published reference: trained on 8–48 nodes for 20 epochs
+
+The previously published 20-epoch reference is
 [`fprm_sssp_train8-48_seed2/best.pt`](fprm_sssp_train8-48_seed2/best.pt):
 **4 heads, 2 RT layers, ReLU, node/pair widths 32/8, 24,529 parameters**.
 The weights are from epoch **19**, selected on validation graph accuracy

@@ -1,0 +1,71 @@
+[
+  {
+    "name": "train25-42_20epochs_seed2",
+    "source_run": "deep_train25-42_seed2_20261211_142220",
+    "training_epochs": 20,
+    "selected_epoch": 18,
+    "parameters": 24529,
+    "evaluations": 7,
+    "config": {
+      "dim": 32,
+      "pair_dim": 8,
+      "num_heads": 4,
+      "num_layers": 2,
+      "max_iter": 24,
+      "n_backwards": 2,
+      "fp_thresh": 0.001,
+      "stepsize": 1.0,
+      "stepsize_decay_train": 0.9,
+      "stepsize_decay_eval": 0.99,
+      "decay_patience": 5,
+      "init_std": 0.0,
+      "ff_activation": "relu"
+    }
+  },
+  {
+    "name": "train8-100_20epochs_seed2",
+    "source_run": "deep_train8-100_20ep_seed2_20261212_121553",
+    "training_epochs": 20,
+    "selected_epoch": 19,
+    "parameters": 24529,
+    "evaluations": 4,
+    "config": {
+      "dim": 32,
+      "pair_dim": 8,
+      "num_heads": 4,
+      "num_layers": 2,
+      "max_iter": 32,
+      "n_backwards": 2,
+      "fp_thresh": 0.001,
+      "stepsize": 1.0,
+      "stepsize_decay_train": 0.9,
+      "stepsize_decay_eval": 0.99,
+      "decay_patience": 5,
+      "init_std": 0.0,
+      "ff_activation": "relu"
+    }
+  },
+  {
+    "name": "train8-48_50epochs_seed2",
+    "source_run": "deep_train8-48_50ep_seed2_20261212_003955",
+    "training_epochs": 50,
+    "selected_epoch": 40,
+    "parameters": 24529,
+    "evaluations": 7,
+    "config": {
+      "dim": 32,
+      "pair_dim": 8,
+      "num_heads": 4,
+      "num_layers": 2,
+      "max_iter": 24,
+      "n_backwards": 2,
+      "fp_thresh": 0.001,
+      "stepsize": 1.0,
+      "stepsize_decay_train": 0.9,
+      "stepsize_decay_eval": 0.99,
+      "decay_patience": 5,
+      "init_std": 0.0,
+      "ff_activation": "relu"
+    }
+  }
+]
