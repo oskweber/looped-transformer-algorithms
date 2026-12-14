@@ -290,13 +290,13 @@ def head_statistics(batch, pattern):
 def add_halting_arguments(parser, default_thresh=EVAL_FP_THRESH):
     """--halting, --budget, --fp-thresh, --max-steps and --hard-cut, shared by the scripts.
 
-    For now every analysis reports both halting modes by default (docs/integration.md):
-    threshold halting as in the FPRM paper, and a fixed budget as in training. This is
-    temporary; threshold-only is how FPRM is meant to run.
+    Default for now (docs/integration.md): the fixed budget the model was trained with,
+    because the models are not contractions yet. Threshold halting as in the FPRM paper
+    (--halting threshold) is how FPRM is meant to run; --halting both reports both.
     """
-    parser.add_argument("--halting", choices=("both", "threshold", "budget"), default="both",
-                        help="threshold: run until residual < --fp-thresh (FPRM paper); budget: exactly "
-                             "--budget iterations (as in training); both (default): one report per mode")
+    parser.add_argument("--halting", choices=("both", "threshold", "budget"), default="budget",
+                        help="budget (default for now): exactly --budget iterations, as in training; "
+                             "threshold: run until residual < --fp-thresh (FPRM paper); both: one report per mode")
     parser.add_argument("--budget", type=int, default=None, metavar="T",
                         help="iterations of the budget mode (default: the model's training budget, config.max_iter)")
     parser.add_argument("--fp-thresh", type=float, default=default_thresh,

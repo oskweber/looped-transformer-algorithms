@@ -23,7 +23,8 @@ gives the same numbers. A regression test checks this (see the last section).
 | `61e05d4` | Merge `interpretability-analysis-ferdi` (abdc5d5): attention analysis, halting option, near ties |
 | `eda51aa` | Explicit model names and one loader |
 | `037d42f` | Shared evaluation helpers moved from `scripts/` into `sssp_model/evaluation.py` |
-| (step 5) | `--model` and both halting modes for the interpretability and probe scripts |
+| `39ed1e1` | `--model` and both halting modes for the interpretability and probe scripts |
+| `3ca0ae4`, `93c1ce0`, this commit | `--halting` for the evaluation scripts; fixed budget as the default for now |
 
 Not merged: `claude/project-thread-ojxxz6`. Its `--close-call-weight` and `--train-p`
 options are experimental, and no published model uses them.
@@ -123,14 +124,12 @@ the package. The old imports still work.
 `scripts/evaluate_fprm.py` and `scripts/analyze_errors.py` now also accept a model name
 for `--checkpoint`, e.g. `--checkpoint experiments/train8-48_20epochs_seed2`.
 
-Both take `--halting threshold|budget`. The default, `threshold`, follows the FPRM paper:
-run until residual < 0.1, and `--max-iters` / `--max-iter` are only caps. `budget` is the
-old behaviour of the training branch: exactly the given iterations (evaluate_fprm: 8 16
-32 64 by default, analyze_errors: 16) with the checkpoint's own threshold. It reproduces
-the old outputs exactly. Decided: the criterion is the default everywhere,
-also on the cluster (`scripts/cluster.sbatch evaluate` keeps `--max-iters 16 32 64` as
-caps, so jobs stay within their time limit). Numbers that should be comparable with
-training, model selection or the OOD sweeps need `--halting budget`.
+Both take `--halting budget|threshold`. The default for now, `budget`, is the behaviour
+before the merge and matches how the models were trained: exactly the given iterations
+(evaluate_fprm: 8 16 32 64 by default, analyze_errors: 16) with the checkpoint's own
+threshold; it reproduces the old outputs exactly. `threshold` follows the FPRM paper:
+run until residual < 0.1, with `--max-iters` / `--max-iter` only as caps. See "Halting"
+below for why the budget is the default for now.
 
 ## Running the analyses on another model
 
@@ -149,11 +148,11 @@ python -m probes.collect --model size_variants/base/seed0     # then probes.line
   `probes.linear`, `costly_path` and `steering` load the file of their `--model` and
   stop if it holds another model's activations.
 - **Halting:** the attention scripts (`attention_maps`, `attention_groups`,
-  `ablate_attention`, `near_ties`) now report both halting modes by default, one
-  subfolder or printed section each: `threshold/` (residual < 0.1, no cap) and
-  `budget<T>/` (exactly the model's training budget `config.max_iter`: 16 for run4591,
-  24 for the 8–48 models). `--halting threshold` gives the old output exactly (checked on
-  run4591: identical tables and CSVs); `--budget T` and `--hard-cut T` still work.
+  `ablate_attention`, `near_ties`) now run the model's training budget by default
+  (`config.max_iter`: 16 for run4591, 24 for the 8–48 models). `--halting threshold`
+  (residual < 0.1, no cap) gives their old output exactly (checked on run4591: identical
+  tables and CSVs); `--halting both` reports both, one subfolder or printed section
+  each (`budget<T>/`, `threshold/`); `--budget T` and `--hard-cut T` still work.
   `probes/` and `patching.py` keep a fixed budget (`--iterations`); `probes.collect`
   defaults to the model's training budget.
 - **Predecessor heads:** `ablate_attention` and `near_ties` study the head that points at
@@ -176,10 +175,14 @@ Branches stop the loop in different ways, so their numbers are not directly comp
 | Where | Stops after |
 |---|---|
 | Training, model selection, OOD sweeps, `probes/`, patching | a fixed number of iterations (16, or 24 ± 6 in training). `fp_thresh` 1e-3 almost never triggers. |
-| `interpretability/analysis.py` and the attention scripts | residual < 0.1 (FPRM paper), no cap. `--hard-cut 16` restores the fixed budget. |
+| Attention scripts, `evaluate_fprm.py`, `analyze_errors.py` (default for now) | the same fixed budget as in training |
+| The same scripts with `--halting threshold` | residual < 0.1 (FPRM paper), no cap (the attention scripts' behaviour before the merge) |
 
-For now, analyses should report both. This is a temporary choice: threshold-only
-halting is how FPRM is meant to work. It is a problem for some models. The 8–48 models
+Decided for now: the fixed training budget is the default everywhere, because the
+models were trained with it and are not contractions yet. This is not optimal:
+threshold halting is how FPRM is meant to work and why we chose it, so it stays
+available as `--halting threshold` (and `--halting both` in the attention scripts).
+Threshold halting is a problem for some models. The 8–48 models
 (`experiments/train8-48_*`) never reach residual 0.1 because their latent state ends
 up in a 2-cycle. With threshold halting they run about 1,100 iterations and lose most
 of their large-graph accuracy. The other 2-layer models (`train8-100`, `train25-42`) and

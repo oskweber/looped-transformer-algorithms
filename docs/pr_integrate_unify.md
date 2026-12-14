@@ -20,12 +20,12 @@ Full write-up for users (old → new paths, how to load models, halting): `docs/
 - **Scripts accept names:** `evaluate_fprm.py --checkpoint run4591`, and `--model NAME` on every
   script in `interpretability/` and `probes/`. The default is still `run4591`, and its outputs
   go where they went before. Other models write to a subfolder named after the model.
-- **Halting.** The attention scripts now report two modes side by side: threshold halting
-  (residual < 0.1, no cap, as in the FPRM paper) and the model's fixed training budget. This is
-  a temporary choice; see the please review section. `--halting threshold` reproduces the current output.
-- **`evaluate_fprm.py` / `analyze_errors.py`** take `--halting threshold` (default, FPRM paper:
-  residual < 0.1, `--max-iters` are caps) or `--halting budget` (current behaviour: fixed iterations,
-  as in training; reproduces the old outputs exactly).
+- **Halting.** The attention scripts and `evaluate_fprm.py` / `analyze_errors.py` take
+  `--halting budget` (default for now: the fixed iterations the models were trained with) or
+  `--halting threshold` (FPRM paper: residual < 0.1; for the evaluation scripts `--max-iters` are
+  then caps). The attention scripts also take `--halting both`. Defaults: `--halting budget`
+  reproduces the old outputs of `evaluate_fprm.py` / `analyze_errors.py`, `--halting threshold`
+  the old outputs of the attention scripts. See the please review section.
 - **Old imports still work with shims** (`from scripts.train_fprm import evaluate`, `interpretability.plots.stablemax`).
 
 ## How it was checked
@@ -50,12 +50,14 @@ Full write-up for users (old → new paths, how to load models, halting): `docs/
    OOD sweeps use a fixed budget, the attention analyses use threshold 0.1, and for now both are
    reported. The 8–48 models never reach residual 0.1 (their latent state ends up in a 2-cycle),
    so with threshold halting they run about 1,100–2,000 iterations and lose accuracy on large
-   graphs. **Until we have a contraction, I propose** keeping the fixed budget (but this
-   contradicts the main motivation of the paper and also why we chose it).
-3. **`evaluate_fprm.py` / `analyze_errors.py` default to threshold halting** (FPRM paper), also
-   on the cluster, where `scripts/cluster.sbatch evaluate` keeps `--max-iters 16 32 64` as caps
-   so jobs stay within their time limit. For numbers comparable with training, model selection
-   and the OOD sweeps use `--halting budget`.
+   graphs. **Until we have a contraction, I propose** keeping the fixed budget as the default
+   everywhere (training, evaluation, analyses), with threshold halting as an option
+   (`--halting threshold`). This works now but is not optimal: it contradicts the main
+   motivation of the paper and also why we chose it.
+3. **Default halting changed for the attention scripts:** they used to halt at residual < 0.1 and
+   now run the training budget by default; `--halting threshold` gives their old output.
+   `evaluate_fprm.py`, `analyze_errors.py` and `scripts/cluster.sbatch` keep their old
+   fixed-budget behaviour.
 4. **Accuracy definitions differ:** `sssp_model.evaluation.evaluate` counts the source vertex,
    while `interpretability.analysis.vertex_metrics` leaves it out. Both are documented; unifying
    them would change reported numbers.

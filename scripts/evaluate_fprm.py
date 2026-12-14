@@ -1,11 +1,12 @@
 """Evaluate a saved model under one of two halting modes.
 
---halting threshold (default, as in the FPRM paper): run until residual < --fp-thresh
-    (default 0.1). --max-iters are optional caps; default none.
---halting budget (the old behaviour of the training branch): run each of --max-iters
-    iterations (default 8 16 32 64) with the checkpoint's own threshold (1e-3 for all
-    published models, which practically never stops a run early), i.e. a fixed budget.
-    This is what training, model selection and the OOD sweeps use.
+--halting budget (default for now; the behaviour before the merge): run each of
+    --max-iters iterations (default 8 16 32 64) with the checkpoint's own threshold (1e-3
+    for all published models, which practically never stops a run early), i.e. a fixed
+    budget, as in training, model selection and the OOD sweeps.
+--halting threshold (as in the FPRM paper): run until residual < --fp-thresh (default
+    0.1). --max-iters are optional caps; default none. This is how FPRM is meant to run,
+    but our models are not contractions yet (docs/integration.md, "Halting").
 """
 
 import argparse
@@ -30,9 +31,9 @@ def main():
                         help="model name (e.g. run4591) or trusted best.pt / last.pt")
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--split", choices=("val", "test", "test_ood"), default="val")
-    parser.add_argument("--halting", choices=("threshold", "budget"), default="threshold",
-                        help="threshold: halt at residual < --fp-thresh (FPRM paper, default); "
-                             "budget: fixed --max-iters as in training (old behaviour)")
+    parser.add_argument("--halting", choices=("threshold", "budget"), default="budget",
+                        help="budget (default for now): fixed --max-iters as in training; "
+                             "threshold: halt at residual < --fp-thresh (FPRM paper)")
     parser.add_argument("--max-iters", type=iteration_cap, nargs="+", default=None,
                         help="threshold: iteration caps, 'none' = no cap (default); "
                              "budget: the budgets to compare (default 8 16 32 64)")

@@ -18,9 +18,9 @@ Three kinds of intervention, all through HookedGraphFPRM hooks:
 A and B run on in-distribution ER graphs (8-16 vertices) and on large ER graphs.
 Metrics (interpretability/analysis.py): predecessor accuracy, MAE / MSE of the path
 error (cost of the predicted path - dist) and of the one-step error, invalid rate,
-iterations and share converged. By default every section is reported twice: with
-threshold halting (residual < --fp-thresh, default 0.1 as in the FPRM paper) and with
-the model's fixed training budget (--halting / --budget / --hard-cut to choose).
+iterations and share converged. By default the model runs its fixed training
+budget, as in training; --halting threshold uses threshold halting (residual <
+--fp-thresh, default 0.1 as in the FPRM paper), --halting both reports both.
 --model NAME runs another model (default run4591).
 
     python -m interpretability.ablate_attention

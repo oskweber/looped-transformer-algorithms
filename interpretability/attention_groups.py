@@ -24,8 +24,8 @@ Printed / written:
      Uniform attention puts 1/n on any single vertex: compare with the "1/n" value.
   2. model metrics per group, plus the share of targets with margin < 0.03
   3. accuracy by margin bucket per group
-Files in --out: attention_groups.png, head_stats.csv, metrics.csv; with both halting
-modes (default) one subfolder per mode (threshold/, budget<T>/), and for a --model
+Files in --out: attention_groups.png, head_stats.csv, metrics.csv; with --halting both
+(default: the training budget only) one subfolder per mode (budget<T>/, threshold/), and for a --model
 other than run4591 everything goes into a subfolder named after the model.
 
 Model metrics cover all reachable non-source vertices of a group, so "G + downstream"

@@ -7,11 +7,11 @@ Graph set (source 0 everywhere):
     trap8                     hand-made traps, see sssp_data/probe_graphs.py
     er12, er48                random ER graphs, p = 0.2: in distribution / 3x larger
 
-By default everything is made twice, one subfolder per halting mode: threshold/
-(the model runs until residual < --fp-thresh, default 0.1 as in the FPRM paper, or
-damped step size < 1e-3; --max-steps is an optional cap) and budget<T>/ (exactly the
-model's training budget, or --budget T). --halting threshold gives the old output;
---hard-cut 16 the old fixed budget; --model NAME another model (default run4591); --fp-thresh 1e-3 runs
+Halting: by default exactly the model's training budget (or --budget T), as in
+training. --halting threshold runs until residual < --fp-thresh (default 0.1 as in the
+FPRM paper, or damped step size < 1e-3; --max-steps is an optional cap) and gives the
+old output of this script; --halting both makes both, one subfolder each (budget<T>/,
+threshold/); --hard-cut 16 a fixed budget of 16; --model NAME another model (default run4591); --fp-thresh 1e-3 runs
 closer to the actual fixed point (the threshold used in training). "Last" is the iteration where the graph halted.
 
 For each graph one figure (rows: first / middle / last iteration; columns: prediction,

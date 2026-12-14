@@ -31,7 +31,9 @@ def test_model_slug_and_output_dir():
 
 def test_halting_modes():
     model = load_model("run4591", hooked=True)
-    both = halting_modes(parse(), model)
+    assert halting_modes(parse(), model) == [(f"budget{model.config.max_iter}",
+                                              dict(max_steps=model.config.max_iter, converge=False, fp_thresh=0.1))]
+    both = halting_modes(parse("--halting", "both"), model)
     assert [label for label, _ in both] == ["threshold", f"budget{model.config.max_iter}"]
     assert both[0][1]["converge"] and not both[1][1]["converge"]
     assert [label for label, _ in halting_modes(parse("--halting", "threshold"), model)] == ["threshold"]

@@ -14,8 +14,8 @@ Per iteration and margin bucket:
   hard max        argmax of that head == p: what a hard max instead of the softmax would pick
   acc learned     decoder prediction == p, learned run
   acc oracle      decoder prediction == p, oracle run
-Graphs that have halted keep their last state. By default the tables are made for both
-halting modes (threshold and the training budget), one subfolder each; --model NAME
+Graphs that have halted keep their last state. By default the model runs its training budget;
+--halting threshold for threshold halting, --halting both for both (one subfolder each); --model NAME
 runs another model, and --head defaults to that model's predecessor head.
 
     python -m interpretability.near_ties

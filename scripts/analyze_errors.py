@@ -1,8 +1,9 @@
 """Analyze predecessor failures and graph properties without updating weights.
 
---halting threshold (default, as in the FPRM paper): run until residual < --fp-thresh
-(default 0.1), --max-iter an optional cap. --halting budget (the old behaviour): exactly
---max-iter iterations (default 16) with the checkpoint's own threshold, as in training.
+--halting budget (default for now, the behaviour before the merge): exactly --max-iter
+iterations (default 16) with the checkpoint's own threshold, as in training.
+--halting threshold (as in the FPRM paper): run until residual < --fp-thresh (default
+0.1), --max-iter an optional cap.
 """
 
 import argparse
@@ -28,9 +29,9 @@ def main():
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True, help="new results directory")
     parser.add_argument("--split", choices=("val", "test", "test_ood"), default="val")
-    parser.add_argument("--halting", choices=("threshold", "budget"), default="threshold",
-                        help="threshold: halt at residual < --fp-thresh (FPRM paper, default); "
-                             "budget: fixed --max-iter as in training (old behaviour)")
+    parser.add_argument("--halting", choices=("threshold", "budget"), default="budget",
+                        help="budget (default for now): fixed --max-iter as in training; "
+                             "threshold: halt at residual < --fp-thresh (FPRM paper)")
     parser.add_argument("--max-iter", type=iteration_cap, default=None,
                         help="threshold: iteration cap, 'none' = no cap (default); budget: iterations (default 16)")
     parser.add_argument("--fp-thresh", type=float, default=None,
