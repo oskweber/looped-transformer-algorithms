@@ -160,3 +160,17 @@ def test_single_node_graph_and_checkpoint_roundtrip(tmp_path):
         restored = small_model().eval()
         restored.load_state_dict(torch.load(path, weights_only=True))
         torch.testing.assert_close(output["logits"], restored(batch)["logits"])
+
+
+def test_fp_thresh_argument_controls_halting():
+    """A looser threshold halts earlier; `converged` follows the threshold passed in."""
+    torch.manual_seed(0)
+    model = GraphFPRM(FPRMConfig(dim=16, pair_dim=4, num_heads=2, num_layers=1, max_iter=4)).eval()
+    batch = collate_padded(generate_examples(4, 6, 8, [0.3], seed=1))
+    with torch.no_grad():
+        strict = model(batch, max_steps=200, fp_thresh=1e-6)
+        loose = model(batch, max_steps=200, fp_thresh=10.0)
+        default = model(batch, max_steps=200)
+    assert (loose["steps"] == 1).all() and loose["converged"].all()
+    assert (strict["steps"] >= loose["steps"]).all()
+    assert torch.equal(default["converged"], default["residual"] < model.config.fp_thresh)

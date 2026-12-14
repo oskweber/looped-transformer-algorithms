@@ -10,7 +10,7 @@ import torch
 from torch.utils.data import DataLoader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.train_fprm import to_device  # noqa: E402
+from scripts.train_fprm import NO_CAP, PAPER_FP_THRESH, default_device, iteration_cap, to_device  # noqa: E402
 from sssp_data import ShortestPathDataset, collate_padded  # noqa: E402
 from sssp_model import FPRMConfig, GraphFPRM  # noqa: E402
 from sssp_model.diagnostics import diagnose_graph, summarize_diagnostics  # noqa: E402
@@ -22,13 +22,17 @@ def main():
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True, help="new results directory")
     parser.add_argument("--split", choices=("val", "test", "test_ood"), default="val")
-    parser.add_argument("--max-iter", type=int, default=16)
+    parser.add_argument("--max-iter", type=iteration_cap, default=None,
+                        help="iteration cap; 'none' = halting rule only (default)")
+    parser.add_argument("--fp-thresh", type=float, default=PAPER_FP_THRESH,
+                        help="residual threshold for halting (default 0.1, FPRM paper)")
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--examples", type=int, default=10, help="failed graphs to export with edges")
-    parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    parser.add_argument("--device", default=default_device())
     args = parser.parse_args()
-    if min(args.max_iter, args.batch_size) < 1 or args.examples < 0:
-        parser.error("max-iter and batch-size must be positive; examples must be nonnegative")
+    if (args.max_iter is not None and args.max_iter < 1) or args.batch_size < 1 or args.examples < 0 \
+            or args.fp_thresh <= 0:
+        parser.error("max-iter, batch-size and fp-thresh must be positive; examples must be nonnegative")
     if args.out.exists():
         parser.error("--out already exists; choose a new results directory")
     device = torch.device(args.device)
@@ -45,7 +49,8 @@ def main():
     rows = []
     with torch.no_grad():
         for batch in loader:
-            output = model(to_device(batch, device), max_steps=args.max_iter)
+            output = model(to_device(batch, device), max_steps=args.max_iter or NO_CAP,
+                           fp_thresh=args.fp_thresh)
             predictions = output["logits"].argmax(-1).cpu()
             residuals, steps = output["residual"].cpu(), output["steps"].cpu()
             converged = output["converged"].cpu()
@@ -57,6 +62,7 @@ def main():
     report = summarize_diagnostics(rows)
     report.update(checkpoint=str(args.checkpoint.resolve()), checkpoint_epoch=checkpoint["epoch"],
                   data=str(args.data.resolve()), split=args.split, max_iter=args.max_iter,
+                  fp_thresh=args.fp_thresh,
                   config=checkpoint["config"], seconds=time.perf_counter() - started)
     examples = []
     for row in (row for row in rows if not row["correct"]):
@@ -72,7 +78,8 @@ def main():
     (args.out / "summary.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
     (args.out / "failed_examples.json").write_text(json.dumps(examples, indent=2, allow_nan=False) + "\n")
 
-    print(f"checkpoint={args.checkpoint} split={args.split} max_iter={args.max_iter}", flush=True)
+    print(f"checkpoint={args.checkpoint} split={args.split} max_iter={args.max_iter or 'none'} "
+          f"fp_thresh={args.fp_thresh}", flush=True)
     print(json.dumps(report["overall"], indent=2))
     def number(value):
         return f"{value:.4g}" if value is not None else "n/a"

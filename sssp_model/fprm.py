@@ -221,9 +221,9 @@ class GraphFPRM(nn.Module):
         HookedGraphFPRM hooks it so the input can be edited per iteration."""
         return inputs
 
-    def _finished(self, state):
-        return ((state["residues"] < self.config.fp_thresh)
-                | (state["stepsize"].flatten() < 1e-3))
+    def _finished(self, state, fp_thresh=None):
+        thresh = self.config.fp_thresh if fp_thresh is None else fp_thresh
+        return (state["residues"] < thresh) | (state["stepsize"].flatten() < 1e-3)
 
     def decode(self, x, p, node_mask):
         B, N, D = x.shape
@@ -233,19 +233,25 @@ class GraphFPRM(nn.Module):
         # All real vertices are candidates, including self. No edge-only mask.
         return logits.masked_fill(~node_mask[:, None, :], float("-inf"))
 
-    def _output(self, state, batch):
+    def _output(self, state, batch, fp_thresh=None):
+        thresh = self.config.fp_thresh if fp_thresh is None else fp_thresh
         x, p = self._unpack(state["y"], batch["node_mask"].shape[1])
         return dict(logits=self.decode(x, p, batch["node_mask"]),
                     node_states=x, pair_states=p, steps=state["iter_idx"],
                     residual=state["residues"],
-                    converged=state["residues"] < self.config.fp_thresh)
+                    converged=state["residues"] < thresh)
 
-    def forward(self, batch, max_steps=None, return_trace=False, early_stop=True):
+    def forward(self, batch, max_steps=None, return_trace=False, early_stop=True, fp_thresh=None):
         """Run up to max_steps iterations; optionally record each decoded state.
 
         Trace tensors are detached. early_stop=False gives a fixed-length trace,
         useful when comparing predictions with Bellman-Ford or Dijkstra traces.
         Convergence only measures the latent state; it does not imply correctness.
+        fp_thresh: residual threshold for halting and `converged` (default
+        config.fp_thresh, the training value; the FPRM paper evaluates with 0.1).
+        It does not change the solver's step-size decay, which keeps the training
+        threshold; for fp_thresh >= that value the decay only acts on graphs that
+        have not halted anyway.
         """
         limit = self.config.max_iter if max_steps is None else max_steps
         if limit < 1:
@@ -256,12 +262,12 @@ class GraphFPRM(nn.Module):
         for _ in range(limit):
             state = self._step(state, inputs, batch["node_mask"], active)
             if return_trace:
-                trace.append({k: v.detach() for k, v in self._output(state, batch).items()})
+                trace.append({k: v.detach() for k, v in self._output(state, batch, fp_thresh).items()})
             if early_stop:
-                active = active & ~self._finished(state)
+                active = active & ~self._finished(state, fp_thresh)
                 if not active.any():
                     break
-        output = self._output(state, batch)
+        output = self._output(state, batch, fp_thresh)
         if return_trace:
             output["trace"] = trace
         return output
