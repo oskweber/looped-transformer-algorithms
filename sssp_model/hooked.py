@@ -154,7 +154,7 @@ class HookedGraphFPRM(GraphFPRM):
                 module.layer = int(parts[1]) if parts[0] == "layers" else None
 
     @classmethod
-    def from_checkpoint(cls, path="models/fprm_sssp/best.pt", device="cpu", full_checkpoint=False):
+    def from_checkpoint(cls, path="models/fprm_sssp_run4591/best.pt", device="cpu", full_checkpoint=False):
         """Load a GraphFPRM checkpoint into a HookedGraphFPRM in eval mode.
 
         full_checkpoint=True is needed for raw training checkpoints (best.pt /

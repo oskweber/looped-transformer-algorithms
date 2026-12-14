@@ -24,7 +24,7 @@ from sssp_data.labels import bellman_ford_trace, dijkstra, hop_counts, make_exam
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CHECKPOINT = ROOT / "models/fprm_sssp/best.pt"
+DEFAULT_CHECKPOINT = ROOT / "models/fprm_sssp_run4591/best.pt"   # run 4591: all findings so far
 
 
 def load_model(path=DEFAULT_CHECKPOINT):
