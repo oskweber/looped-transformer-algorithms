@@ -101,11 +101,14 @@ PY
             --lr-scheduler plateau --lr-factor 0.5 --lr-patience 1 --min-lr 1e-5 "$@"
         ;;
     evaluate)
+        # Halting criterion residual < 0.1 (FPRM paper, the default); 16/32/64 are caps.
+        # Pass --halting budget for fixed budgets as in training.
         "$PYTHON" -u scripts/evaluate_fprm.py --device cuda --data "$DATA_DIR" \
             --checkpoint "$CHECKPOINT" --out "$OUT_DIR/evaluation.json" \
             --split val --max-iters 16 32 64 --batch-size 8 "$@"
         ;;
     analyze)
+        # Halting criterion residual < 0.1, capped at 16; --halting budget for a fixed budget.
         "$PYTHON" -u scripts/analyze_errors.py --device cuda --data "$DATA_DIR" \
             --checkpoint "$CHECKPOINT" --out "$OUT_DIR" --split val --max-iter 16 --batch-size 8 "$@"
         ;;

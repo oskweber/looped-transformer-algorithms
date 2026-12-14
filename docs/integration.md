@@ -127,9 +127,10 @@ Both take `--halting threshold|budget`. The default, `threshold`, follows the FP
 run until residual < 0.1, and `--max-iters` / `--max-iter` are only caps. `budget` is the
 old behaviour of the training branch: exactly the given iterations (evaluate_fprm: 8 16
 32 64 by default, analyze_errors: 16) with the checkpoint's own threshold. It reproduces
-the old outputs exactly. Numbers that should be comparable with training, model
-selection or the OOD sweeps need `--halting budget`; note that `scripts/cluster.sbatch
-evaluate` passes `--max-iters 16 32 64`, which are caps in the default mode.
+the old outputs exactly. Decided: the criterion is the default everywhere,
+also on the cluster (`scripts/cluster.sbatch evaluate` keeps `--max-iters 16 32 64` as
+caps, so jobs stay within their time limit). Numbers that should be comparable with
+training, model selection or the OOD sweeps need `--halting budget`.
 
 ## Running the analyses on another model
 

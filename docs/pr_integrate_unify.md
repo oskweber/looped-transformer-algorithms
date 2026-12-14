@@ -27,7 +27,7 @@ Full write-up for users (old → new paths, how to load models, halting):
 | `321792a` | `docs/integration.md` |
 | `037d42f` | Shared evaluation helpers moved from `scripts/` into `sssp_model/evaluation.py`; `stablemax` into `sssp_model/loss.py` |
 | `39ed1e1` | All interpretability / probe scripts take `--model`; attention scripts report both halting modes; several predecessor heads supported |
-| (this PR) | Review fixes; `--halting threshold\|budget` for `evaluate_fprm.py` / `analyze_errors.py`; this description |
+| `3ca0ae4` | Review fixes; `--halting threshold\|budget` for `evaluate_fprm.py` / `analyze_errors.py`; this description |
 
 Not merged: `claude/project-thread-ojxxz6` (experimental options, no published model uses them).
 The `deep_chain` graph family is on its own branch, `deep-chain-families`, for a separate PR.
@@ -78,10 +78,10 @@ The `deep_chain` graph family is on its own branch, `deep-chain-families`, for a
    so with threshold halting they run about 1,100–2,000 iterations and lose accuracy on large
    graphs. **We need a team decision:** keep the fixed budget, or retrain with threshold halting
    plus a residual / Jacobian penalty.
-3. **`evaluate_fprm.py` / `analyze_errors.py` default to threshold halting** (FPRM paper). For
-   numbers comparable with training, model selection and the OOD sweeps use `--halting budget`.
-   `scripts/cluster.sbatch evaluate` still passes `--max-iters 16 32 64`, which are now caps:
-   should it pass `--halting budget`?
+3. **`evaluate_fprm.py` / `analyze_errors.py` default to the halting criterion** (residual < 0.1,
+   FPRM paper), also on the cluster, where `--max-iters 16 32 64` are now caps. Decided; please
+   note that numbers comparable with training, model selection and the OOD sweeps need
+   `--halting budget`.
 4. **Accuracy definitions differ:** `sssp_model.evaluation.evaluate` counts the source vertex,
    while `interpretability.analysis.vertex_metrics` leaves it out. Both are documented; unifying
    them would change reported numbers.
@@ -91,7 +91,7 @@ The `deep_chain` graph family is on its own branch, `deep-chain-families`, for a
 6. **Merge conflict resolutions** (listed in `docs/integration.md`): README rows from both sides
    kept; in `probe_graphs.py` / `plots.py` both sides were kept (`draw_prediction` uses main's
    arc helpers plus the `annotate` switch from the attention branch).
-7. **Size of the diff:** 114 files, ~48k lines added. Most of it is data: the regression
+7. **Size of the diff:** 112 files, ~48k lines added. Most of it is data: the regression
    reference (`tests/regression/reference_outputs.json`, 426 KB), sweep results and model files.
    The code changes are in `sssp_model/`, `interpretability/`, `probes/` and `scripts/`.
 
