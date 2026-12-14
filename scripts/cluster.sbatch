@@ -1,5 +1,5 @@
 #!/bin/bash
-# One cluster entry point: sbatch --account=dl_jobs scripts/cluster.sbatch train|evaluate|analyze [options]
+# One cluster entry point: sbatch --account=dl_jobs scripts/cluster.sbatch TASK [options]
 #SBATCH --job-name=sssp
 #SBATCH --time=01:30:00
 #SBATCH --gpus=5060ti:1
@@ -16,6 +16,10 @@ From the repository root, after mkdir -p logs:
   sbatch --account=dl_jobs scripts/cluster.sbatch train [train_fprm.py options]
   sbatch --account=dl_jobs --time=00:10:00 scripts/cluster.sbatch evaluate [evaluate_fprm.py options]
   sbatch --account=dl_jobs --time=00:10:00 scripts/cluster.sbatch analyze [analyze_errors.py options]
+  sbatch --account=dl_jobs --time=03:00:00 scripts/cluster.sbatch compare-heads --sweep-dir PATH --baseline PATH
+  sbatch --account=dl_jobs --time=03:00:00 scripts/cluster.sbatch compare-precision
+  sbatch --account=dl_jobs --time=03:00:00 scripts/cluster.sbatch ood-sweep CHECKPOINT [CHECKPOINT ...]
+  sbatch --account=dl_jobs --time=03:00:00 scripts/cluster.sbatch compare-training-sizes BASELINE NEW_CHECKPOINT
 
 Defaults: 5,000 training graphs; 1,000 per evaluation split; 16 steps; plateau LR.
 Evaluation/analysis use models/fprm_sssp/best.pt and the validation split.
@@ -23,8 +27,8 @@ Override TEAM_DIR, DATA_DIR, OUT_DIR, CHECKPOINT, TRAIN_GRAPHS, EVAL_GRAPHS,
 DATA_SEED, CUDA_MODULE or PYTHON through environment variables.
 HELP
         exit 0 ;;
-    train|evaluate|analyze) ;;
-    *) echo "Unknown task: $task. Use train, evaluate, analyze or --help." >&2; exit 2 ;;
+    train|evaluate|analyze|compare-heads|compare-precision|ood-sweep|compare-training-sizes) ;;
+    *) echo "Unknown task: $task. Use train, evaluate, analyze, compare-heads, compare-precision, ood-sweep, compare-training-sizes or --help." >&2; exit 2 ;;
 esac
 
 cd "${SLURM_SUBMIT_DIR:?Submit with sbatch from the repository root}"
@@ -103,5 +107,33 @@ PY
     analyze)
         "$PYTHON" -u scripts/analyze_errors.py --device cuda --data "$DATA_DIR" \
             --checkpoint "$CHECKPOINT" --out "$OUT_DIR" --split val --max-iter 16 --batch-size 8 "$@"
+        ;;
+    compare-heads)
+        "$PYTHON" -u scripts/compare_heads.py --device cuda --test "$DATA_DIR/test.pt" \
+            --out "$OUT_DIR" "$@"
+        ;;
+    compare-precision)
+        "$PYTHON" -u scripts/compare_precision.py --device cuda --test "$DATA_DIR/test.pt" \
+            --checkpoint "$PWD/checkpoints/head_comparison_baseline/best.pt" \
+            --out "$OUT_DIR" "$@"
+        ;;
+    ood-sweep)
+        "$PYTHON" -u scripts/ood_sweep.py --device cuda --batch-size 8 \
+            --test "$DATA_DIR/test.pt" --out "$OUT_DIR/ood_sweep.json" "$@"
+        ;;
+    compare-training-sizes)
+        if [[ $# -ne 2 ]]; then
+            echo 'Expected two paths: original 8-24 baseline and new 8-48 best.pt.' >&2
+            exit 2
+        fi
+        for checkpoint_path in "$@"; do
+            [[ -f "$checkpoint_path" ]] || { echo "Missing checkpoint: $checkpoint_path" >&2; exit 1; }
+        done
+        for limit in 16 24 32 48 64 80 96; do
+            echo "Comparing training sizes at max_iter=$limit; OOD ranges start above 48 nodes"
+            "$PYTHON" -u scripts/ood_sweep.py "$@" --device cuda --batch-size 8 \
+                --test "$DATA_DIR/test.pt" --graphs 2000 --seed 2026 \
+                --train-n-max 48 --max-iter "$limit" --out "$OUT_DIR/ood_it${limit}.json"
+        done
         ;;
 esac

@@ -1,0 +1,1322 @@
+{
+  "source_job": 12776,
+  "ood_definition": "Equal mean graph accuracy over 49-56,57-64,65-80,81-100; sizes up to 48 were used in training.",
+  "evaluation": {
+    "16": {
+      "settings": {
+        "sizes": "20-24,25-32,33-40,41-48,49-56,57-64,65-80,81-100",
+        "graphs": 2000,
+        "seed": 2026,
+        "max_iter": 16,
+        "test": "/work/courses/dl/team-24/datasets/er_5000_eval1000_8-16_seed0/test.pt",
+        "train_n_max": 48,
+        "ood_ranges": [
+          "n49-56",
+          "n57-64",
+          "n65-80",
+          "n81-100"
+        ]
+      },
+      "results": {
+        "train8-24_reference": {
+          "epoch": 19,
+          "n20-24": {
+            "graph_acc": 0.944,
+            "pred_acc": 0.9971185198291332,
+            "optimal_path_rate": 0.9952346724170061,
+            "valid_path_rate": 1.0,
+            "converged": 0.0005,
+            "mean_steps": 16.0,
+            "mean_residual": 0.9904695458658098
+          },
+          "n25-32": {
+            "graph_acc": 0.924,
+            "pred_acc": 0.9969858481896711,
+            "optimal_path_rate": 0.9946956687655027,
+            "valid_path_rate": 1.0,
+            "converged": 0.0005,
+            "mean_steps": 16.0,
+            "mean_residual": 1.1572933635321387
+          },
+          "n33-40": {
+            "graph_acc": 0.8625,
+            "pred_acc": 0.9958688643563942,
+            "optimal_path_rate": 0.9923762760046517,
+            "valid_path_rate": 1.0,
+            "converged": 0.0015,
+            "mean_steps": 16.0,
+            "mean_residual": 1.2887443503071263
+          },
+          "n41-48": {
+            "graph_acc": 0.7775,
+            "pred_acc": 0.9942639272299407,
+            "optimal_path_rate": 0.9891998888734547,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 16.0,
+            "mean_residual": 1.383595488802297
+          },
+          "n49-56": {
+            "graph_acc": 0.7145,
+            "pred_acc": 0.9934471954760813,
+            "optimal_path_rate": 0.988908148956061,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 16.0,
+            "mean_residual": 1.4607703226208686
+          },
+          "n57-64": {
+            "graph_acc": 0.6535,
+            "pred_acc": 0.992868901959811,
+            "optimal_path_rate": 0.9884756769488303,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 16.0,
+            "mean_residual": 1.5540559364557267
+          },
+          "n65-80": {
+            "graph_acc": 0.523,
+            "pred_acc": 0.9905246256365728,
+            "optimal_path_rate": 0.9841244331402458,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 16.0,
+            "mean_residual": 1.757689079284668
+          },
+          "n81-100": {
+            "graph_acc": 0.32,
+            "pred_acc": 0.984992214504213,
+            "optimal_path_rate": 0.9753609594318449,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 16.0,
+            "mean_residual": 2.151689513862133
+          },
+          "test": {
+            "graph_acc": 0.995,
+            "pred_acc": 0.9994236975564776,
+            "optimal_path_rate": 0.9993486190724336,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 16.0,
+            "mean_residual": 0.5562557610959048
+          },
+          "ood_mean": 0.55275
+        },
+        "train8-48": {
+          "epoch": 19,
+          "n20-24": {
+            "graph_acc": 0.958,
+            "pred_acc": 0.9978515279427748,
+            "optimal_path_rate": 0.9968319889252722,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 16.0,
+            "mean_residual": 1.0396768469810487
+          },
+          "n25-32": {
+            "graph_acc": 0.945,
+            "pred_acc": 0.9977761440911597,
+            "optimal_path_rate": 0.9960312917382179,
+            "valid_path_rate": 0.9998473573745469,
+            "converged": 0.0,
+            "mean_steps": 16.0,
+            "mean_residual": 1.054423151382245
+          },
+          "n33-40": {
+            "graph_acc": 0.923,
+            "pred_acc": 0.99768321447014,
+            "optimal_path_rate": 0.9962958177197743,
+            "valid_path_rate": 0.9998277124520826,
+            "converged": 0.0,
+            "mean_steps": 16.0,
+            "mean_residual": 1.0569768364867196
+          },
+          "n41-48": {
+            "graph_acc": 0.8965,
+            "pred_acc": 0.9974770330814138,
+            "optimal_path_rate": 0.9955202111404362,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 16.0,
+            "mean_residual": 1.0665597883686424
+          },
+          "n49-56": {
+            "graph_acc": 0.8675,
+            "pred_acc": 0.9972871771358705,
+            "optimal_path_rate": 0.9958320349018386,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 16.0,
+            "mean_residual": 1.0685837500467896
+          },
+          "n57-64": {
+            "graph_acc": 0.8315,
+            "pred_acc": 0.9968729059638151,
+            "optimal_path_rate": 0.9945743150598507,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 16.0,
+            "mean_residual": 1.0768285513520242
+          },
+          "n65-80": {
+            "graph_acc": 0.768,
+            "pred_acc": 0.99623741498005,
+            "optimal_path_rate": 0.9936553632444293,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 16.0,
+            "mean_residual": 1.0825929234325886
+          },
+          "n81-100": {
+            "graph_acc": 0.665,
+            "pred_acc": 0.9950691860015681,
+            "optimal_path_rate": 0.9919098187665405,
+            "valid_path_rate": 0.9996091699887217,
+            "converged": 0.0,
+            "mean_steps": 16.0,
+            "mean_residual": 1.092461613446474
+          },
+          "test": {
+            "graph_acc": 0.995,
+            "pred_acc": 0.9994236975564776,
+            "optimal_path_rate": 0.9985669619593538,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 16.0,
+            "mean_residual": 0.963283069729805
+          },
+          "ood_mean": 0.783
+        }
+      }
+    },
+    "24": {
+      "settings": {
+        "sizes": "20-24,25-32,33-40,41-48,49-56,57-64,65-80,81-100",
+        "graphs": 2000,
+        "seed": 2026,
+        "max_iter": 24,
+        "test": "/work/courses/dl/team-24/datasets/er_5000_eval1000_8-16_seed0/test.pt",
+        "train_n_max": 48,
+        "ood_ranges": [
+          "n49-56",
+          "n57-64",
+          "n65-80",
+          "n81-100"
+        ]
+      },
+      "results": {
+        "train8-24_reference": {
+          "epoch": 19,
+          "n20-24": {
+            "graph_acc": 0.942,
+            "pred_acc": 0.9969921391198847,
+            "optimal_path_rate": 0.9952080504752017,
+            "valid_path_rate": 1.0,
+            "converged": 0.027,
+            "mean_steps": 23.8995,
+            "mean_residual": 0.9052575280838355
+          },
+          "n25-32": {
+            "graph_acc": 0.922,
+            "pred_acc": 0.9969490902407646,
+            "optimal_path_rate": 0.9946384277809578,
+            "valid_path_rate": 1.0,
+            "converged": 0.015,
+            "mean_steps": 23.938,
+            "mean_residual": 1.0578479025107372
+          },
+          "n33-40": {
+            "graph_acc": 0.858,
+            "pred_acc": 0.9957572120417021,
+            "optimal_path_rate": 0.9924480624829507,
+            "valid_path_rate": 1.0,
+            "converged": 0.005,
+            "mean_steps": 23.9785,
+            "mean_residual": 1.1734495835085108
+          },
+          "n41-48": {
+            "graph_acc": 0.767,
+            "pred_acc": 0.9939132008869982,
+            "optimal_path_rate": 0.9886905588739177,
+            "valid_path_rate": 1.0,
+            "converged": 0.0005,
+            "mean_steps": 23.998,
+            "mean_residual": 1.2557108261287795
+          },
+          "n49-56": {
+            "graph_acc": 0.711,
+            "pred_acc": 0.9933134647715115,
+            "optimal_path_rate": 0.9886646930507946,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 24.0,
+            "mean_residual": 1.3385794576704502
+          },
+          "n57-64": {
+            "graph_acc": 0.646,
+            "pred_acc": 0.9926869017778108,
+            "optimal_path_rate": 0.9880971407902153,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 24.0,
+            "mean_residual": 1.4129657441973686
+          },
+          "n65-80": {
+            "graph_acc": 0.52,
+            "pred_acc": 0.9904694961857311,
+            "optimal_path_rate": 0.9842292454214502,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 24.0,
+            "mean_residual": 1.595340121924877
+          },
+          "n81-100": {
+            "graph_acc": 0.3135,
+            "pred_acc": 0.9845228761057061,
+            "optimal_path_rate": 0.9741438031110069,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 24.0,
+            "mean_residual": 1.958377288877964
+          },
+          "test": {
+            "graph_acc": 0.99,
+            "pred_acc": 0.9988473951129553,
+            "optimal_path_rate": 0.9986972381448671,
+            "valid_path_rate": 1.0,
+            "converged": 0.104,
+            "mean_steps": 23.669,
+            "mean_residual": 0.5081586615856213
+          },
+          "ood_mean": 0.547625
+        },
+        "train8-48": {
+          "epoch": 19,
+          "n20-24": {
+            "graph_acc": 0.9565,
+            "pred_acc": 0.997750423375376,
+            "optimal_path_rate": 0.9967255011580545,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 24.0,
+            "mean_residual": 1.0381232469743118
+          },
+          "n25-32": {
+            "graph_acc": 0.945,
+            "pred_acc": 0.9977761440911597,
+            "optimal_path_rate": 0.9960122114100363,
+            "valid_path_rate": 0.9998473573745469,
+            "converged": 0.0,
+            "mean_steps": 24.0,
+            "mean_residual": 1.0529771657440579
+          },
+          "n33-40": {
+            "graph_acc": 0.924,
+            "pred_acc": 0.997711127548813,
+            "optimal_path_rate": 0.9964106760850526,
+            "valid_path_rate": 0.9998277124520826,
+            "converged": 0.0,
+            "mean_steps": 24.0,
+            "mean_residual": 1.063071163346991
+          },
+          "n41-48": {
+            "graph_acc": 0.8955,
+            "pred_acc": 0.9973865230574286,
+            "optimal_path_rate": 0.9953002731860907,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 24.0,
+            "mean_residual": 1.0748891018650029
+          },
+          "n49-56": {
+            "graph_acc": 0.8625,
+            "pred_acc": 0.9971629986244842,
+            "optimal_path_rate": 0.9954132907447804,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 24.0,
+            "mean_residual": 1.0770338970124722
+          },
+          "n57-64": {
+            "graph_acc": 0.844,
+            "pred_acc": 0.9971293607657244,
+            "optimal_path_rate": 0.9949949107916453,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 24.0,
+            "mean_residual": 1.0851562454402446
+          },
+          "n65-80": {
+            "graph_acc": 0.7735,
+            "pred_acc": 0.9963063267936022,
+            "optimal_path_rate": 0.9937182506131519,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 24.0,
+            "mean_residual": 1.089527605831623
+          },
+          "n81-100": {
+            "graph_acc": 0.667,
+            "pred_acc": 0.9951796185659227,
+            "optimal_path_rate": 0.9923118153495696,
+            "valid_path_rate": 0.999972083570623,
+            "converged": 0.0,
+            "mean_steps": 24.0,
+            "mean_residual": 1.097510418176651
+          },
+          "test": {
+            "graph_acc": 0.994,
+            "pred_acc": 0.9993084370677732,
+            "optimal_path_rate": 0.9984366857738406,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 24.0,
+            "mean_residual": 0.9594556818604469
+          },
+          "ood_mean": 0.7867500000000001
+        }
+      }
+    },
+    "32": {
+      "settings": {
+        "sizes": "20-24,25-32,33-40,41-48,49-56,57-64,65-80,81-100",
+        "graphs": 2000,
+        "seed": 2026,
+        "max_iter": 32,
+        "test": "/work/courses/dl/team-24/datasets/er_5000_eval1000_8-16_seed0/test.pt",
+        "train_n_max": 48,
+        "ood_ranges": [
+          "n49-56",
+          "n57-64",
+          "n65-80",
+          "n81-100"
+        ]
+      },
+      "results": {
+        "train8-24_reference": {
+          "epoch": 19,
+          "n20-24": {
+            "graph_acc": 0.943,
+            "pred_acc": 0.9970174152617345,
+            "optimal_path_rate": 0.9952612943588105,
+            "valid_path_rate": 1.0,
+            "converged": 0.0435,
+            "mean_steps": 31.603,
+            "mean_residual": 0.8402915128937748
+          },
+          "n25-32": {
+            "graph_acc": 0.921,
+            "pred_acc": 0.9969307112663114,
+            "optimal_path_rate": 0.9945811867964129,
+            "valid_path_rate": 1.0,
+            "converged": 0.0205,
+            "mean_steps": 31.801,
+            "mean_residual": 0.9776149358290568
+          },
+          "n33-40": {
+            "graph_acc": 0.8505,
+            "pred_acc": 0.9955618204909911,
+            "optimal_path_rate": 0.9918881279522189,
+            "valid_path_rate": 1.0,
+            "converged": 0.008,
+            "mean_steps": 31.9245,
+            "mean_residual": 1.0831860167755512
+          },
+          "n41-48": {
+            "graph_acc": 0.7655,
+            "pred_acc": 0.9938226908630131,
+            "optimal_path_rate": 0.9888178913738019,
+            "valid_path_rate": 1.0,
+            "converged": 0.001,
+            "mean_steps": 31.9905,
+            "mean_residual": 1.1573053403437952
+          },
+          "n49-56": {
+            "graph_acc": 0.705,
+            "pred_acc": 0.9931128687146569,
+            "optimal_path_rate": 0.9881193518229978,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 32.0,
+            "mean_residual": 1.2298281945884229
+          },
+          "n57-64": {
+            "graph_acc": 0.648,
+            "pred_acc": 0.992653810835629,
+            "optimal_path_rate": 0.9878784310096821,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 32.0,
+            "mean_residual": 1.300425057888031
+          },
+          "n65-80": {
+            "graph_acc": 0.5165,
+            "pred_acc": 0.9904557138230207,
+            "optimal_path_rate": 0.9840894957131777,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 32.0,
+            "mean_residual": 1.4614547197520733
+          },
+          "n81-100": {
+            "graph_acc": 0.318,
+            "pred_acc": 0.9850087793888662,
+            "optimal_path_rate": 0.9748472971313077,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 32.0,
+            "mean_residual": 1.796546075463295
+          },
+          "test": {
+            "graph_acc": 0.99,
+            "pred_acc": 0.9988473951129553,
+            "optimal_path_rate": 0.9986972381448671,
+            "valid_path_rate": 1.0,
+            "converged": 0.156,
+            "mean_steps": 30.591,
+            "mean_residual": 0.48003310233243973
+          },
+          "ood_mean": 0.546875
+        },
+        "train8-48": {
+          "epoch": 19,
+          "n20-24": {
+            "graph_acc": 0.9565,
+            "pred_acc": 0.9977251472335262,
+            "optimal_path_rate": 0.996512525623619,
+            "valid_path_rate": 1.0,
+            "converged": 0.0005,
+            "mean_steps": 32.0,
+            "mean_residual": 1.0330534703660523
+          },
+          "n25-32": {
+            "graph_acc": 0.946,
+            "pred_acc": 0.9978680389634258,
+            "optimal_path_rate": 0.9960312917382179,
+            "valid_path_rate": 0.9998473573745469,
+            "converged": 0.0035,
+            "mean_steps": 31.996,
+            "mean_residual": 1.0515931760598614
+          },
+          "n33-40": {
+            "graph_acc": 0.9265,
+            "pred_acc": 0.9977809102454955,
+            "optimal_path_rate": 0.9964968198590114,
+            "valid_path_rate": 0.9998277124520826,
+            "converged": 0.0025,
+            "mean_steps": 31.9945,
+            "mean_residual": 1.068213677745807
+          },
+          "n41-48": {
+            "graph_acc": 0.8965,
+            "pred_acc": 0.9974091505634249,
+            "optimal_path_rate": 0.9954739084132055,
+            "valid_path_rate": 1.0,
+            "converged": 0.001,
+            "mean_steps": 31.998,
+            "mean_residual": 1.0792991391361284
+          },
+          "n49-56": {
+            "graph_acc": 0.8685,
+            "pred_acc": 0.9973062815222375,
+            "optimal_path_rate": 0.9958028201932067,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 32.0,
+            "mean_residual": 1.0832887509455904
+          },
+          "n57-64": {
+            "graph_acc": 0.8405,
+            "pred_acc": 0.9970797243524516,
+            "optimal_path_rate": 0.9947677890964762,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 32.0,
+            "mean_residual": 1.0906033543646336
+          },
+          "n65-80": {
+            "graph_acc": 0.769,
+            "pred_acc": 0.9961960678919187,
+            "optimal_path_rate": 0.9932431016050254,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 32.0,
+            "mean_residual": 1.0938324066996574
+          },
+          "n81-100": {
+            "graph_acc": 0.661,
+            "pred_acc": 0.9949587534372135,
+            "optimal_path_rate": 0.9916474043303966,
+            "valid_path_rate": 0.9996929192768528,
+            "converged": 0.0,
+            "mean_steps": 32.0,
+            "mean_residual": 1.100045124322176
+          },
+          "test": {
+            "graph_acc": 0.995,
+            "pred_acc": 0.9994236975564776,
+            "optimal_path_rate": 0.9985669619593538,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 32.0,
+            "mean_residual": 0.9513917187452317
+          },
+          "ood_mean": 0.7847500000000001
+        }
+      }
+    },
+    "48": {
+      "settings": {
+        "sizes": "20-24,25-32,33-40,41-48,49-56,57-64,65-80,81-100",
+        "graphs": 2000,
+        "seed": 2026,
+        "max_iter": 48,
+        "test": "/work/courses/dl/team-24/datasets/er_5000_eval1000_8-16_seed0/test.pt",
+        "train_n_max": 48,
+        "ood_ranges": [
+          "n49-56",
+          "n57-64",
+          "n65-80",
+          "n81-100"
+        ]
+      },
+      "results": {
+        "train8-24_reference": {
+          "epoch": 19,
+          "n20-24": {
+            "graph_acc": 0.943,
+            "pred_acc": 0.996966862978035,
+            "optimal_path_rate": 0.9950216968825706,
+            "valid_path_rate": 1.0,
+            "converged": 0.051,
+            "mean_steps": 46.84,
+            "mean_residual": 0.7529485264027608
+          },
+          "n25-32": {
+            "graph_acc": 0.918,
+            "pred_acc": 0.9968020584451388,
+            "optimal_path_rate": 0.9942186605609616,
+            "valid_path_rate": 1.0,
+            "converged": 0.023,
+            "mean_steps": 47.451,
+            "mean_residual": 0.8630885775013739
+          },
+          "n33-40": {
+            "graph_acc": 0.849,
+            "pred_acc": 0.9953803854796165,
+            "optimal_path_rate": 0.991543552856384,
+            "valid_path_rate": 1.0,
+            "converged": 0.0085,
+            "mean_steps": 47.79,
+            "mean_residual": 0.9420664708217373
+          },
+          "n41-48": {
+            "graph_acc": 0.7565,
+            "pred_acc": 0.9935737882970539,
+            "optimal_path_rate": 0.9885863777376488,
+            "valid_path_rate": 1.0,
+            "converged": 0.002,
+            "mean_steps": 47.9715,
+            "mean_residual": 1.0055391446119757
+          },
+          "n49-56": {
+            "graph_acc": 0.7015,
+            "pred_acc": 0.9929791380100871,
+            "optimal_path_rate": 0.987885634153942,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 48.0,
+            "mean_residual": 1.064220621213317
+          },
+          "n57-64": {
+            "graph_acc": 0.64,
+            "pred_acc": 0.992314628678265,
+            "optimal_path_rate": 0.987499894851067,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 48.0,
+            "mean_residual": 1.1191346575319767
+          },
+          "n65-80": {
+            "graph_acc": 0.5345,
+            "pred_acc": 0.9908347287975577,
+            "optimal_path_rate": 0.9845856071775451,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 48.0,
+            "mean_residual": 1.215760383784771
+          },
+          "n81-100": {
+            "graph_acc": 0.355,
+            "pred_acc": 0.9866376597130962,
+            "optimal_path_rate": 0.9775942737820061,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 48.0,
+            "mean_residual": 1.446816784352064
+          },
+          "test": {
+            "graph_acc": 0.991,
+            "pred_acc": 0.9989626556016598,
+            "optimal_path_rate": 0.9988275143303804,
+            "valid_path_rate": 1.0,
+            "converged": 0.189,
+            "mean_steps": 43.788,
+            "mean_residual": 0.4446203026450239
+          },
+          "ood_mean": 0.55775
+        },
+        "train8-48": {
+          "epoch": 19,
+          "n20-24": {
+            "graph_acc": 0.9575,
+            "pred_acc": 0.9978009756590754,
+            "optimal_path_rate": 0.9964060378564012,
+            "valid_path_rate": 0.9998668902909779,
+            "converged": 0.002,
+            "mean_steps": 47.9745,
+            "mean_residual": 1.02262831939428
+          },
+          "n25-32": {
+            "graph_acc": 0.9485,
+            "pred_acc": 0.9979047969123322,
+            "optimal_path_rate": 0.9958786491127647,
+            "valid_path_rate": 0.9998473573745469,
+            "converged": 0.0105,
+            "mean_steps": 47.8935,
+            "mean_residual": 1.0482939029526315
+          },
+          "n33-40": {
+            "graph_acc": 0.9235,
+            "pred_acc": 0.997711127548813,
+            "optimal_path_rate": 0.9958650988499806,
+            "valid_path_rate": 0.9998851416347216,
+            "converged": 0.0065,
+            "mean_steps": 47.912,
+            "mean_residual": 1.0701452519448067
+          },
+          "n41-48": {
+            "graph_acc": 0.8975,
+            "pred_acc": 0.9974544055754174,
+            "optimal_path_rate": 0.9954854840950133,
+            "valid_path_rate": 1.0,
+            "converged": 0.002,
+            "mean_steps": 47.972,
+            "mean_residual": 1.0851346154519415
+          },
+          "n49-56": {
+            "graph_acc": 0.864,
+            "pred_acc": 0.997210759590402,
+            "optimal_path_rate": 0.995393814272359,
+            "valid_path_rate": 1.0,
+            "converged": 0.0005,
+            "mean_steps": 47.994,
+            "mean_residual": 1.092540040402295
+          },
+          "n57-64": {
+            "graph_acc": 0.8305,
+            "pred_acc": 0.9968480877571787,
+            "optimal_path_rate": 0.994633198462302,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 48.0,
+            "mean_residual": 1.1000999309569597
+          },
+          "n65-80": {
+            "graph_acc": 0.7605,
+            "pred_acc": 0.9960720266275248,
+            "optimal_path_rate": 0.9931173268675801,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 48.0,
+            "mean_residual": 1.1026850894093514
+          },
+          "n81-100": {
+            "graph_acc": 0.6355,
+            "pred_acc": 0.9943955473590053,
+            "optimal_path_rate": 0.9910220763123514,
+            "valid_path_rate": 0.9999385838553706,
+            "converged": 0.0,
+            "mean_steps": 48.0,
+            "mean_residual": 1.1044584207236767
+          },
+          "test": {
+            "graph_acc": 0.995,
+            "pred_acc": 0.9994236975564776,
+            "optimal_path_rate": 0.9985669619593538,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 48.0,
+            "mean_residual": 0.9389705024063587
+          },
+          "ood_mean": 0.772625
+        }
+      }
+    },
+    "64": {
+      "settings": {
+        "sizes": "20-24,25-32,33-40,41-48,49-56,57-64,65-80,81-100",
+        "graphs": 2000,
+        "seed": 2026,
+        "max_iter": 64,
+        "test": "/work/courses/dl/team-24/datasets/er_5000_eval1000_8-16_seed0/test.pt",
+        "train_n_max": 48,
+        "ood_ranges": [
+          "n49-56",
+          "n57-64",
+          "n65-80",
+          "n81-100"
+        ]
+      },
+      "results": {
+        "train8-24_reference": {
+          "epoch": 19,
+          "n20-24": {
+            "graph_acc": 0.942,
+            "pred_acc": 0.996891034552486,
+            "optimal_path_rate": 0.9949152091153529,
+            "valid_path_rate": 1.0,
+            "converged": 0.056,
+            "mean_steps": 61.99,
+            "mean_residual": 0.7008101213262707
+          },
+          "n25-32": {
+            "graph_acc": 0.9145,
+            "pred_acc": 0.9966734056239662,
+            "optimal_path_rate": 0.9941614195764167,
+            "valid_path_rate": 1.0,
+            "converged": 0.0245,
+            "mean_steps": 63.0745,
+            "mean_residual": 0.79730323648169
+          },
+          "n33-40": {
+            "graph_acc": 0.837,
+            "pred_acc": 0.9949756458388578,
+            "optimal_path_rate": 0.991198977760549,
+            "valid_path_rate": 1.0,
+            "converged": 0.009,
+            "mean_steps": 63.647,
+            "mean_residual": 0.8653132853970601
+          },
+          "n41-48": {
+            "graph_acc": 0.7495,
+            "pred_acc": 0.9933588269900891,
+            "optimal_path_rate": 0.9883085613742649,
+            "valid_path_rate": 1.0,
+            "converged": 0.002,
+            "mean_steps": 63.9395,
+            "mean_residual": 0.9211128478116006
+          },
+          "n49-56": {
+            "graph_acc": 0.691,
+            "pred_acc": 0.9927021244077641,
+            "optimal_path_rate": 0.9873987223434092,
+            "valid_path_rate": 1.0,
+            "converged": 0.0005,
+            "mean_steps": 63.9965,
+            "mean_residual": 0.9735021899332642
+          },
+          "n57-64": {
+            "graph_acc": 0.6255,
+            "pred_acc": 0.9919837192564466,
+            "optimal_path_rate": 0.987045651460729,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 64.0,
+            "mean_residual": 1.018796288192272
+          },
+          "n65-80": {
+            "graph_acc": 0.5425,
+            "pred_acc": 0.9909380965178861,
+            "optimal_path_rate": 0.9845576572358905,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 64.0,
+            "mean_residual": 1.0823630477190018
+          },
+          "n81-100": {
+            "graph_acc": 0.3955,
+            "pred_acc": 0.9882886265501971,
+            "optimal_path_rate": 0.9800453362813083,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 64.0,
+            "mean_residual": 1.2086433007419108
+          },
+          "test": {
+            "graph_acc": 0.992,
+            "pred_acc": 0.9990779160903642,
+            "optimal_path_rate": 0.9989577905158937,
+            "valid_path_rate": 1.0,
+            "converged": 0.21,
+            "mean_steps": 56.574,
+            "mean_residual": 0.4212856473464635
+          },
+          "ood_mean": 0.5636249999999999
+        },
+        "train8-48": {
+          "epoch": 19,
+          "n20-24": {
+            "graph_acc": 0.96,
+            "pred_acc": 0.997927356368324,
+            "optimal_path_rate": 0.9966456353326412,
+            "valid_path_rate": 0.9998668902909779,
+            "converged": 0.0025,
+            "mean_steps": 63.9355,
+            "mean_residual": 1.00809221010303
+          },
+          "n25-32": {
+            "graph_acc": 0.948,
+            "pred_acc": 0.9978680389634258,
+            "optimal_path_rate": 0.9956878458309483,
+            "valid_path_rate": 0.9998473573745469,
+            "converged": 0.0165,
+            "mean_steps": 63.68,
+            "mean_residual": 1.0365423458384757
+          },
+          "n33-40": {
+            "graph_acc": 0.9195,
+            "pred_acc": 0.997599475234121,
+            "optimal_path_rate": 0.9954343799801869,
+            "valid_path_rate": 0.9998851416347216,
+            "converged": 0.0085,
+            "mean_steps": 63.7845,
+            "mean_residual": 1.0640404163024504
+          },
+          "n41-48": {
+            "graph_acc": 0.897,
+            "pred_acc": 0.9974430918224193,
+            "optimal_path_rate": 0.9954044543223596,
+            "valid_path_rate": 1.0,
+            "converged": 0.0025,
+            "mean_steps": 63.936,
+            "mean_residual": 1.0853192131941614
+          },
+          "n49-56": {
+            "graph_acc": 0.858,
+            "pred_acc": 0.9970865810790157,
+            "optimal_path_rate": 0.9952185260205672,
+            "valid_path_rate": 1.0,
+            "converged": 0.0005,
+            "mean_steps": 63.986,
+            "mean_residual": 1.0964329601261706
+          },
+          "n57-64": {
+            "graph_acc": 0.826,
+            "pred_acc": 0.9967322694595422,
+            "optimal_path_rate": 0.9942378384744152,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 64.0,
+            "mean_residual": 1.1060238981842994
+          },
+          "n65-80": {
+            "graph_acc": 0.7545,
+            "pred_acc": 0.9958859647309338,
+            "optimal_path_rate": 0.9927190401990036,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 64.0,
+            "mean_residual": 1.1102302416414023
+          },
+          "n81-100": {
+            "graph_acc": 0.619,
+            "pred_acc": 0.9940200766401996,
+            "optimal_path_rate": 0.990089667571159,
+            "valid_path_rate": 0.9996594195616004,
+            "converged": 0.0,
+            "mean_steps": 64.0,
+            "mean_residual": 1.1120399818718434
+          },
+          "test": {
+            "graph_acc": 0.993,
+            "pred_acc": 0.9991931765790687,
+            "optimal_path_rate": 0.9983064095883273,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 64.0,
+            "mean_residual": 0.922728454273194
+          },
+          "ood_mean": 0.764375
+        }
+      }
+    },
+    "80": {
+      "settings": {
+        "sizes": "20-24,25-32,33-40,41-48,49-56,57-64,65-80,81-100",
+        "graphs": 2000,
+        "seed": 2026,
+        "max_iter": 80,
+        "test": "/work/courses/dl/team-24/datasets/er_5000_eval1000_8-16_seed0/test.pt",
+        "train_n_max": 48,
+        "ood_ranges": [
+          "n49-56",
+          "n57-64",
+          "n65-80",
+          "n81-100"
+        ]
+      },
+      "results": {
+        "train8-24_reference": {
+          "epoch": 19,
+          "n20-24": {
+            "graph_acc": 0.941,
+            "pred_acc": 0.9968152061269367,
+            "optimal_path_rate": 0.994861965231744,
+            "valid_path_rate": 1.0,
+            "converged": 0.058,
+            "mean_steps": 77.074,
+            "mean_residual": 0.6702432084419124
+          },
+          "n25-32": {
+            "graph_acc": 0.912,
+            "pred_acc": 0.9965631317772469,
+            "optimal_path_rate": 0.9939515359664186,
+            "valid_path_rate": 1.0,
+            "converged": 0.0255,
+            "mean_steps": 78.675,
+            "mean_residual": 0.761428799552712
+          },
+          "n33-40": {
+            "graph_acc": 0.833,
+            "pred_acc": 0.9948360804454928,
+            "optimal_path_rate": 0.9908256880733946,
+            "valid_path_rate": 1.0,
+            "converged": 0.009,
+            "mean_steps": 79.503,
+            "mean_residual": 0.8250773611132608
+          },
+          "n41-48": {
+            "graph_acc": 0.7475,
+            "pred_acc": 0.9932796307191022,
+            "optimal_path_rate": 0.987833958420151,
+            "valid_path_rate": 1.0,
+            "converged": 0.002,
+            "mean_steps": 79.9075,
+            "mean_residual": 0.8752886421038419
+          },
+          "n49-56": {
+            "graph_acc": 0.687,
+            "pred_acc": 0.9925206327372765,
+            "optimal_path_rate": 0.987145528201932,
+            "valid_path_rate": 1.0,
+            "converged": 0.0005,
+            "mean_steps": 79.9885,
+            "mean_residual": 0.92245668399235
+          },
+          "n57-64": {
+            "graph_acc": 0.623,
+            "pred_acc": 0.9917438099256282,
+            "optimal_path_rate": 0.9867512344484728,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 80.0,
+            "mean_residual": 0.9645846955180168
+          },
+          "n65-80": {
+            "graph_acc": 0.5485,
+            "pred_acc": 0.9909105317924651,
+            "optimal_path_rate": 0.984473807410927,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 80.0,
+            "mean_residual": 1.0194242759943009
+          },
+          "n81-100": {
+            "graph_acc": 0.4185,
+            "pred_acc": 0.989310127770477,
+            "optimal_path_rate": 0.9818934039060668,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 80.0,
+            "mean_residual": 1.1009537693560123
+          },
+          "test": {
+            "graph_acc": 0.995,
+            "pred_acc": 0.9994236975564776,
+            "optimal_path_rate": 0.9993486190724336,
+            "valid_path_rate": 1.0,
+            "converged": 0.225,
+            "mean_steps": 69.064,
+            "mean_residual": 0.4031601215227274
+          },
+          "ood_mean": 0.56925
+        },
+        "train8-48": {
+          "epoch": 19,
+          "n20-24": {
+            "graph_acc": 0.9625,
+            "pred_acc": 0.9980284609357227,
+            "optimal_path_rate": 0.9967787450416633,
+            "valid_path_rate": 0.9998668902909779,
+            "converged": 0.0025,
+            "mean_steps": 79.8955,
+            "mean_residual": 0.9903169559637026
+          },
+          "n25-32": {
+            "graph_acc": 0.952,
+            "pred_acc": 0.9980150707590516,
+            "optimal_path_rate": 0.9958786491127647,
+            "valid_path_rate": 0.9998473573745469,
+            "converged": 0.017,
+            "mean_steps": 79.4105,
+            "mean_residual": 1.0220273164786922
+          },
+          "n33-40": {
+            "graph_acc": 0.918,
+            "pred_acc": 0.997543649076775,
+            "optimal_path_rate": 0.9950610902930324,
+            "valid_path_rate": 0.9998851416347216,
+            "converged": 0.01,
+            "mean_steps": 79.633,
+            "mean_residual": 1.0536578026282368
+          },
+          "n41-48": {
+            "graph_acc": 0.896,
+            "pred_acc": 0.9974204643164231,
+            "optimal_path_rate": 0.9954160300041672,
+            "valid_path_rate": 1.0,
+            "converged": 0.0035,
+            "mean_steps": 79.887,
+            "mean_residual": 1.0800759329992289
+          },
+          "n49-56": {
+            "graph_acc": 0.8525,
+            "pred_acc": 0.9969624025676296,
+            "optimal_path_rate": 0.9949750701153007,
+            "valid_path_rate": 1.0,
+            "converged": 0.0005,
+            "mean_steps": 79.978,
+            "mean_residual": 1.0953750636566837
+          },
+          "n57-64": {
+            "graph_acc": 0.822,
+            "pred_acc": 0.9966495421040875,
+            "optimal_path_rate": 0.9940527763524256,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 80.0,
+            "mean_residual": 1.1076675320789218
+          },
+          "n65-80": {
+            "graph_acc": 0.7475,
+            "pred_acc": 0.9957757058292503,
+            "optimal_path_rate": 0.9922718411325316,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 80.0,
+            "mean_residual": 1.114241020977497
+          },
+          "n81-100": {
+            "graph_acc": 0.615,
+            "pred_acc": 0.9938765143065387,
+            "optimal_path_rate": 0.9899835851395263,
+            "valid_path_rate": 0.9998436679954887,
+            "converged": 0.0,
+            "mean_steps": 80.0,
+            "mean_residual": 1.1152265570908786
+          },
+          "test": {
+            "graph_acc": 0.993,
+            "pred_acc": 0.9991931765790687,
+            "optimal_path_rate": 0.9983064095883273,
+            "valid_path_rate": 1.0,
+            "converged": 0.001,
+            "mean_steps": 79.999,
+            "mean_residual": 0.9040511081570876
+          },
+          "ood_mean": 0.75925
+        }
+      }
+    },
+    "96": {
+      "settings": {
+        "sizes": "20-24,25-32,33-40,41-48,49-56,57-64,65-80,81-100",
+        "graphs": 2000,
+        "seed": 2026,
+        "max_iter": 96,
+        "test": "/work/courses/dl/team-24/datasets/er_5000_eval1000_8-16_seed0/test.pt",
+        "train_n_max": 48,
+        "ood_ranges": [
+          "n49-56",
+          "n57-64",
+          "n65-80",
+          "n81-100"
+        ]
+      },
+      "results": {
+        "train8-24_reference": {
+          "epoch": 19,
+          "n20-24": {
+            "graph_acc": 0.9405,
+            "pred_acc": 0.9967899299850871,
+            "optimal_path_rate": 0.9948353432899396,
+            "valid_path_rate": 1.0,
+            "converged": 0.0605,
+            "mean_steps": 92.1365,
+            "mean_residual": 0.6444554060025548
+          },
+          "n25-32": {
+            "graph_acc": 0.9085,
+            "pred_acc": 0.9964344789560743,
+            "optimal_path_rate": 0.9937416523564205,
+            "valid_path_rate": 1.0,
+            "converged": 0.0255,
+            "mean_steps": 94.267,
+            "mean_residual": 0.7348206684350589
+          },
+          "n33-40": {
+            "graph_acc": 0.829,
+            "pred_acc": 0.9947104715914642,
+            "optimal_path_rate": 0.9906103286384976,
+            "valid_path_rate": 1.0,
+            "converged": 0.009,
+            "mean_steps": 95.359,
+            "mean_residual": 0.7920954701830487
+          },
+          "n41-48": {
+            "graph_acc": 0.749,
+            "pred_acc": 0.9933135719780966,
+            "optimal_path_rate": 0.9879960179654582,
+            "valid_path_rate": 1.0,
+            "converged": 0.002,
+            "mean_steps": 95.8755,
+            "mean_residual": 0.8388693610234769
+          },
+          "n49-56": {
+            "graph_acc": 0.687,
+            "pred_acc": 0.9924346629986245,
+            "optimal_path_rate": 0.9870189311311935,
+            "valid_path_rate": 1.0,
+            "converged": 0.0005,
+            "mean_steps": 95.9805,
+            "mean_residual": 0.884060039966309
+          },
+          "n57-64": {
+            "graph_acc": 0.6175,
+            "pred_acc": 0.991561809743628,
+            "optimal_path_rate": 0.9864484055215808,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 96.0,
+            "mean_residual": 0.9235511804446578
+          },
+          "n65-80": {
+            "graph_acc": 0.5435,
+            "pred_acc": 0.9907727081653608,
+            "optimal_path_rate": 0.9840825082277641,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 96.0,
+            "mean_residual": 0.9697514487653971
+          },
+          "n81-100": {
+            "graph_acc": 0.422,
+            "pred_acc": 0.9896027740660166,
+            "optimal_path_rate": 0.9825354817817382,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 96.0,
+            "mean_residual": 1.0274607089161873
+          },
+          "test": {
+            "graph_acc": 0.995,
+            "pred_acc": 0.9994236975564776,
+            "optimal_path_rate": 0.9993486190724336,
+            "valid_path_rate": 1.0,
+            "converged": 0.24,
+            "mean_steps": 81.328,
+            "mean_residual": 0.3895388423848199
+          },
+          "ood_mean": 0.5675
+        },
+        "train8-48": {
+          "epoch": 19,
+          "n20-24": {
+            "graph_acc": 0.9605,
+            "pred_acc": 0.9979526325101736,
+            "optimal_path_rate": 0.9963794159145968,
+            "valid_path_rate": 0.9998668902909779,
+            "converged": 0.003,
+            "mean_steps": 95.85,
+            "mean_residual": 0.97196342584581
+          },
+          "n25-32": {
+            "graph_acc": 0.9505,
+            "pred_acc": 0.9979783128101452,
+            "optimal_path_rate": 0.9958023278000382,
+            "valid_path_rate": 0.9998473573745469,
+            "converged": 0.0175,
+            "mean_steps": 95.131,
+            "mean_residual": 1.0055538834771724
+          },
+          "n33-40": {
+            "graph_acc": 0.914,
+            "pred_acc": 0.9974599098407558,
+            "optimal_path_rate": 0.9944150119883419,
+            "valid_path_rate": 0.9998851416347216,
+            "converged": 0.0105,
+            "mean_steps": 95.473,
+            "mean_residual": 1.041662977412023
+          },
+          "n41-48": {
+            "graph_acc": 0.888,
+            "pred_acc": 0.9972394442684527,
+            "optimal_path_rate": 0.9950456081863222,
+            "valid_path_rate": 1.0,
+            "converged": 0.0035,
+            "mean_steps": 95.831,
+            "mean_residual": 1.069219210992189
+          },
+          "n49-56": {
+            "graph_acc": 0.847,
+            "pred_acc": 0.9968573284426104,
+            "optimal_path_rate": 0.9942739171081334,
+            "valid_path_rate": 1.0,
+            "converged": 0.0005,
+            "mean_steps": 95.97,
+            "mean_residual": 1.0891699890250748
+          },
+          "n57-64": {
+            "graph_acc": 0.813,
+            "pred_acc": 0.9964758146576328,
+            "optimal_path_rate": 0.9936910640230823,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 96.0,
+            "mean_residual": 1.1009255635142325
+          },
+          "n65-80": {
+            "graph_acc": 0.7435,
+            "pred_acc": 0.9957067940156981,
+            "optimal_path_rate": 0.9921041414826046,
+            "valid_path_rate": 1.0,
+            "converged": 0.0,
+            "mean_steps": 96.0,
+            "mean_residual": 1.1108859196901322
+          },
+          "n81-100": {
+            "graph_acc": 0.6065,
+            "pred_acc": 0.9936998222035713,
+            "optimal_path_rate": 0.9896039216999989,
+            "valid_path_rate": 0.9998715844248657,
+            "converged": 0.0,
+            "mean_steps": 96.0,
+            "mean_residual": 1.1117217389345169
+          },
+          "test": {
+            "graph_acc": 0.994,
+            "pred_acc": 0.9993084370677732,
+            "optimal_path_rate": 0.9984366857738406,
+            "valid_path_rate": 1.0,
+            "converged": 0.002,
+            "mean_steps": 95.975,
+            "mean_residual": 0.885613385611563
+          },
+          "ood_mean": 0.7525
+        }
+      }
+    }
+  }
+}

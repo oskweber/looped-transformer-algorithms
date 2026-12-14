@@ -196,6 +196,7 @@ Bellman-Ford traces, Dijkstra settle order, distances, and hop counts are genera
 | `sssp_data/probe_graphs.py` | Small hand-made graphs for probing the trained model. |
 | `interpretability/` | Plots, attention inspection, edge-weight sweeps, and activation patching. |
 | `probes/` | Linear probes on the per-iteration node states. |
+| `scripts/ood_sweep.py` | Rank checkpoints on fresh graphs of increasing size (size generalisation); results in [`models/README.md`](models/README.md#size-generalisation-sweep). |
 | `tests/` | Tests for labels, masking, model behaviour, and solver integration. |
 | `docs/fprm.md` | Detailed model equations, solver details, training, and adaptation notes. |
 | `docs/interpretability.md` | Interpretability tools, how to run them, and findings so far. |

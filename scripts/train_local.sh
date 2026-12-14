@@ -22,6 +22,7 @@ for split in train val test test_ood; do
     fi
 done
 echo "dataset_ready_seconds=$((SECONDS - dataset_started)) data=$DATA_DIR"
+echo "watch live: $PYTHON scripts/dashboard.py $(dirname "$OUT_DIR")  ->  http://127.0.0.1:8050"
 
 exec "$PYTHON" -u scripts/train_fprm.py \
     --data "$DATA_DIR" --out "$OUT_DIR" --device "$DEVICE" \
