@@ -16,14 +16,18 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from sssp_data import generate_examples  # noqa: E402
+from sssp_data.dataset import FAMILY_NAMES  # noqa: E402
+from sssp_data.graphs import parse_families  # noqa: E402
 
 
 def summarize(name, records):
     n = np.array([r["n"] for r in records])
     reach = np.array([r["reachable"].float().mean().item() for r in records])
     h = Counter(r["hop_depth"] for r in records)
+    families = Counter(FAMILY_NAMES[r.get("family", 0)] for r in records)
     print(f"[{name}] {len(records)} graphs | n in [{n.min()}, {n.max()}] | "
-          f"mean fraction reachable {reach.mean():.3f} | all reachable {np.mean(reach == 1):.3f}")
+          f"mean fraction reachable {reach.mean():.3f} | all reachable {np.mean(reach == 1):.3f} | "
+          f"families {dict(families)}")
     print(f"    hop depth histogram: {dict(sorted(h.items()))}")
 
 
@@ -38,10 +42,15 @@ def main():
     ap.add_argument("--ood-n-max", type=int, default=64)
     ap.add_argument("--p", type=float, nargs="+", default=[0.1, 0.2, 0.3], help="ER edge probabilities")
     ap.add_argument("--undirected", action="store_true", help="generate undirected graphs (default: directed)")
-    ap.add_argument("--family", default="er")
+    ap.add_argument("--family", default="er",
+                    help="graph family or mixture, e.g. er or er:0.5,deep_chain:0.5 (one family drawn per graph)")
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args()
 
+    try:
+        family = parse_families(args.family)
+    except ValueError as error:
+        ap.error(str(error))
     num_eval = args.num_eval if args.num_eval is not None else max(1, args.num // 10)
     directed = not args.undirected
     seeds = np.random.SeedSequence(args.seed).spawn(4)
@@ -54,7 +63,7 @@ def main():
 
     args.out.mkdir(parents=True, exist_ok=True)
     for name, (num, n_min, n_max, seed) in splits.items():
-        records = generate_examples(num, n_min, n_max, args.p, directed=directed, seed=seed, family=args.family)
+        records = generate_examples(num, n_min, n_max, args.p, directed=directed, seed=seed, family=family)
         torch.save(records, args.out / f"{name}.pt")
         summarize(name, records)
 

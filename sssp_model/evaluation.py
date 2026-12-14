@@ -54,9 +54,13 @@ def evaluate(model, loader, device, max_steps=None, fp_thresh=None):
     max_steps None: config.max_iter. fp_thresh None: the checkpoint's threshold.
     pred_acc counts every reachable vertex, the source included (its target is
     itself); interpretability.analysis.vertex_metrics leaves the source out.
+    For sets with several graph families (record["family"]), by_family adds pred_acc,
+    graph_acc and the graph count per family.
     """
+    from sssp_data.dataset import FAMILY_NAMES
     model.eval()
     correct = total = exact = graphs = converged = steps = 0
+    per_family = {}                               # family index -> [correct, total, exact, graphs]
     residual_sum = max_residual = 0.0
     paths = PathCostMetrics()
     for batch in loader:
@@ -71,15 +75,42 @@ def evaluate(model, loader, device, max_steps=None, fp_thresh=None):
         total += valid.sum().item()
         exact += (matches | ~valid).all(dim=1).sum().item()
         graphs += valid.shape[0]
+        family = batch["family"] if "family" in batch else torch.zeros_like(batch["source"])
+        for index in family.unique().tolist():
+            rows = family == index
+            counts = per_family.setdefault(index, [0, 0, 0, 0])
+            counts[0] += (matches & valid)[rows].sum().item()
+            counts[1] += valid[rows].sum().item()
+            counts[2] += (matches | ~valid)[rows].all(dim=1).sum().item()
+            counts[3] += int(rows.sum().item())
         converged += output["converged"].sum().item()
         steps += output["steps"].sum().item()
         residual_sum += output["residual"].detach().cpu().double().sum().item()
         max_residual = max(max_residual, output["residual"].max().item())
     if graphs == 0:
         raise ValueError("Cannot evaluate an empty dataset")
-    return dict(pred_acc=correct / total, graph_acc=exact / graphs,
-                converged=converged / graphs, mean_steps=steps / graphs,
-                mean_residual=residual_sum / graphs, max_residual=max_residual, **paths.summary())
+    metrics = dict(pred_acc=correct / total, graph_acc=exact / graphs,
+                   converged=converged / graphs, mean_steps=steps / graphs,
+                   mean_residual=residual_sum / graphs, max_residual=max_residual, **paths.summary())
+    if len(per_family) > 1:                       # mixed sets only; single-family output unchanged
+        metrics["by_family"] = {FAMILY_NAMES[i]: dict(pred_acc=c / max(t, 1), graph_acc=e / g, graphs=g)
+                                for i, (c, t, e, g) in sorted(per_family.items())}
+    return metrics
+
+
+def selection_score(metrics, weights=None):
+    """(graph_acc, pred_acc) for model selection: a weighted mean over the families of the
+    evaluated set. weights: {family: weight}; None = equal weights over the families present
+    (one family: exactly that family's graph_acc / pred_acc, as before)."""
+    by_family = metrics.get("by_family")
+    if not by_family:                             # one family: weights do not matter
+        return metrics["graph_acc"], metrics["pred_acc"]
+    names = [name for name in by_family if weights is None or weights.get(name, 0) > 0]
+    if not names:
+        raise ValueError(f"no selection weight for the evaluated families {sorted(by_family)}")
+    w = {name: 1.0 if weights is None else weights[name] for name in names}
+    total = sum(w.values())
+    return tuple(sum(w[n] * by_family[n][key] for n in names) / total for key in ("graph_acc", "pred_acc"))
 
 
 def format_metrics(metrics):
@@ -91,4 +122,7 @@ def format_metrics(metrics):
         if key in metrics:
             value = metrics[key]
             text += f" {key}={value:.4g}" if value is not None else f" {key}=n/a"
+    if len(metrics.get("by_family") or {}) > 1:
+        text += "".join(f" [{name}: pred_acc={m['pred_acc']:.3f} graph_acc={m['graph_acc']:.3f}]"
+                        for name, m in metrics["by_family"].items())
     return text

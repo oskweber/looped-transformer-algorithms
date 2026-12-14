@@ -5,6 +5,8 @@ import torch
 from torch.utils.data import Dataset
 
 from .graphs import GRAPH_FAMILIES
+
+FAMILY_NAMES = tuple(GRAPH_FAMILIES)      # record["family"] is an index into this tuple
 from .labels import make_example
 
 IGNORE_INDEX = -100  # used as `pred` target for padded vertices (default ignore_index of F.cross_entropy)
@@ -28,7 +30,9 @@ def sample_example(rng, n_min, n_max, ps, directed=True, family="er"):
     else:
         adj, weight = graph
         s = int(rng.integers(n))
-    return make_example(adj, weight, s, p=p, directed=directed)
+    record = make_example(adj, weight, s, p=p, directed=directed)
+    record["family"] = FAMILY_NAMES.index(family)
+    return record
 
 
 def generate_examples(num, n_min, n_max, ps, directed=True, seed=0, family="er"):
@@ -75,6 +79,7 @@ def collate_padded(batch):
         node_mask      (B, N) bool, True for real vertices
         adj            (B, N, N) bool      weight (B, N, N) float
         source         (B,) long           n, hop_depth (B,) long
+        family         (B,) long, index into FAMILY_NAMES (0 = er for records without one)
         pred           (B, N) long, IGNORE_INDEX on padded vertices
         dist           (B, N) float, inf if unreachable, 0 on padding
         reachable      (B, N) bool, False on padding
@@ -94,6 +99,7 @@ def collate_padded(batch):
         "source": torch.tensor([r["source"] for r in batch]),
         "n": torch.tensor([r["n"] for r in batch]),
         "hop_depth": torch.tensor([r["hop_depth"] for r in batch]),
+        "family": torch.tensor([r.get("family", 0) for r in batch]),
         "pred": torch.full((B, N), IGNORE_INDEX, dtype=torch.long),
         "dist": torch.zeros(B, N),
         "reachable": torch.zeros(B, N, dtype=torch.bool),

@@ -18,13 +18,14 @@ from sssp_data.graphs import parse_families  # noqa: E402
 from sssp_model import FPRMConfig, GraphFPRM, predecessor_loss  # noqa: E402
 # Evaluation helpers live in sssp_model/evaluation.py; re-exported here for old imports.
 from sssp_model.evaluation import (NO_CAP, PAPER_FP_THRESH, default_device, evaluate,  # noqa: E402,F401
-                                   format_metrics, iteration_cap, to_device)
+                                   format_metrics, iteration_cap, selection_score, to_device)
 from sssp_model.monitor import StepLogger, make_probe_sets, parse_sizes, run_probe  # noqa: E402
 
 
-def validation_score(metrics):
-    """Prefer complete trees, then predecessor accuracy; retain earlier exact ties."""
-    return metrics["graph_acc"], metrics["pred_acc"]
+def validation_score(metrics, weights=None):
+    """Prefer complete trees, then predecessor accuracy; retain earlier exact ties.
+    With several graph families in val.pt: weighted mean over families (--selection-weights)."""
+    return selection_score(metrics, weights)
 
 
 def warmup_cosine(total_steps, warmup_steps, min_ratio):
@@ -101,9 +102,13 @@ def main():
     parser.add_argument("--graphs-per-epoch", type=int, default=None, help="--fresh-train only; default len(train.pt)")
     parser.add_argument("--train-n-min", type=int, default=None, help="--fresh-train only; default from config.json")
     parser.add_argument("--train-n-max", type=int, default=None, help="--fresh-train only; default from config.json")
-    parser.add_argument("--train-families", default="er",
+    parser.add_argument("--train-families", default=None,
                         help="--fresh-train only: graph families and shares, e.g. er:0.5,deep_chain:0.5 "
-                             "(deep_chain: shortest paths use every hop, see sssp_data/graphs.py)")
+                             "(deep_chain: shortest paths use every hop, see sssp_data/graphs.py); "
+                             "default: the family of the dataset (config.json), else er")
+    parser.add_argument("--selection-weights", default=None,
+                        help="model selection over the families in val.pt, e.g. er:0.5,deep_chain:0.5 "
+                             "(weighted mean of per-family graph_acc); default: equal weights")
     parser.add_argument("--degree-normalize", action="store_true")
     parser.add_argument("--loss", choices=("stablemax", "softmax"), default="stablemax")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -177,6 +182,10 @@ def main():
     if device.type == "cuda" and not torch.cuda.is_available():
         parser.error("CUDA is unavailable; install a CUDA-enabled PyTorch build or use --device cpu")
 
+    try:
+        family_weights = parse_families(args.selection_weights) if args.selection_weights else None
+    except ValueError as error:
+        parser.error(f"--selection-weights: {error}")
     train = ShortestPathDataset(args.data / "train.pt")
     val = ShortestPathDataset(args.data / "val.pt")
     if len(train) == 0 or len(val) == 0:
@@ -189,8 +198,9 @@ def main():
         args.train_n_min = args.train_n_min or data_config.get("n_min", min(sizes))
         args.train_n_max = args.train_n_max or data_config.get("n_max", max(sizes))
         args.train_p = data_config.get("p", [0.1, 0.2, 0.3])
-        if data_config.get("undirected") or data_config.get("family", "er") != "er":
-            parser.error("--fresh-train supports the default directed ER generator only")
+        if data_config.get("undirected"):
+            parser.error("--fresh-train supports directed graphs only")
+        args.train_families = args.train_families or data_config.get("family", "er")
         if args.graphs_per_epoch < 1 or not 1 <= args.train_n_min <= args.train_n_max:
             parser.error("require graphs-per-epoch >= 1 and 1 <= train-n-min <= train-n-max")
         try:
@@ -310,7 +320,7 @@ def main():
                 weights = candidate.get("ema") or candidate["model"]
                 model.load_state_dict(weights)
                 metrics = evaluate(model, val_loader, args.device, eval_limit)
-                if best_validation is None or validation_score(metrics) > validation_score(best_validation):
+                if best_validation is None or validation_score(metrics, family_weights) > validation_score(best_validation, family_weights):
                     best_validation = dict(epoch=candidate["epoch"], max_iter=eval_limit, **metrics)
                     save_checkpoint(dict(candidate, model=weights, validation=metrics,
                                          best_validation=best_validation), args.out / "best.pt")
@@ -363,12 +373,12 @@ def main():
         validation_seconds += val_seconds
         mean_loss = loss_sum / max(updates, 1)
         if args.lr_scheduler == "plateau":
-            scheduler.step(metrics["graph_acc"])
+            scheduler.step(validation_score(metrics, family_weights)[0])
         next_lr = optimizer.param_groups[0]["lr"]
         print(f"epoch={epoch} loss={mean_loss:.4f} val: {format_metrics(metrics)} "
               f"lr={epoch_lr:.3e} next_lr={next_lr:.3e} "
               f"train_seconds={train_seconds:.2f} val_seconds={val_seconds:.2f}", flush=True)
-        improved = best_validation is None or validation_score(metrics) > validation_score(best_validation)
+        improved = best_validation is None or validation_score(metrics, family_weights) > validation_score(best_validation, family_weights)
         if improved:
             best_validation = dict(epoch=epoch, max_iter=eval_limit, **metrics)
         checkpoint = dict(model=model.state_dict(), config=asdict(config),

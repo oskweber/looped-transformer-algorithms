@@ -25,7 +25,7 @@ Defaults: 5,000 training graphs; 1,000 per evaluation split; 16 steps; plateau L
 Evaluation/analysis use models/size_variants/base/seed2/best.pt (the improved 8-24
 model) and the validation split; set CHECKPOINT for another model.
 Override TEAM_DIR, DATA_DIR, OUT_DIR, CHECKPOINT, TRAIN_GRAPHS, EVAL_GRAPHS,
-DATA_SEED, CUDA_MODULE or PYTHON through environment variables.
+FAMILY (e.g. er:0.5,deep_chain:0.5), DATA_SEED, CUDA_MODULE or PYTHON through environment variables.
 HELP
         exit 0 ;;
     train|evaluate|analyze|compare-heads|compare-precision|ood-sweep|compare-training-sizes) ;;
@@ -54,7 +54,9 @@ TEAM_DIR="${TEAM_DIR:-/work/courses/dl/team-24}"
 TRAIN_GRAPHS="${TRAIN_GRAPHS:-5000}"
 EVAL_GRAPHS="${EVAL_GRAPHS:-1000}"
 DATA_SEED="${DATA_SEED:-0}"
-DATA_DIR="${DATA_DIR:-$TEAM_DIR/datasets/er_${TRAIN_GRAPHS}_eval${EVAL_GRAPHS}_8-16_seed${DATA_SEED}}"
+FAMILY="${FAMILY:-er}"   # graph family or mixture for the dataset, e.g. er:0.5,deep_chain:0.5
+FAMILY_TAG="${FAMILY//[:,.]/_}"
+DATA_DIR="${DATA_DIR:-$TEAM_DIR/datasets/${FAMILY_TAG}_${TRAIN_GRAPHS}_eval${EVAL_GRAPHS}_8-16_seed${DATA_SEED}}"
 OUT_DIR="${OUT_DIR:-$TEAM_DIR/runs/$USER/${task}_${SLURM_JOB_ID}}"
 CHECKPOINT="${CHECKPOINT:-$PWD/models/size_variants/base/seed2/best.pt}"
 export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-3}"
@@ -73,11 +75,11 @@ case "$task" in
             fi
         done
         if [[ ! -e "$DATA_DIR" ]]; then
-            "$PYTHON" -u scripts/make_dataset.py --num "$TRAIN_GRAPHS" --num-eval "$EVAL_GRAPHS" \
+            "$PYTHON" -u scripts/make_dataset.py --num "$TRAIN_GRAPHS" --num-eval "$EVAL_GRAPHS" --family "$FAMILY" \
                 --n-min 8 --n-max 16 --ood-n-min 20 --ood-n-max 24 --seed "$DATA_SEED" --out "$DATA_DIR"
         fi
         # Refuse incomplete or mismatched data; shared datasets are never overwritten.
-        "$PYTHON" - "$DATA_DIR" "$TRAIN_GRAPHS" "$EVAL_GRAPHS" "$DATA_SEED" <<'PY'
+        "$PYTHON" - "$DATA_DIR" "$TRAIN_GRAPHS" "$EVAL_GRAPHS" "$DATA_SEED" "$FAMILY" <<'PY'
 import json
 from pathlib import Path
 import sys
@@ -85,7 +87,7 @@ import sys
 directory = Path(sys.argv[1])
 expected = dict(num=int(sys.argv[2]), num_eval=int(sys.argv[3]), seed=int(sys.argv[4]),
                 n_min=8, n_max=16, ood_n_min=20, ood_n_max=24,
-                family="er", undirected=False, p=[0.1, 0.2, 0.3])
+                family=sys.argv[5], undirected=False, p=[0.1, 0.2, 0.3])
 for name in ("config.json", "train.pt", "val.pt", "test.pt", "test_ood.pt"):
     if not (directory / name).is_file():
         sys.exit(f"Missing {directory / name}; select a complete dataset or a new DATA_DIR.")

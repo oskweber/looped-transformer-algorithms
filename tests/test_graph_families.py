@@ -94,3 +94,46 @@ def test_mixture_draws_both_families():
     data = RandomShortestPathDataset(200, 12, 12, [0.2], seed=0, family=parse_families("er:0.5,deep_chain:0.5"))
     deep = sum(data[i]["hop_depth"] == 11 for i in range(200))
     assert 60 < deep < 140
+
+
+def test_records_and_batches_carry_their_family():
+    from sssp_data import collate_padded
+    from sssp_data.dataset import FAMILY_NAMES
+    records = generate_examples(40, 8, 12, [0.2], seed=2, family=parse_families("er:0.5,deep_chain:0.5"))
+    names = {FAMILY_NAMES[r["family"]] for r in records}
+    assert names == {"er", "deep_chain"}
+    batch = collate_padded(records)
+    assert batch["family"].tolist() == [r["family"] for r in records]
+    old = dict(records[0]); old.pop("family")                      # datasets written before the field
+    assert collate_padded([old])["family"].tolist() == [0]
+
+
+def test_selection_score_weights_families():
+    from sssp_model.evaluation import selection_score
+    metrics = dict(graph_acc=0.0, pred_acc=0.0,
+                   by_family={"er": dict(graph_acc=0.9, pred_acc=0.99, graphs=900),
+                              "deep_chain": dict(graph_acc=0.5, pred_acc=0.9, graphs=100)})
+    assert selection_score(metrics) == pytest.approx((0.7, 0.945))            # equal weights by default
+    assert selection_score(metrics, {"er": 0.75, "deep_chain": 0.25}) == pytest.approx((0.8, 0.9675))
+    assert selection_score(metrics, {"er": 1.0}) == pytest.approx((0.9, 0.99))
+    single = dict(graph_acc=0.8, pred_acc=0.95, by_family={"er": dict(graph_acc=0.8, pred_acc=0.95, graphs=5)})
+    assert selection_score(single) == pytest.approx((0.8, 0.95))               # ER-only: unchanged
+    assert selection_score(dict(graph_acc=0.8, pred_acc=0.95)) == pytest.approx((0.8, 0.95))
+    assert selection_score(dict(graph_acc=0.8, pred_acc=0.95), {"er": 0.5, "deep_chain": 0.5}) == \
+        pytest.approx((0.8, 0.95))                                           # weights on an ER-only set
+
+
+def test_evaluate_reports_metrics_per_family():
+    import torch
+    from torch.utils.data import DataLoader
+    from sssp_data import collate_padded
+    from sssp_model import FPRMConfig, GraphFPRM
+    from sssp_model.evaluation import evaluate
+    torch.manual_seed(0)
+    model = GraphFPRM(FPRMConfig(dim=16, pair_dim=4, num_heads=2, num_layers=1, max_iter=4))
+    records = generate_examples(12, 6, 9, [0.3], seed=5, family=parse_families("er:0.5,deep_chain:0.5"))
+    metrics = evaluate(model, DataLoader(records, batch_size=5, collate_fn=collate_padded), "cpu")
+    by = metrics["by_family"]
+    assert set(by) == {"er", "deep_chain"} and sum(m["graphs"] for m in by.values()) == 12
+    pooled = sum(m["graph_acc"] * m["graphs"] for m in by.values()) / 12
+    assert pooled == pytest.approx(metrics["graph_acc"])
