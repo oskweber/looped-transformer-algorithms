@@ -120,9 +120,40 @@ Per-iteration tables: `outputs/near_ties/seed*/near_ties_n*.csv`.
   around iteration 12-16 (median 0.02 at it. 1 -> 0.46 final for margin < 0.01); the
   oracle run improves at the same pace. No sign of early attention errors pushing
   states apart.
-- Statistics: the t-test treats the 5 per-seed differences as normal with df = 4, so the
-  intervals are wide. Differences are paired (same vertices in both runs). A
-  vertex-level paired test with graphs as clusters would have more power.
+- Statistics, 5 samples: the t-test treats the 5 per-seed differences as normal with
+  df = 4; intervals are wide and normality cannot be checked with 5 values.
+- **Repeated with 40 samples** (seeds 100-139; n 48: 50 graphs each, n 8-16: 250 graphs
+  each; outputs/near_ties/many). Oracle - learned in points, t-test df = 39 (z-test
+  gives the same to 0.1 points):
+
+  | margin | n | targets | learned | oracle | difference [95 % CI] | p | Shapiro p |
+  |---|---|---|---|---|---|---|---|
+  | < 0.01 | 8-16 | 819 | 0.600 | 0.612 | +1.1 [-0.9, +3.0] | 0.27 | 0.15 |
+  | 0.01-0.03 | 8-16 | 1614 | 0.836 | 0.838 | +0.0 [-1.0, +1.1] | 0.94 | 0.008 |
+  | 0.03-0.1 | 8-16 | 5456 | 0.983 | 0.984 | +0.2 [-0.1, +0.4] | 0.18 | 0.01 |
+  | < 0.01 | 48 | 4388 | 0.614 | 0.642 | **+2.9 [+1.8, +3.9]** | < 1e-4 | 0.41 |
+  | 0.01-0.03 | 48 | 8516 | 0.843 | 0.869 | **+2.6 [+2.0, +3.2]** | < 1e-4 | 0.86 |
+  | 0.03-0.1 | 48 | 24196 | 0.974 | 0.990 | **+1.6 [+1.4, +1.8]** | < 1e-4 | 0.32 |
+  | >= 0.1 | 48 | 55397 | 0.997 | 1.000 | +0.3 [+0.2, +0.4] | < 1e-4 | 0.04 |
+
+  Normality (Q-Q plots: outputs/near_ties/many/qq_oracle_minus_learned.png): only n 48
+  at 0.01-0.03 and 0.03-0.1 look normal. In distribution the differences are a point
+  mass at 0 (14-37 of 40 samples identical) plus a spread; n 48 < 0.01 has a plateau
+  at 0 and an outlier; >= 0.1 is discrete. Shapiro-Wilk has too little power with 40
+  values to show this. Primary check without normality: bootstrap CI of the mean
+  (n 48: all buckets exclude 0, < 0.01: [+1.9, +3.9]; n 8-16: all include 0).
+  Sign-flip permutation and Wilcoxon signed-rank agree (n 48: p < 1e-4; n 8-16:
+  p >= 0.19), but both assume the differences are symmetric around their centre.
+  Symmetry check (ECDF of d - median vs median - d,
+  outputs/near_ties/many/symmetry_oracle_minus_learned.png): n 48 below 0.1 the curves
+  coincide (symmetry p 0.81-0.99), so Wilcoxon is valid there; n 48 >= 0.1 is skewed
+  (skew +0.7) and in distribution 14-37 of 40 differences are exactly 0 (Wilcoxon drops
+  them), so there only the bootstrap and t-test are used.
+  Revised conclusion: on large graphs perfect predecessor attention helps significantly
+  in every margin bucket, also below 0.01 (+2.9 points); in distribution it does not
+  help. Even with the oracle, ~36 % of the closest ties stay wrong at both sizes: the
+  attention adds a real but small part on large graphs, the states remain the main
+  bottleneck.
 - Which part of the states (distance code or edge-weight code) limits precision is not
   separated yet.
 
