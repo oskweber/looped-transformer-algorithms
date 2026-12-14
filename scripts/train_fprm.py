@@ -14,6 +14,7 @@ from torch.utils.data import DataLoader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from sssp_data import RandomShortestPathDataset, ShortestPathDataset, collate_padded  # noqa: E402
+from sssp_data.graphs import parse_families  # noqa: E402
 from sssp_model import FPRMConfig, GraphFPRM, predecessor_loss  # noqa: E402
 # Evaluation helpers live in sssp_model/evaluation.py; re-exported here for old imports.
 from sssp_model.evaluation import (NO_CAP, PAPER_FP_THRESH, default_device, evaluate,  # noqa: E402,F401
@@ -50,7 +51,8 @@ def training_data(args, train, epoch):
         return train
     # Distinct, reproducible graphs per (seed, epoch); unaffected by resume.
     return RandomShortestPathDataset(args.graphs_per_epoch, args.train_n_min, args.train_n_max,
-                                     args.train_p, seed=args.seed * 1_000_003 + epoch)
+                                     args.train_p, seed=args.seed * 1_000_003 + epoch,
+                                     family=parse_families(getattr(args, "train_families", "er")))
 
 
 def save_checkpoint(checkpoint, path):
@@ -99,6 +101,9 @@ def main():
     parser.add_argument("--graphs-per-epoch", type=int, default=None, help="--fresh-train only; default len(train.pt)")
     parser.add_argument("--train-n-min", type=int, default=None, help="--fresh-train only; default from config.json")
     parser.add_argument("--train-n-max", type=int, default=None, help="--fresh-train only; default from config.json")
+    parser.add_argument("--train-families", default="er",
+                        help="--fresh-train only: graph families and shares, e.g. er:0.5,deep_chain:0.5 "
+                             "(deep_chain: shortest paths use every hop, see sssp_data/graphs.py)")
     parser.add_argument("--degree-normalize", action="store_true")
     parser.add_argument("--loss", choices=("stablemax", "softmax"), default="stablemax")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -188,6 +193,13 @@ def main():
             parser.error("--fresh-train supports the default directed ER generator only")
         if args.graphs_per_epoch < 1 or not 1 <= args.train_n_min <= args.train_n_max:
             parser.error("require graphs-per-epoch >= 1 and 1 <= train-n-min <= train-n-max")
+        try:
+            families = parse_families(args.train_families)
+        except ValueError as error:
+            parser.error(str(error))
+        if "deep_chain" in families and args.max_iter - args.iter_jitter < args.train_n_max - 1:
+            print(f"warning: deep_chain graphs need up to {args.train_n_max - 1} iterations to propagate, "
+                  f"but training runs as few as {args.max_iter - args.iter_jitter}", flush=True)
     batches_per_epoch = math.ceil((args.graphs_per_epoch if args.fresh_train else len(train)) / args.batch_size)
     val_loader = DataLoader(val, batch_size=args.batch_size, collate_fn=collate_padded)
 

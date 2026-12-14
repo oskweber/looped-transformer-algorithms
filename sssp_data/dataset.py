@@ -11,11 +11,23 @@ IGNORE_INDEX = -100  # used as `pred` target for padded vertices (default ignore
 
 
 def sample_example(rng, n_min, n_max, ps, directed=True, family="er"):
-    """Sample one graph (n ~ U{n_min..n_max}, p ~ U(ps), source ~ U{0..n-1}) and label it."""
+    """Sample one graph (n ~ U{n_min..n_max}, p ~ U(ps), source ~ U{0..n-1}) and label it.
+
+    family: a name from GRAPH_FAMILIES, or a mixture {name: share} (shares sum to 1);
+    one family is drawn per graph. A single family draws nothing extra, so ER graphs are
+    the same as before. Families that fix their own source return it with the graph.
+    """
+    if isinstance(family, dict):
+        names = list(family)
+        family = names[0] if len(names) == 1 else str(rng.choice(names, p=[family[k] for k in names]))
     n = int(rng.integers(n_min, n_max + 1))
     p = float(rng.choice(ps))
-    adj, weight = GRAPH_FAMILIES[family](n, p, rng, directed=directed)
-    s = int(rng.integers(n))
+    graph = GRAPH_FAMILIES[family](n, p, rng, directed=directed)
+    if len(graph) == 3:
+        adj, weight, s = graph
+    else:
+        adj, weight = graph
+        s = int(rng.integers(n))
     return make_example(adj, weight, s, p=p, directed=directed)
 
 
