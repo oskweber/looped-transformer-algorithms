@@ -3,3 +3,4 @@
 from .fprm import FPRMConfig, GraphFPRM
 from .loss import predecessor_loss
 from .hooked import HookedGraphFPRM
+from .registry import available_models, load_model

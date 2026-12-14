@@ -6,7 +6,7 @@ dataset split. Checkpoints are ranked by mean graph accuracy over the ranges
 above --train-n-max, i.e. sizes no model saw during training.
 
 Example (all runs below checkpoints/, plus the published export):
-    python scripts/ood_sweep.py models/fprm_sssp/best.pt checkpoints/improved*/seed*/best.pt \\
+    python scripts/ood_sweep.py models/size_variants/base/seed2/best.pt checkpoints/improved*/seed*/best.pt \\
         --test datasets/er_5000_eval1000_8-16_seed0/test.pt --out checkpoints/comparison/ood_sweep.json
 
 best.pt, epoch_NNN.pt and exports hold evaluated weights under "model"; for

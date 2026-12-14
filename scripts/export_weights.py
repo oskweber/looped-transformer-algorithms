@@ -2,7 +2,10 @@
 
 Example:
     python scripts/export_weights.py --checkpoint checkpoints/cluster_4591/best.pt \
-        --out models/fprm_sssp --run-id 4591
+        --out models/run4591 --run-id 4591
+
+The folder under models/ is the model's name (see sssp_model/registry.py), so --out
+is required: choose an explicit name, e.g. experiments/train8-48_20epochs_seed2.
 
 The exported best.pt contains model weights, configuration, epoch and evaluation
 metadata. Optimizer, scheduler, RNG state and command-line arguments are omitted.
@@ -86,7 +89,8 @@ def export_weights(checkpoint_path, out, run_id=None, expected_sha256=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--checkpoint", type=Path, required=True, help="trusted validation-selected best.pt")
-    parser.add_argument("--out", type=Path, default=Path("models/fprm_sssp"))
+    parser.add_argument("--out", type=Path, required=True,
+                        help="new folder, e.g. models/experiments/<name>; its path under models/ is the model name")
     parser.add_argument("--run-id", help="training run identifier, e.g. 4591")
     parser.add_argument("--expected-sha256", help="optional hash of the original training checkpoint")
     args = parser.parse_args()

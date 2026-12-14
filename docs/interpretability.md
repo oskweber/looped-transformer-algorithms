@@ -1,6 +1,6 @@
 # Interpretability tools and findings
 
-Tools for looking inside the trained `GraphFPRM` (`models/fprm_sssp_run4591/best.pt`, run 4591), plus
+Tools for looking inside the trained `GraphFPRM` (`models/run4591/best.pt`, run 4591), plus
 what they have shown so far. Run every script from the repo root with `python -m ...`; most
 take `--help`, and scripts that plot take `--save <folder>` to write PNG files instead of
 opening windows.

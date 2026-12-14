@@ -3,7 +3,7 @@
 Inference exports of the validation-selected `best.pt` of each model-size variant
 run. The runs and the comparison of these models are described in
 [docs/training.md](../../docs/training.md#model-size-variants). Each run used the
-recipe of `models/fprm_sssp` (20 epochs, cosine LR, EMA 0.999, fresh 8-24 vertex
+improved recipe of `base/seed2` (20 epochs, cosine LR, EMA 0.999, fresh 8-24 vertex
 graphs, 16 loop iterations with jitter 6) on one RTX 2060, and only the size and
 seed changed. The sweep results are in `results/size_variants/`.
 
@@ -20,9 +20,9 @@ seed changed. The sweep results are in `results/size_variants/`.
 | `deep-1h/seed2` | 32 / 8 | 2 / 1 | 24,529 | 16 | 99.4% | 44.8% |
 | `wide-1h/seed2` | 64 / 8 | 1 / 1 | 46,817 | 19 | 98.7% | 42.7% |
 
-`base/seed2` has the same weights as `models/fprm_sssp/best.pt`, which is still the
-selected published model. Its file hash differs only because of the run ID in its
-metadata. Each directory holds `best.pt` (weights, configuration, epoch and
+`base/seed2` is the improved-recipe model that used to be published as
+`models/fprm_sssp` (run `local-improved_20ep-seed2`, same weights; that copy was
+removed, see Git history). Each directory holds `best.pt` (weights, configuration, epoch and
 validation metadata; no optimizer, scheduler or RNG state) and `metadata.json`
 (configuration, scores and SHA256 checksums). Load them as described in
 [models/README.md](../README.md#load-for-inference). Exports were made with:

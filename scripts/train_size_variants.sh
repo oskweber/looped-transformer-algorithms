@@ -11,7 +11,7 @@
 #   deep-1h    32 / 8 / 2 / 1   (deep with a single attention head)
 #   wide-1h    64 / 8 / 1 / 1   (wide with a single attention head)
 # With no variant names, the four 4-head variants run one after another. Every run uses the recipe of
-# models/fprm_sssp: 20 epochs, cosine LR with warmup, EMA 0.999, fresh 8-24 vertex
+# the improved recipe (models/size_variants/base/seed2): 20 epochs, cosine LR with warmup, EMA 0.999, fresh 8-24 vertex
 # graphs each epoch, 16 loop iterations with jitter 6 (10-22 per batch).
 # Environment: DATA_DIR, OUT_ROOT (runs go to $OUT_ROOT/<variant>/seed<SEED>), SEED,
 # DEVICE, PYTHON. The dataset must exist (scripts/cluster.sbatch or make_dataset.py).

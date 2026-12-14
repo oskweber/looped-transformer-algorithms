@@ -60,7 +60,8 @@ sbatch --account=dl_jobs --time=00:10:00 scripts/cluster.sbatch evaluate
 sbatch --account=dl_jobs --time=00:10:00 scripts/cluster.sbatch analyze
 ```
 
-`evaluate` and `analyze` default to the published `models/fprm_sssp/best.pt`.
+`evaluate` and `analyze` default to `models/size_variants/base/seed2/best.pt` (the improved
+8–24 model, formerly `models/fprm_sssp`).
 To use another checkpoint or dataset, set `CHECKPOINT` / `DATA_DIR` or pass the
 corresponding Python CLI flags. Data for these two commands must already exist.
 `train` generates data on its first run and verifies existing generation settings
@@ -145,7 +146,7 @@ Runs go to `checkpoints/size_variants/<variant>/seed<SEED>`. Compare them with
 
 All runs used an RTX 2060. `base` takes about 250 s per epoch (train + validation),
 `wide` 242 s, `deep` 380 s, `wide-deep` 457 s, `deep-1h` 377 s and `wide-1h` 253 s. `base` seed 2 reproduces
-`models/fprm_sssp` exactly. The sweep JSONs are in `results/size_variants/`
+the improved-recipe model exactly (it is that model). The sweep JSONs are in `results/size_variants/`
 (`ood_sweep_it16.json`, `loop_sweep_it{8,12,16,24,32,48}.json`).
 
 Graph accuracy (%) of `best.pt` at 16 loop iterations, 2,000 ER graphs per size.
@@ -254,13 +255,12 @@ and 2,000 identical fresh graphs per size range from 20–24 through 81–100
 (generator seed 2026). Step limits are 8, 16, 24, 32 and 48, with the existing
 early stopping rule. Accuracy and latent convergence are reported separately.
 
-The baseline is **not** `models/fprm_sssp/best.pt` on this branch, which has only
-one layer. Extract Deep seed 2 from the size-variants branch on a Git checkout:
+The baseline is Deep seed 2, `models/size_variants/deep/seed2/best.pt` (two layers),
+not the one-layer `size_variants/base/seed2`. Copy it where the cluster job expects it:
 
 ```bash
 mkdir -p checkpoints/head_comparison_baseline
-git show origin/claude/project-thread-qmy2qg:models/size_variants/deep/seed2/best.pt \
-    > checkpoints/head_comparison_baseline/best.pt
+cp models/size_variants/deep/seed2/best.pt checkpoints/head_comparison_baseline/best.pt
 ```
 
 Transfer that baseline and the updated scripts to the cluster, then run:

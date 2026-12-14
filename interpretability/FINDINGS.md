@@ -4,7 +4,7 @@ Running log of what we measured, how, and how sure we are. Newest open questions
 
 ## Setup
 
-- Model: `models/fprm_sssp/best.pt`, run 4591, epoch 7. 1 layer, 4 heads, node width 32,
+- Model: `models/run4591/best.pt`, run 4591, epoch 7. 1 layer, 4 heads, node width 32,
   pair width 8. Trained on directed ER graphs, n 8-16, p in {0.1, 0.2, 0.3}, 16 iterations,
   training threshold 1e-3. Not the same weights as Oskar's published `base/seed2`
   (epoch 18, trained on n 8-24): results below are for our checkpoint unless stated.

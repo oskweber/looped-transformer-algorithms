@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLISHED = ROOT / "models/fprm_sssp/best.pt"
+PUBLISHED = ROOT / "models/size_variants/base/seed2/best.pt"   # the improved 8-24 model
 
 
 def sweep(out, *extra, check=True):

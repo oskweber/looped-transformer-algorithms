@@ -24,11 +24,11 @@ from sssp_data.labels import bellman_ford_trace, dijkstra, hop_counts, make_exam
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CHECKPOINT = ROOT / "models/fprm_sssp_run4591/best.pt"   # run 4591: all findings so far
+DEFAULT_CHECKPOINT = "run4591"   # model name (folder under models/); all findings so far use run 4591
 
 
 def load_model(path=DEFAULT_CHECKPOINT):
-    """The exported model with hooks, in eval mode. Path works from any directory."""
+    """A model with hooks, in eval mode, by name (see sssp_model/registry.py) or path."""
     return HookedGraphFPRM.from_checkpoint(path)
 
 

@@ -22,7 +22,8 @@ From the repository root, after mkdir -p logs:
   sbatch --account=dl_jobs --time=03:00:00 scripts/cluster.sbatch compare-training-sizes BASELINE NEW_CHECKPOINT
 
 Defaults: 5,000 training graphs; 1,000 per evaluation split; 16 steps; plateau LR.
-Evaluation/analysis use models/fprm_sssp/best.pt and the validation split.
+Evaluation/analysis use models/size_variants/base/seed2/best.pt (the improved 8-24
+model) and the validation split; set CHECKPOINT for another model.
 Override TEAM_DIR, DATA_DIR, OUT_DIR, CHECKPOINT, TRAIN_GRAPHS, EVAL_GRAPHS,
 DATA_SEED, CUDA_MODULE or PYTHON through environment variables.
 HELP
@@ -55,7 +56,7 @@ EVAL_GRAPHS="${EVAL_GRAPHS:-1000}"
 DATA_SEED="${DATA_SEED:-0}"
 DATA_DIR="${DATA_DIR:-$TEAM_DIR/datasets/er_${TRAIN_GRAPHS}_eval${EVAL_GRAPHS}_8-16_seed${DATA_SEED}}"
 OUT_DIR="${OUT_DIR:-$TEAM_DIR/runs/$USER/${task}_${SLURM_JOB_ID}}"
-CHECKPOINT="${CHECKPOINT:-$PWD/models/fprm_sssp/best.pt}"
+CHECKPOINT="${CHECKPOINT:-$PWD/models/size_variants/base/seed2/best.pt}"
 export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-3}"
 export MKL_NUM_THREADS="$OMP_NUM_THREADS"
 

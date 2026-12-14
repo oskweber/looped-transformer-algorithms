@@ -5,6 +5,31 @@ remain in git-ignored `checkpoints/` or team storage. Exported packages contain
 weights, the architecture configuration, epoch and validation metadata; they
 omit optimizer, scheduler and RNG state and are intended for inference/evaluation.
 
+## Model names
+
+Every `models/<name>/best.pt` is a model, and its folder path under `models/` is
+its name. There is no generic "published model" path: scripts and analyses name
+the model they use. Load any of them, plain or with hooks for interpretability:
+
+```python
+from sssp_model import available_models, load_model
+
+model = load_model("experiments/train8-48_20epochs_seed2")    # GraphFPRM, eval mode
+hooked = load_model("run4591", hooked=True)                  # HookedGraphFPRM, same weights
+print(available_models())
+```
+
+| Name | Layers / heads | Trained on (nodes) | Notes |
+|---|---|---|---|
+| `run4591` | 1 / 4 | 8–16 | First published model (cluster run 4591). All interpretability findings so far use it. |
+| `size_variants/base/seed2` | 1 / 4 | 8–24 | The improved-recipe model (`local-improved_20ep-seed2`), formerly `models/fprm_sssp`. |
+| `size_variants/base/seed0`, `seed1` | 1 / 4 | 8–24 | Same recipe, other seeds. |
+| `size_variants/deep/seed0-2`, `wide`, `wide-deep`, `deep-1h`, `wide-1h` | see [size_variants](size_variants/README.md) | 8–24 | Model-size variants. |
+| `experiments/train8-48_20epochs_seed2` | 2 / 4 | 8–48 | Formerly `models/fprm_sssp_train8-48_seed2`. |
+| `experiments/train8-48_50epochs_seed2` | 2 / 4 | 8–48 | |
+| `experiments/train25-42_20epochs_seed2` | 2 / 4 | 25–42 | |
+| `experiments/train8-100_20epochs_seed2` | 2 / 4 | 8–100 | |
+
 ## Newer models with descriptive names
 
 See the [experiment model catalog](experiments/README.md) for three additional
@@ -27,7 +52,7 @@ definition. The new 8–100/50-epoch run is not yet included locally.
 ## Previously published reference: trained on 8–48 nodes for 20 epochs
 
 The previously published 20-epoch reference is
-[`fprm_sssp_train8-48_seed2/best.pt`](fprm_sssp_train8-48_seed2/best.pt):
+[`experiments/train8-48_20epochs_seed2/best.pt`](experiments/train8-48_20epochs_seed2/best.pt):
 **4 heads, 2 RT layers, ReLU, node/pair widths 32/8, 24,529 parameters**.
 The weights are from epoch **19**, selected on validation graph accuracy
 (8–16 nodes), from the 20-epoch `deep_train8-48_seed2_20261210_234320` run.
@@ -53,26 +78,23 @@ both changed, so their contributions are not isolated. The checkpoint was not
 selected using OOD scores; the recommendation compares validation-selected models
 on the existing evaluation benchmark and is not an independent final holdout claim.
 
-Files include [`metadata.json`](fprm_sssp_train8-48_seed2/metadata.json) with
-source/export SHA256 hashes, [`training.json`](fprm_sssp_train8-48_seed2/training.json)
-with the recipe, and [`evaluation.json`](fprm_sssp_train8-48_seed2/evaluation.json)
+Files include [`metadata.json`](experiments/train8-48_20epochs_seed2/metadata.json) with
+source/export SHA256 hashes, [`training.json`](experiments/train8-48_20epochs_seed2/training.json)
+with the recipe, and [`evaluation.json`](experiments/train8-48_20epochs_seed2/evaluation.json)
 with results for 16, 24, 32, 48, 64, 80 and 96 steps. Full optimizer checkpoints
 remain on team storage and in the local ignored `checkpoints/` directory.
 
 ```python
-import torch
-from sssp_model import FPRMConfig, GraphFPRM
+from sssp_model import load_model
 
-package = torch.load("models/fprm_sssp_train8-48_seed2/best.pt",
-                     map_location="cpu", weights_only=True)
-model = GraphFPRM(FPRMConfig(**package["config"])).eval()
-model.load_state_dict(package["model"])
+model = load_model("experiments/train8-48_20epochs_seed2")
 # output = model(batch, max_steps=16)
 ```
 
 ## Earlier published one-layer model
 
-The earlier selected model is the improved-recipe run **`local-improved_20ep-seed2`**,
+The earlier selected model is the improved-recipe run **`local-improved_20ep-seed2`**
+(now named `size_variants/base/seed2`, which has identical weights),
 `best.pt`, epoch **18** of 20, selected by validation graph accuracy. It has the
 same architecture as run 4591: 13,537 parameters, node/pair widths 32/8, one RT
 layer, four heads and a 16-iteration budget. It was trained on one RTX 2060 with
@@ -129,8 +151,7 @@ that must all be correct. Reproduce or extend the sweep (results are cached per
 checkpoint):
 
 ```bash
-git show e58cffc:models/fprm_sssp/best.pt > checkpoints/run4591_best.pt
-python scripts/ood_sweep.py models/fprm_sssp/best.pt checkpoints/run4591_best.pt \
+python scripts/ood_sweep.py models/size_variants/base/seed2/best.pt models/run4591/best.pt \
     checkpoints/improved*/seed*/best.pt checkpoints/improved*/seed*/last.pt \
     checkpoints/improved_40ep_restart_saved/seed2/epoch_*.pt \
     --test datasets/er_5000_eval1000_8-16_seed0/test.pt --out checkpoints/comparison/ood_sweep.json
@@ -138,9 +159,9 @@ python scripts/ood_sweep.py models/fprm_sssp/best.pt checkpoints/run4591_best.pt
 
 Included files:
 
-- `fprm_sssp/best.pt`: the selected inference package, 62.0 KiB.
-- `fprm_sssp/metadata.json`: configuration, validation scores and source/export
-  SHA256 checksums.
+- `size_variants/base/seed2/best.pt`: the selected inference package, 62.0 KiB.
+- `size_variants/base/seed2/metadata.json`: configuration, validation scores and
+  source/export SHA256 checksums.
 - `size_variants/<variant>/seed<N>/`: exports of the model-size variant runs
   (`base`, `deep` for seeds 0-2; `wide`, `wide-deep` for seed 2). See
   [size_variants/README.md](size_variants/README.md).
@@ -153,12 +174,12 @@ then export its validation-selected checkpoint:
 ```bash
 python scripts/train_fprm.py --data datasets/er_5000_eval1000_8-16_seed0     --out checkpoints/improved_20ep/seed2 --device cuda --epochs 20 --batch-size 8     --dim 32 --pair-dim 8 --num-heads 4 --num-layers 1 --max-iter 16 --eval-max-iter 16     --n-backwards 2 --seed 2 --lr 0.001 --lr-scheduler cosine --ema 0.999     --fresh-train --train-n-max 24 --iter-jitter 6
 
-python scripts/export_weights.py --checkpoint checkpoints/improved_20ep/seed2/best.pt     --out models/fprm_sssp --run-id local-improved_20ep-seed2     --expected-sha256 9d62d828bd8c923e799f1a674842a6e20e7b3b96fbeaae40d6462ae5db6b19c4
+python scripts/export_weights.py --checkpoint checkpoints/improved_20ep/seed2/best.pt     --out models/size_variants/base/seed2 --run-id local-improved_20ep-seed2     --expected-sha256 9d62d828bd8c923e799f1a674842a6e20e7b3b96fbeaae40d6462ae5db6b19c4
 ```
 
 The expected source hash is that of the exported training checkpoint.
 Export validates model shapes, finite values and lossless reloading.
-It creates `models/fprm_sssp/best.pt` and `metadata.json`, which records the
+It creates `best.pt` and `metadata.json` in the `--out` folder, which record the
 exported file's checksum, size, configuration and source provenance. Existing
 exports are not overwritten. Only load trusted full training checkpoints during
 export. This small model can be stored directly in Git; no Git LFS is required.
@@ -167,12 +188,9 @@ export. This small model can be stored directly in Git; no Git LFS is required.
 
 ```python
 import torch
-from sssp_model import FPRMConfig, GraphFPRM
+from sssp_model import load_model
 
-package = torch.load("models/fprm_sssp/best.pt", map_location="cpu", weights_only=True)
-model = GraphFPRM(FPRMConfig(**package["config"]))
-model.load_state_dict(package["model"])
-model.eval()
+model = load_model("size_variants/base/seed2")      # any name from the table above
 
 # batch is produced by sssp_data.collate_padded.
 with torch.no_grad():
