@@ -1,0 +1,330 @@
+{
+ "settings": {
+  "sizes": "20-24,25-32,41-48,65-80",
+  "graphs": 1000,
+  "seed": 2026,
+  "max_iter": 8,
+  "test": "datasets\\er_5000_eval1000_8-16_seed0\\test.pt"
+ },
+ "results": {
+  "models\\fprm_sssp\\best.pt": {
+   "epoch": 18,
+   "n20-24": {
+    "graph_acc": 0.89,
+    "pred_acc": 0.9936836786255685,
+    "optimal_path_rate": 0.9888770622671634
+   },
+   "n25-32": {
+    "graph_acc": 0.797,
+    "pred_acc": 0.9911212210155562,
+    "optimal_path_rate": 0.9846892138939671
+   },
+   "n41-48": {
+    "graph_acc": 0.419,
+    "pred_acc": 0.9771013114085751,
+    "optimal_path_rate": 0.9631294755625593
+   },
+   "n65-80": {
+    "graph_acc": 0.07,
+    "pred_acc": 0.9468146638389291,
+    "optimal_path_rate": 0.9163990281229927
+   },
+   "test": {
+    "graph_acc": 0.979,
+    "pred_acc": 0.9974642692485016,
+    "optimal_path_rate": 0.9955706096925482
+   },
+   "ood_mean": 0.4286666666666667
+  },
+  "checkpoints\\size_variants\\base\\seed2\\best.pt": {
+   "epoch": 18,
+   "n20-24": {
+    "graph_acc": 0.89,
+    "pred_acc": 0.9936836786255685,
+    "optimal_path_rate": 0.9888770622671634
+   },
+   "n25-32": {
+    "graph_acc": 0.797,
+    "pred_acc": 0.9911212210155562,
+    "optimal_path_rate": 0.9846892138939671
+   },
+   "n41-48": {
+    "graph_acc": 0.419,
+    "pred_acc": 0.9771013114085751,
+    "optimal_path_rate": 0.9631294755625593
+   },
+   "n65-80": {
+    "graph_acc": 0.07,
+    "pred_acc": 0.9468146638389291,
+    "optimal_path_rate": 0.9163990281229927
+   },
+   "test": {
+    "graph_acc": 0.979,
+    "pred_acc": 0.9974642692485016,
+    "optimal_path_rate": 0.9955706096925482
+   },
+   "ood_mean": 0.4286666666666667
+  },
+  "checkpoints\\size_variants\\deep\\seed2\\best.pt": {
+   "epoch": 19,
+   "n20-24": {
+    "graph_acc": 0.944,
+    "pred_acc": 0.9969681657402729,
+    "optimal_path_rate": 0.9944119212346993
+   },
+   "n25-32": {
+    "graph_acc": 0.911,
+    "pred_acc": 0.9964778397417082,
+    "optimal_path_rate": 0.9943631931748934
+   },
+   "n41-48": {
+    "graph_acc": 0.727,
+    "pred_acc": 0.9923671038028584,
+    "optimal_path_rate": 0.9853537577344673
+   },
+   "n65-80": {
+    "graph_acc": 0.364,
+    "pred_acc": 0.9846172914314044,
+    "optimal_path_rate": 0.9754517273158879
+   },
+   "test": {
+    "graph_acc": 0.991,
+    "pred_acc": 0.9989626556016598,
+    "optimal_path_rate": 0.9985669619593538
+   },
+   "ood_mean": 0.6673333333333332
+  },
+  "checkpoints\\size_variants\\wide-deep\\seed2\\best.pt": {
+   "epoch": 16,
+   "n20-24": {
+    "graph_acc": 0.943,
+    "pred_acc": 0.9970186963112683,
+    "optimal_path_rate": 0.9960617349654072
+   },
+   "n25-32": {
+    "graph_acc": 0.883,
+    "pred_acc": 0.9954872321690637,
+    "optimal_path_rate": 0.9932967702620353
+   },
+   "n41-48": {
+    "graph_acc": 0.655,
+    "pred_acc": 0.9896718081130665,
+    "optimal_path_rate": 0.9816226738661908
+   },
+   "n65-80": {
+    "graph_acc": 0.265,
+    "pred_acc": 0.9741647616162172,
+    "optimal_path_rate": 0.9594353059457648
+   },
+   "test": {
+    "graph_acc": 0.988,
+    "pred_acc": 0.9986168741355463,
+    "optimal_path_rate": 0.9976550286607608
+   },
+   "ood_mean": 0.601
+  },
+  "checkpoints\\size_variants\\wide\\seed2\\best.pt": {
+   "epoch": 20,
+   "n20-24": {
+    "graph_acc": 0.909,
+    "pred_acc": 0.9948964123294594,
+    "optimal_path_rate": 0.9910590739755188
+   },
+   "n25-32": {
+    "graph_acc": 0.816,
+    "pred_acc": 0.9920751394188435,
+    "optimal_path_rate": 0.98731718464351
+   },
+   "n41-48": {
+    "graph_acc": 0.509,
+    "pred_acc": 0.9820162623723132,
+    "optimal_path_rate": 0.9725151213181618
+   },
+   "n65-80": {
+    "graph_acc": 0.071,
+    "pred_acc": 0.9455614619770292,
+    "optimal_path_rate": 0.9150864356131483
+   },
+   "test": {
+    "graph_acc": 0.986,
+    "pred_acc": 0.9983863531581374,
+    "optimal_path_rate": 0.9960917144346013
+   },
+   "ood_mean": 0.4653333333333333
+  },
+  "checkpoints\\size_variants\\base\\seed0\\best.pt": {
+   "epoch": 15,
+   "n20-24": {
+    "graph_acc": 0.879,
+    "pred_acc": 0.9934815563415866,
+    "optimal_path_rate": 0.989409260244811
+   },
+   "n25-32": {
+    "graph_acc": 0.785,
+    "pred_acc": 0.990717640152627,
+    "optimal_path_rate": 0.9846511273613651
+   },
+   "n41-48": {
+    "graph_acc": 0.362,
+    "pred_acc": 0.9684038866616838,
+    "optimal_path_rate": 0.948599105466849
+   },
+   "n65-80": {
+    "graph_acc": 0.037,
+    "pred_acc": 0.898118820062247,
+    "optimal_path_rate": 0.8428100650710755
+   },
+   "test": {
+    "graph_acc": 0.985,
+    "pred_acc": 0.9982710926694329,
+    "optimal_path_rate": 0.9971339239187077
+   },
+   "ood_mean": 0.39466666666666667
+  },
+  "checkpoints\\size_variants\\base\\seed1\\best.pt": {
+   "epoch": 12,
+   "n20-24": {
+    "graph_acc": 0.834,
+    "pred_acc": 0.990500252652855,
+    "optimal_path_rate": 0.9856306546035125
+   },
+   "n25-32": {
+    "graph_acc": 0.75,
+    "pred_acc": 0.9888831816847666,
+    "optimal_path_rate": 0.981489945155393
+   },
+   "n41-48": {
+    "graph_acc": 0.384,
+    "pred_acc": 0.973386786256257,
+    "optimal_path_rate": 0.9567565062223355
+   },
+   "n65-80": {
+    "graph_acc": 0.064,
+    "pred_acc": 0.9381937367449803,
+    "optimal_path_rate": 0.9022956405172173
+   },
+   "test": {
+    "graph_acc": 0.972,
+    "pred_acc": 0.9966574458275703,
+    "optimal_path_rate": 0.9957008858780615
+   },
+   "ood_mean": 0.3993333333333333
+  },
+  "checkpoints\\size_variants\\deep\\seed0\\best.pt": {
+   "epoch": 19,
+   "n20-24": {
+    "graph_acc": 0.934,
+    "pred_acc": 0.9964123294593229,
+    "optimal_path_rate": 0.9941990420436402
+   },
+   "n25-32": {
+    "graph_acc": 0.879,
+    "pred_acc": 0.9950102729674201,
+    "optimal_path_rate": 0.9916590493601463
+   },
+   "n41-48": {
+    "graph_acc": 0.634,
+    "pred_acc": 0.9886752281941519,
+    "optimal_path_rate": 0.9796991958471414
+   },
+   "n65-80": {
+    "graph_acc": 0.251,
+    "pred_acc": 0.976368193461316,
+    "optimal_path_rate": 0.9627586784706901
+   },
+   "test": {
+    "graph_acc": 0.992,
+    "pred_acc": 0.9990779160903642,
+    "optimal_path_rate": 0.998176133402814
+   },
+   "ood_mean": 0.588
+  },
+  "checkpoints\\size_variants\\deep\\seed1\\best.pt": {
+   "epoch": 18,
+   "n20-24": {
+    "graph_acc": 0.952,
+    "pred_acc": 0.9975240020212228,
+    "optimal_path_rate": 0.9965939329430548
+   },
+   "n25-32": {
+    "graph_acc": 0.919,
+    "pred_acc": 0.9968080422659231,
+    "optimal_path_rate": 0.9948202315661182
+   },
+   "n41-48": {
+    "graph_acc": 0.712,
+    "pred_acc": 0.9918008652125659,
+    "optimal_path_rate": 0.986628351602512
+   },
+   "n65-80": {
+    "graph_acc": 0.31,
+    "pred_acc": 0.9789847687773707,
+    "optimal_path_rate": 0.965998268494987
+   },
+   "test": {
+    "graph_acc": 0.995,
+    "pred_acc": 0.9993084370677732,
+    "optimal_path_rate": 0.9986972381448671
+   },
+   "ood_mean": 0.647
+  },
+  "checkpoints\\size_variants\\deep-1h\\seed2\\best.pt": {
+   "epoch": 16,
+   "n20-24": {
+    "graph_acc": 0.941,
+    "pred_acc": 0.9969176351692774,
+    "optimal_path_rate": 0.9954230973922299
+   },
+   "n25-32": {
+    "graph_acc": 0.905,
+    "pred_acc": 0.9959275022013502,
+    "optimal_path_rate": 0.9938299817184644
+   },
+   "n41-48": {
+    "graph_acc": 0.634,
+    "pred_acc": 0.9886978777377636,
+    "optimal_path_rate": 0.9824106046209822
+   },
+   "n65-80": {
+    "graph_acc": 0.177,
+    "pred_acc": 0.9662874927699893,
+    "optimal_path_rate": 0.9462814533471109
+   },
+   "test": {
+    "graph_acc": 0.994,
+    "pred_acc": 0.9993084370677732,
+    "optimal_path_rate": 0.9986972381448671
+   },
+   "ood_mean": 0.572
+  },
+  "checkpoints\\size_variants\\wide-1h\\seed2\\best.pt": {
+   "epoch": 19,
+   "n20-24": {
+    "graph_acc": 0.849,
+    "pred_acc": 0.9914603335017685,
+    "optimal_path_rate": 0.9858967535923363
+   },
+   "n25-32": {
+    "graph_acc": 0.746,
+    "pred_acc": 0.9884796008218374,
+    "optimal_path_rate": 0.9813375990249847
+   },
+   "n41-48": {
+    "graph_acc": 0.373,
+    "pred_acc": 0.9739077257593259,
+    "optimal_path_rate": 0.9596764849018563
+   },
+   "n65-80": {
+    "graph_acc": 0.054,
+    "pred_acc": 0.9405348830803977,
+    "optimal_path_rate": 0.903440668025805
+   },
+   "test": {
+    "graph_acc": 0.97,
+    "pred_acc": 0.9965421853388658,
+    "optimal_path_rate": 0.9945284002084419
+   },
+   "ood_mean": 0.391
+  }
+ }
+}
