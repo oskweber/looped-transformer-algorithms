@@ -1,0 +1,9 @@
+<section id="cover" class="dark" data-transition="fade">
+
+<p class="eyebrow">ETH Deep Learning project · Looped transformers for shortest paths</p>
+<h1>Does our looped transformer learn Bellman-Ford?</h1>
+<p class="lead">We read the model’s answer after every loop iteration and compared it with two textbook algorithms.</p>
+<p class="meta">Experiment of 10 December 2026 · base and deep versions, 3 training seeds each · no new training</p>
+
+<aside>Short version: yes, mostly. The model moves through the graph like Bellman-Ford, about one round per transformer layer, and it even repeats Bellman-Ford's temporary mistakes. Base (1 layer) does one round per iteration, deep (2 layers) about two.</aside>
+</section>

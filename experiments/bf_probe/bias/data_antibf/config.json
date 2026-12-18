@@ -1,0 +1,14 @@
+{
+ "num": 64,
+ "num_eval": 500,
+ "n_min": 8,
+ "n_max": 24,
+ "p": [
+  0.1,
+  0.2,
+  0.3
+ ],
+ "undirected": false,
+ "family": "er",
+ "note": "actually anti-BF graphs (bf_probe/bias/antibf.py); family field kept 'er' so train_fprm accepts --fresh-train"
+}

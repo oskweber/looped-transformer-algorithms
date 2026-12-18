@@ -1,0 +1,12 @@
+<section id="formal" class="alt" data-transition="fade">
+<p class="eyebrow">Formal setup</p>
+<h2>What decoding and Bellman-Ford mean precisely</h2>
+<div class="formal">
+<div class="frow"><p class="tag">The loop</p><p class="math">z⁽ᵗ⁾ = F<span class="sub">θ</span>(z⁽ᵗ⁻¹⁾; G, s),   z = (h, e),   h<span class="sub">v</span> ∈ ℝ³² per vertex, e<span class="sub">vu</span> ∈ ℝ⁸ per ordered pair,   t = 1, …, 24</p></div>
+<div class="frow"><p class="tag">Decoding</p><p class="math">π̂<span class="sub">t</span>(v) = argmax<span class="sub">u ∈ V</span> g<span class="sub">θ</span>(h<span class="sub">v</span>⁽ᵗ⁾, h<span class="sub">u</span>⁽ᵗ⁾, e<span class="sub">vu</span>⁽ᵗ⁾)</p><p>g<span class="sub">θ</span> is the model’s own output head, a 2-layer ReLU network that scores every candidate predecessor u. It normally runs once, after the last iteration; we apply it after every t.</p></div>
+<div class="frow"><p class="tag">Bellman-Ford</p><p class="math">d<span class="sub">0</span>(s) = 0, d<span class="sub">0</span>(v) = ∞;   d<span class="sub">k</span>(v) = min( d<span class="sub">k−1</span>(v), min<span class="sub">u</span> d<span class="sub">k−1</span>(u) + w(u, v) )</p><p>π<span class="sub">k</span>(v) is the minimising u (unchanged if nothing improves). d<span class="sub">k</span>(v) is the cheapest route with at most k edges.</p></div>
+<div class="frow"><p class="tag">What we compare</p><p>π̂<span class="sub">t</span> against π<span class="sub">k</span> for each pair (t, k), and against the final tree π* = π<span class="sub">n−1</span>. A <b>detour</b> is a case π<span class="sub">k</span>(v) ≠ π*(v) with d<span class="sub">k</span>(v) &lt; ∞.</p></div>
+</div>
+
+<aside>Synchronous (Jacobi) Bellman-Ford: all vertices update from round k-1 values at once, matching sssp_data.labels.bellman_ford_trace. F_theta is the shared block (1 or 2 relational transformer layers) plus the damped fixed-point update.</aside>
+</section>

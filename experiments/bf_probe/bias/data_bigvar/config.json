@@ -1,0 +1,12 @@
+{
+ "num": 64,
+ "num_eval": 300,
+ "n_min": 8,
+ "n_max": 200,
+ "p": [
+  0.1
+ ],
+ "undirected": false,
+ "family": "bigvar",
+ "note": "bf_probe/bias/bigvar.py graphs; train.pt is a placeholder, --fresh-train draws new graphs"
+}

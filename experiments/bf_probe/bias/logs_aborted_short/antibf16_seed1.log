@@ -1,0 +1,2 @@
+device=cuda parameters=13,537
+checkpoint after each completed epoch: C:\Users\oskwe\Desktop\Looped Transformers Claude\bf_probe\bias\runs\antibf16\seed1\last.pt

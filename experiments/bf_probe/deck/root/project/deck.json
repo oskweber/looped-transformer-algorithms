@@ -1,0 +1,66 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-10T11:30:00Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "Does the looped transformer learn Bellman-Ford?",
+ "order": [
+  "cover",
+  "task",
+  "model",
+  "versions",
+  "candidates",
+  "bf-example",
+  "method",
+  "formal",
+  "m1",
+  "model-example",
+  "fingerprint",
+  "m2",
+  "settle",
+  "m3",
+  "depth",
+  "m4",
+  "probe",
+  "verdict",
+  "caveats"
+ ],
+ "cover": "cover",
+ "sections": {
+  "s1": {
+   "description": "The task, the model, and the two algorithms we compare it with.",
+   "start": "cover"
+  },
+  "s2": {
+   "description": "How the experiment reads the model's answer after every iteration.",
+   "start": "method"
+  },
+  "s3": {
+   "description": "Four results: detours, per-vertex timing, per-graph timing, hidden distances.",
+   "start": "m1"
+  },
+  "s4": {
+   "description": "Verdict and caveats.",
+   "start": "verdict"
+  }
+ },
+ "faces": {
+  "space-grotesk": {
+   "family": "Space Grotesk",
+   "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"
+  },
+  "inter": {
+   "family": "Inter",
+   "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"
+  }
+ },
+ "designSystems": []
+}

@@ -1,0 +1,12 @@
+<section id="versions" class="" data-transition="fade">
+<p class="eyebrow">Two versions</p>
+<h2>Does a second layer in the block mean a second Bellman-Ford round?</h2>
+<div class="cards three">
+<div class="card"><h3>Base</h3><p><b>1 transformer layer</b> in the shared block, 13,537 parameters. The published model is base, seed 2.</p><p>98.1–98.9% of validation graphs fully solved.</p></div>
+<div class="card"><h3>Deep</h3><p><b>2 transformer layers</b> in the shared block, 24,529 parameters. Same training recipe otherwise.</p><p>99.0–99.4% of validation graphs fully solved.</p></div>
+<div class="card bfx"><h3>What we look for</h3><p>If each layer learns one Bellman-Ford step, deep should do <b>two rounds per iteration</b>: everything we measure should happen at about half the iteration number.</p></div>
+</div>
+<p class="source">Both versions trained 20 epochs on fresh graphs with 8–24 vertices, 3 seeds each (0, 1, 2). Every result shows both, averaged over seeds.</p>
+
+<aside>Validation = 1,000 graphs with 8-16 vertices. Deep also generalises better to large graphs (OOD mean 50-68% vs 33-52% for base).</aside>
+</section>

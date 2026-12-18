@@ -1,0 +1,124 @@
+{
+ "model": "antibf56_seed0",
+ "T": 64,
+ "cells": [
+  {
+   "d": 4,
+   "n": 8,
+   "mean_depth": 4.45,
+   "solved": 0.975,
+   "mean_settle": 3.69
+  },
+  {
+   "d": 4,
+   "n": 24,
+   "mean_depth": 4.99,
+   "solved": 0.95,
+   "mean_settle": 7.54
+  },
+  {
+   "d": 4,
+   "n": 40,
+   "mean_depth": 5.01,
+   "solved": 0.875,
+   "mean_settle": 5.9
+  },
+  {
+   "d": 4,
+   "n": 64,
+   "mean_depth": 5.06,
+   "solved": 0.812,
+   "mean_settle": 9.83
+  },
+  {
+   "d": 8,
+   "n": 12,
+   "mean_depth": 8.3,
+   "solved": 0.938,
+   "mean_settle": 3.77
+  },
+  {
+   "d": 8,
+   "n": 24,
+   "mean_depth": 8.8,
+   "solved": 0.875,
+   "mean_settle": 3.99
+  },
+  {
+   "d": 8,
+   "n": 40,
+   "mean_depth": 8.99,
+   "solved": 0.825,
+   "mean_settle": 8.38
+  },
+  {
+   "d": 8,
+   "n": 64,
+   "mean_depth": 9.0,
+   "solved": 0.8,
+   "mean_settle": 10.59
+  },
+  {
+   "d": 12,
+   "n": 16,
+   "mean_depth": 12.09,
+   "solved": 0.95,
+   "mean_settle": 2.26
+  },
+  {
+   "d": 12,
+   "n": 24,
+   "mean_depth": 12.57,
+   "solved": 0.95,
+   "mean_settle": 3.03
+  },
+  {
+   "d": 12,
+   "n": 40,
+   "mean_depth": 12.89,
+   "solved": 0.838,
+   "mean_settle": 6.63
+  },
+  {
+   "d": 12,
+   "n": 64,
+   "mean_depth": 12.97,
+   "solved": 0.738,
+   "mean_settle": 9.17
+  },
+  {
+   "d": 16,
+   "n": 20,
+   "mean_depth": 16.12,
+   "solved": 0.95,
+   "mean_settle": 1.71
+  },
+  {
+   "d": 16,
+   "n": 24,
+   "mean_depth": 16.32,
+   "solved": 0.95,
+   "mean_settle": 1.25
+  },
+  {
+   "d": 16,
+   "n": 40,
+   "mean_depth": 16.75,
+   "solved": 0.85,
+   "mean_settle": 6.38
+  },
+  {
+   "d": 16,
+   "n": 64,
+   "mean_depth": 16.96,
+   "solved": 0.713,
+   "mean_settle": 7.14
+  }
+ ],
+ "fit_settle_on_depth_and_n": {
+  "intercept": 3.865,
+  "per_depth": -0.269,
+  "per_n": 0.133,
+  "cells": 16
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "in-dist": {
+  "pairs": 5325,
+  "bf_first": 0.13389671361502348,
+  "dijkstra_first": 0.04563380281690141,
+  "same_iter": 0.8204694835680751,
+  "bf_share_of_decided": 0.74581589958159,
+  "worked_pairs": 55,
+  "worked_bf_first": 0.3090909090909091,
+  "worked_dijkstra_first": 0.2909090909090909,
+  "worked_same": 0.4
+ },
+ "sparse": {
+  "pairs": 20912,
+  "bf_first": 0.18042272379495028,
+  "dijkstra_first": 0.11113236419280796,
+  "same_iter": 0.7084449120122418,
+  "bf_share_of_decided": 0.618828932261768,
+  "worked_pairs": 831,
+  "worked_bf_first": 0.36341756919374246,
+  "worked_dijkstra_first": 0.1684717208182912,
+  "worked_same": 0.4681107099879663
+ }
+}

@@ -1,0 +1,8 @@
+<section id="verdict" class="accent" data-transition="fade">
+
+<p class="eyebrow">Verdict</p>
+<h1>Yes, mostly: the loop runs Bellman-Ford, about one round per transformer layer.</h1>
+<p class="lead">Base (1 layer) does one round per iteration, deep (2 layers) about two. Both repeat Bellman-Ford’s detours at the matching step, mostly get vertices right in Bellman-Ford’s order rather than Dijkstra’s, and need more iterations when routes have more edges.</p>
+
+<aside>All six models (two versions, three seeds each) show it. Adding a layer to the shared block adds about one Bellman-Ford round per iteration.</aside>
+</section>

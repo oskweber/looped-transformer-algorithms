@@ -1,0 +1,49 @@
+/usr/bin/bash: line 1: bash: command not found
+[2026-12-18 11:04:47] waiting for block-2 probes
+[2026-12-18 11:28:50] pushing bias experiment
+Preparing worktree (new branch 'experiment/bf-data-vs-architecture')
+branch 'experiment/bf-data-vs-architecture' set up to track 'origin/main'.
+HEAD is now at 0c8c03e Merge branch 'integrate/unify'
+warning: in the working copy of 'experiments/bf_probe/README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'experiments/bf_probe/bias/README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'experiments/bf_probe/bias/antibf.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'experiments/bf_probe/bias/bfp.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'experiments/bf_probe/bias/chain_2026-12-18.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'experiments/bf_probe/bias/depth_vs_n.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'experiments/bf_probe/bias/finalize.log', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'experiments/bf_probe/bias/finalize_2026-12-18.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'experiments/bf_probe/bias/launch.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'experiments/bf_probe/bias/make_data.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'experiments/bf_probe/bias/pairs_x.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'experiments/bf_probe/bias/part1.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'experiments/bf_probe/bias/part2_bigvar.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'experiments/bf_probe/bias/probe2_x.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'experiments/bf_probe/bias/probe_model.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'experiments/bf_probe/bias/stats.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'experiments/bf_probe/bias/summarize.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'experiments/bf_probe/bias/train.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'experiments/bf_probe/probe2.py', LF will be replaced by CRLF the next time Git touches it
+Author identity unknown
+
+*** Please tell me who you are.
+
+Run
+
+  git config --global user.email "you@example.com"
+  git config --global user.name "Your Name"
+
+to set your account's default identity.
+Omit --global to set the identity only in this repository.
+
+fatal: unable to auto-detect email address (got 'oskwe@DESKTOP-EK6KCUP.(none)')
+remote: 
+remote: Create a pull request for 'experiment/bf-data-vs-architecture' on GitHub by visiting:        
+remote:      https://github.com/oskweber/looped-transformer-algorithms/pull/new/experiment/bf-data-vs-architecture        
+remote: 
+To https://github.com/oskweber/looped-transformer-algorithms.git
+ * [new branch]      experiment/bf-data-vs-architecture -> experiment/bf-data-vs-architecture
+branch 'experiment/bf-data-vs-architecture' set up to track 'origin/experiment/bf-data-vs-architecture'.
+[2026-12-18 11:28:56] bias pushed
+[2026-12-18 11:28:56] waiting for mix run
+[2026-12-18 11:29:28] waiting for block-2 probes
+[2026-12-18 11:29:28] pushing bias experiment

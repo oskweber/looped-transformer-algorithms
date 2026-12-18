@@ -1,0 +1,15 @@
+<section id="method" class="" data-transition="fade">
+<p class="eyebrow">What we did</p>
+<h2>We read the model’s answer after every iteration</h2>
+<div class="cards three">
+<div class="card"><p class="num">1</p><h3>Run the loop longer</h3><p>Normally the loop stops a graph once its state stops changing. We turned that off and ran every graph for exactly 24 iterations, so “iteration k” means the same for all of them.</p></div>
+<div class="card"><p class="num">2</p><h3>Decode every step</h3><p>After each iteration every vertex has a hidden state (32 numbers). We feed it to the model’s own output head, as if the loop stopped there. The vertex it scores highest is the model’s current predecessor. Formal version: next slide.</p></div>
+<div class="card"><p class="num">3</p><h3>Compare</h3><p>Match against Bellman-Ford after k rounds, against Dijkstra order, and against hop depth.</p></div>
+</div>
+<table>
+<tr><th>Models</th><th>Test graphs (fresh, directed, random)</th></tr>
+<tr><td>Base (1 layer per iteration, includes the published model) and deep (2 layers per iteration), 3 training seeds each</td><td>1,500 graphs like training (8–16 vertices) and 800 larger, sparser ones (20–32 vertices, up to 10 edges deep)</td></tr>
+</table>
+
+<aside>No model was trained for this. Script: bf_probe/bf_probe.py; it runs on any checkpoint in a few minutes on CPU.</aside>
+</section>

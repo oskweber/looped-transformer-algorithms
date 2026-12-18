@@ -1,0 +1,27 @@
+device=cuda parameters=13,537
+checkpoint after each completed epoch: C:\Users\oskwe\Desktop\Looped Transformers Claude\bf_probe\bias\runs\antibf56\seed0\last.pt
+epoch=1 loss=1.9820 val: pred_acc=0.160 graph_acc=0.000 converged=1.000 mean_steps=9.7 mean_residual=6.602e-04 max_residual=9.995e-04 valid_path_rate=0.2783 optimal_path_rate=0.104 mean_path_excess=0.2652 mean_relative_path_excess=3.41 mean_path_excess_nonoptimal=0.4236 max_path_excess=0.9778 lr=1.250e-04 next_lr=1.000e-03 train_seconds=16.82 val_seconds=9.88
+best.pt updated: epoch=1
+epoch=2 loss=0.6205 val: pred_acc=0.728 graph_acc=0.010 converged=1.000 mean_steps=11.0 mean_residual=7.726e-04 max_residual=9.998e-04 valid_path_rate=0.5249 optimal_path_rate=0.2769 mean_path_excess=0.1172 mean_relative_path_excess=1.204 mean_path_excess_nonoptimal=0.248 max_path_excess=0.7716 lr=1.000e-03 next_lr=9.701e-04 train_seconds=15.43 val_seconds=9.76
+best.pt updated: epoch=2
+epoch=3 loss=0.2092 val: pred_acc=0.894 graph_acc=0.390 converged=1.000 mean_steps=13.1 mean_residual=8.068e-04 max_residual=9.991e-04 valid_path_rate=0.8251 optimal_path_rate=0.6355 mean_path_excess=0.03043 mean_relative_path_excess=0.2718 mean_path_excess_nonoptimal=0.1325 max_path_excess=0.4177 lr=9.701e-04 next_lr=8.842e-04 train_seconds=18.32 val_seconds=12.27
+best.pt updated: epoch=3
+epoch=4 loss=0.1997 val: pred_acc=0.924 graph_acc=0.590 converged=1.000 mean_steps=16.2 mean_residual=8.151e-04 max_residual=9.996e-04 valid_path_rate=0.8454 optimal_path_rate=0.7613 mean_path_excess=0.006674 mean_relative_path_excess=0.09735 mean_path_excess_nonoptimal=0.06702 max_path_excess=0.3093 lr=8.842e-04 next_lr=7.525e-04 train_seconds=19.82 val_seconds=15.52
+best.pt updated: epoch=4
+epoch=5 loss=0.1351 val: pred_acc=0.937 graph_acc=0.636 converged=1.000 mean_steps=20.7 mean_residual=8.501e-04 max_residual=9.999e-04 valid_path_rate=0.8875 optimal_path_rate=0.8038 mean_path_excess=0.005285 mean_relative_path_excess=0.08849 mean_path_excess_nonoptimal=0.05598 max_path_excess=0.3438 lr=7.525e-04 next_lr=5.910e-04 train_seconds=21.90 val_seconds=21.41
+best.pt updated: epoch=5
+epoch=6 loss=0.1560 val: pred_acc=0.945 graph_acc=0.680 converged=1.000 mean_steps=20.7 mean_residual=8.117e-04 max_residual=9.990e-04 valid_path_rate=0.9201 optimal_path_rate=0.843 mean_path_excess=0.004588 mean_relative_path_excess=0.08092 mean_path_excess_nonoptimal=0.05477 max_path_excess=0.3438 lr=5.910e-04 next_lr=4.190e-04 train_seconds=20.36 val_seconds=24.09
+best.pt updated: epoch=6
+epoch=7 loss=0.1502 val: pred_acc=0.950 graph_acc=0.724 converged=1.000 mean_steps=21.2 mean_residual=7.925e-04 max_residual=9.999e-04 valid_path_rate=0.9311 optimal_path_rate=0.8733 mean_path_excess=0.003102 mean_relative_path_excess=0.06492 mean_path_excess_nonoptimal=0.04999 max_path_excess=0.3003 lr=4.190e-04 next_lr=2.575e-04 train_seconds=15.84 val_seconds=18.67
+best.pt updated: epoch=7
+epoch=8 loss=0.1192 val: pred_acc=0.951 graph_acc=0.728 converged=0.996 mean_steps=21.0 mean_residual=9.721e-04 max_residual=8.514e-02 valid_path_rate=0.9316 optimal_path_rate=0.8733 mean_path_excess=0.002964 mean_relative_path_excess=0.06431 mean_path_excess_nonoptimal=0.04736 max_path_excess=0.2533 lr=2.575e-04 next_lr=1.258e-04 train_seconds=15.42 val_seconds=19.27
+best.pt updated: epoch=8
+epoch=9 loss=0.1192 val: pred_acc=0.951 graph_acc=0.734 converged=0.998 mean_steps=21.5 mean_residual=9.140e-04 max_residual=5.793e-02 valid_path_rate=0.9316 optimal_path_rate=0.8736 mean_path_excess=0.002633 mean_relative_path_excess=0.05095 mean_path_excess_nonoptimal=0.04227 max_path_excess=0.2533 lr=1.258e-04 next_lr=3.985e-05 train_seconds=15.22 val_seconds=21.40
+best.pt updated: epoch=9
+epoch=10 loss=0.1038 val: pred_acc=0.953 graph_acc=0.738 converged=0.990 mean_steps=23.2 mean_residual=1.735e-03 max_residual=4.637e-01 valid_path_rate=0.9331 optimal_path_rate=0.8769 mean_path_excess=0.002502 mean_relative_path_excess=0.04695 mean_path_excess_nonoptimal=0.04157 max_path_excess=0.2135 lr=3.985e-05 next_lr=1.000e-05 train_seconds=17.16 val_seconds=23.93
+best.pt updated: epoch=10
+final evaluation: best.pt epoch=10 max_iter=56
+test_ood: pred_acc=0.925 graph_acc=0.634 converged=1.000 mean_steps=23.4 mean_residual=8.388e-04 max_residual=1.000e-03 valid_path_rate=0.8638 optimal_path_rate=0.7838 mean_path_excess=0.00436 mean_relative_path_excess=0.05682 mean_path_excess_nonoptimal=0.04706 max_path_excess=0.2851
+checkpoint: runs\antibf56\seed0\last.pt
+best checkpoint: runs\antibf56\seed0\best.pt (epoch 10)
+timing: train=176.28s validation=176.21s total=379.46s

@@ -1,0 +1,12 @@
+<section id="caveats" class="" data-transition="fade">
+<p class="eyebrow">Fine print</p>
+<h2>Where it differs from textbook Bellman-Ford</h2>
+<div class="cards three">
+<div class="card"><h3>It guesses early</h3><p>Textbook Bellman-Ford leaves unreached vertices empty. The model already picks a predecessor, and 74–90% of those guesses are right; the Bellman-Ford wave then overrides them briefly.</p></div>
+<div class="card"><h3>Rounds don’t line up exactly</h3><p>Base iteration t matches Bellman-Ford round t + 1, so its first iteration does about two rounds. Deep matches about round 2t.</p></div>
+<div class="card"><h3>Limited evidence</h3><p>Three training seeds per version; deep seed 2 shows a weaker pattern. Directed random graphs only, 800–1,500 graphs per test set.</p></div>
+</div>
+<p class="source">Reproduce: bf_probe/bf_probe.py &lt;repo&gt; &lt;weights.pt&gt; &lt;label&gt; · results in bf_probe/variants/</p>
+
+<aside>Natural next step: test on graph families where hops and distance disagree more strongly (e.g. long chains with cheap edges plus expensive shortcuts), and on more seeds.</aside>
+</section>

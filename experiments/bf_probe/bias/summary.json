@@ -1,0 +1,5566 @@
+{
+ "antibf16_seed0": {
+  "in-dist": {
+   "acc_T": 0.884,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.11,
+     2
+    ],
+    "4": [
+     0.16,
+     3
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     1.24,
+     119
+    ],
+    "2": [
+     2.02,
+     99
+    ],
+    "3": [
+     4.25,
+     138
+    ],
+    "4": [
+     5.38,
+     141
+    ],
+    "5": [
+     7.55,
+     60
+    ],
+    "6": [
+     7.06,
+     18
+    ]
+   },
+   "rho_depth": 0.54,
+   "rho_n": 0.27,
+   "settle_coef": {
+    "R2": 0.019,
+    "coef_hops": -0.255,
+    "coef_drank": 0.217,
+    "coef_dist": 0.58,
+    "R2_hops_only": 0.005,
+    "R2_drank_only": 0.008,
+    "R2_dist_only": 0.017
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.879,
+     "R2_bf_khop_dist(k=iter)": 0.993,
+     "frac_bf_differs": 0.128
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.842,
+     "R2_bf_khop_dist(k=iter)": 0.857,
+     "frac_bf_differs": 0.167
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.864,
+     "R2_bf_khop_dist(k=iter)": 0.853,
+     "frac_bf_differs": 0.093
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.88,
+     "R2_bf_khop_dist(k=iter)": 0.873,
+     "frac_bf_differs": 0.033
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.901,
+     "R2_bf_khop_dist(k=iter)": 0.9,
+     "frac_bf_differs": 0.001
+    }
+   ]
+  },
+  "sparse": {
+   "acc_T": 0.83,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.09,
+     2
+    ],
+    "4": [
+     0.11,
+     1
+    ],
+    "5": [
+     0.09,
+     1
+    ],
+    "6": [
+     0.12,
+     1
+    ],
+    "7": [
+     0.07,
+     7
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     1.6,
+     20
+    ],
+    "2": [
+     2.5,
+     12
+    ],
+    "6": [
+     16.09,
+     11
+    ]
+   },
+   "rho_depth": 0.76,
+   "rho_n": 0.16,
+   "settle_coef": {
+    "R2": 0.014,
+    "coef_hops": -0.634,
+    "coef_drank": 0.11,
+    "coef_dist": 0.972,
+    "R2_hops_only": 0.001,
+    "R2_drank_only": 0.003,
+    "R2_dist_only": 0.009
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.94,
+     "R2_bf_khop_dist(k=iter)": 0.993,
+     "frac_bf_differs": 0.064
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.821,
+     "R2_bf_khop_dist(k=iter)": 0.842,
+     "frac_bf_differs": 0.138
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.799,
+     "R2_bf_khop_dist(k=iter)": 0.78,
+     "frac_bf_differs": 0.157
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.823,
+     "R2_bf_khop_dist(k=iter)": 0.797,
+     "frac_bf_differs": 0.12
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.854,
+     "R2_bf_khop_dist(k=iter)": 0.842,
+     "frac_bf_differs": 0.031
+    }
+   ]
+  },
+  "antibf": {
+   "acc_T": 0.987,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.06,
+     3
+    ],
+    "4": [
+     0.09,
+     3
+    ],
+    "5": [
+     0.07,
+     3
+    ],
+    "6": [
+     0.07,
+     5
+    ],
+    "7": [
+     0.06,
+     5
+    ],
+    "8": [
+     0.05,
+     7
+    ],
+    "9": [
+     0.05,
+     9
+    ],
+    "10": [
+     0.06,
+     10
+    ],
+    "11": [
+     0.05,
+     11
+    ],
+    "12": [
+     0.04,
+     11
+    ],
+    "13": [
+     0.01,
+     3
+    ],
+    "14": [
+     0.0,
+     1
+    ],
+    "15": [
+     0.0,
+     1
+    ],
+    "16": [
+     0.0,
+     1
+    ],
+    "17": [
+     0.0,
+     1
+    ]
+   },
+   "settle_by_depth": {
+    "4": [
+     1.44,
+     16
+    ],
+    "5": [
+     3.62,
+     40
+    ],
+    "6": [
+     4.71,
+     45
+    ],
+    "7": [
+     4.52,
+     48
+    ],
+    "8": [
+     3.08,
+     50
+    ],
+    "9": [
+     5.71,
+     42
+    ],
+    "10": [
+     5.9,
+     39
+    ],
+    "11": [
+     6.76,
+     34
+    ],
+    "12": [
+     7.5,
+     36
+    ],
+    "13": [
+     8.73,
+     15
+    ],
+    "14": [
+     6.0,
+     23
+    ],
+    "15": [
+     1.38,
+     13
+    ],
+    "16": [
+     3.29,
+     17
+    ],
+    "17": [
+     1.0,
+     13
+    ],
+    "18": [
+     1.0,
+     11
+    ],
+    "19": [
+     1.0,
+     19
+    ],
+    "20": [
+     1.55,
+     11
+    ],
+    "21": [
+     2.0,
+     15
+    ],
+    "22": [
+     1.0,
+     11
+    ],
+    "23": [
+     1.0,
+     11
+    ]
+   },
+   "rho_depth": -0.22,
+   "rho_n": 0.03,
+   "settle_coef": {
+    "R2": 0.036,
+    "coef_hops": -0.772,
+    "coef_drank": 0.673,
+    "coef_dist": 0.507,
+    "R2_hops_only": 0.0,
+    "R2_drank_only": 0.011,
+    "R2_dist_only": 0.016
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.493,
+     "R2_bf_khop_dist(k=iter)": 0.994,
+     "frac_bf_differs": 0.591
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.594,
+     "R2_bf_khop_dist(k=iter)": 0.878,
+     "frac_bf_differs": 0.609
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.644,
+     "R2_bf_khop_dist(k=iter)": 0.746,
+     "frac_bf_differs": 0.564
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.717,
+     "R2_bf_khop_dist(k=iter)": 0.735,
+     "frac_bf_differs": 0.499
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.772,
+     "R2_bf_khop_dist(k=iter)": 0.722,
+     "frac_bf_differs": 0.358
+    }
+   ]
+  },
+  "pairs": {
+   "in-dist": {
+    "worked_bf/same/dij": [
+     0.38,
+     0.17,
+     0.45
+    ],
+    "worked_pairs": 207,
+    "all_bf_share_decided": 0.38
+   },
+   "sparse": {
+    "worked_bf/same/dij": [
+     0.4,
+     0.13,
+     0.46
+    ],
+    "worked_pairs": 912,
+    "all_bf_share_decided": 0.36
+   },
+   "antibf": {
+    "worked_bf/same/dij": [
+     0.53,
+     0.14,
+     0.33
+    ],
+    "worked_pairs": 270,
+    "all_bf_share_decided": 0.57
+   }
+  },
+  "depth_vs_n_fit": {
+   "intercept": -3.858,
+   "per_depth": 0.355,
+   "per_n": 0.174,
+   "cells": 16
+  },
+  "depth_vs_n_cells": {
+   "d4 n8": [
+    0.95,
+    1.13
+   ],
+   "d4 n24": [
+    0.912,
+    4.15
+   ],
+   "d4 n40": [
+    0.787,
+    3.62
+   ],
+   "d4 n64": [
+    0.713,
+    7.58
+   ],
+   "d8 n12": [
+    0.975,
+    2.01
+   ],
+   "d8 n24": [
+    0.887,
+    4.23
+   ],
+   "d8 n40": [
+    0.825,
+    4.48
+   ],
+   "d8 n64": [
+    0.775,
+    9.23
+   ],
+   "d12 n16": [
+    0.963,
+    2.44
+   ],
+   "d12 n24": [
+    0.95,
+    2.88
+   ],
+   "d12 n40": [
+    0.875,
+    10.06
+   ],
+   "d12 n64": [
+    0.8,
+    11.88
+   ],
+   "d16 n20": [
+    0.938,
+    4.21
+   ],
+   "d16 n24": [
+    0.988,
+    4.15
+   ],
+   "d16 n40": [
+    0.875,
+    8.81
+   ],
+   "d16 n64": [
+    0.725,
+    17.34
+   ]
+  }
+ },
+ "antibf16_seed1": {
+  "in-dist": {
+   "acc_T": 0.932,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.12,
+     1
+    ],
+    "4": [
+     0.14,
+     1
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     1.28,
+     120
+    ],
+    "2": [
+     4.89,
+     107
+    ],
+    "3": [
+     11.08,
+     186
+    ],
+    "4": [
+     18.4,
+     206
+    ],
+    "5": [
+     16.7,
+     111
+    ],
+    "6": [
+     18.16,
+     32
+    ]
+   },
+   "rho_depth": 0.53,
+   "rho_n": 0.31,
+   "settle_coef": {
+    "R2": 0.029,
+    "coef_hops": -1.3,
+    "coef_drank": 1.225,
+    "coef_dist": 1.45,
+    "R2_hops_only": 0.002,
+    "R2_drank_only": 0.016,
+    "R2_dist_only": 0.017
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.873,
+     "R2_bf_khop_dist(k=iter)": 0.982,
+     "frac_bf_differs": 0.128
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.813,
+     "R2_bf_khop_dist(k=iter)": 0.803,
+     "frac_bf_differs": 0.167
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.86,
+     "R2_bf_khop_dist(k=iter)": 0.844,
+     "frac_bf_differs": 0.093
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.867,
+     "R2_bf_khop_dist(k=iter)": 0.858,
+     "frac_bf_differs": 0.033
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.886,
+     "R2_bf_khop_dist(k=iter)": 0.885,
+     "frac_bf_differs": 0.001
+    }
+   ]
+  },
+  "sparse": {
+   "acc_T": 0.882,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.1,
+     2
+    ],
+    "4": [
+     0.12,
+     3
+    ],
+    "5": [
+     0.09,
+     9
+    ],
+    "6": [
+     0.11,
+     2
+    ],
+    "7": [
+     0.09,
+     1
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     1.45,
+     20
+    ],
+    "2": [
+     8.21,
+     14
+    ],
+    "4": [
+     31.25,
+     12
+    ],
+    "5": [
+     38.21,
+     24
+    ],
+    "6": [
+     44.43,
+     23
+    ]
+   },
+   "rho_depth": 0.67,
+   "rho_n": 0.16,
+   "settle_coef": {
+    "R2": 0.026,
+    "coef_hops": -2.934,
+    "coef_drank": 0.517,
+    "coef_dist": 3.686,
+    "R2_hops_only": 0.0,
+    "R2_drank_only": 0.004,
+    "R2_dist_only": 0.013
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.933,
+     "R2_bf_khop_dist(k=iter)": 0.986,
+     "frac_bf_differs": 0.064
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.805,
+     "R2_bf_khop_dist(k=iter)": 0.81,
+     "frac_bf_differs": 0.138
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.819,
+     "R2_bf_khop_dist(k=iter)": 0.782,
+     "frac_bf_differs": 0.157
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.802,
+     "R2_bf_khop_dist(k=iter)": 0.767,
+     "frac_bf_differs": 0.12
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.8,
+     "R2_bf_khop_dist(k=iter)": 0.786,
+     "frac_bf_differs": 0.031
+    }
+   ]
+  },
+  "antibf": {
+   "acc_T": 0.992,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.07,
+     3
+    ],
+    "4": [
+     0.09,
+     3
+    ],
+    "5": [
+     0.07,
+     3
+    ],
+    "6": [
+     0.07,
+     5
+    ],
+    "7": [
+     0.06,
+     6
+    ],
+    "8": [
+     0.06,
+     7
+    ],
+    "9": [
+     0.05,
+     9
+    ],
+    "10": [
+     0.04,
+     9
+    ],
+    "11": [
+     0.04,
+     11
+    ],
+    "12": [
+     0.03,
+     1
+    ],
+    "13": [
+     0.02,
+     1
+    ],
+    "14": [
+     0.0,
+     1
+    ],
+    "15": [
+     0.0,
+     1
+    ],
+    "16": [
+     0.0,
+     1
+    ],
+    "17": [
+     0.0,
+     1
+    ]
+   },
+   "settle_by_depth": {
+    "4": [
+     5.37,
+     19
+    ],
+    "5": [
+     4.36,
+     47
+    ],
+    "6": [
+     3.83,
+     48
+    ],
+    "7": [
+     3.8,
+     51
+    ],
+    "8": [
+     2.92,
+     52
+    ],
+    "9": [
+     3.05,
+     41
+    ],
+    "10": [
+     3.98,
+     42
+    ],
+    "11": [
+     2.52,
+     31
+    ],
+    "12": [
+     5.22,
+     41
+    ],
+    "13": [
+     4.6,
+     15
+    ],
+    "14": [
+     4.8,
+     25
+    ],
+    "15": [
+     1.93,
+     14
+    ],
+    "16": [
+     2.59,
+     17
+    ],
+    "17": [
+     1.0,
+     13
+    ],
+    "18": [
+     2.36,
+     11
+    ],
+    "19": [
+     1.11,
+     19
+    ],
+    "20": [
+     1.0,
+     11
+    ],
+    "21": [
+     1.0,
+     15
+    ],
+    "22": [
+     1.09,
+     11
+    ],
+    "23": [
+     1.0,
+     11
+    ]
+   },
+   "rho_depth": -0.25,
+   "rho_n": 0.02,
+   "settle_coef": {
+    "R2": 0.064,
+    "coef_hops": -0.634,
+    "coef_drank": 0.332,
+    "coef_dist": 0.626,
+    "R2_hops_only": 0.0,
+    "R2_drank_only": 0.006,
+    "R2_dist_only": 0.036
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.49,
+     "R2_bf_khop_dist(k=iter)": 0.984,
+     "frac_bf_differs": 0.591
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.612,
+     "R2_bf_khop_dist(k=iter)": 0.777,
+     "frac_bf_differs": 0.609
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.638,
+     "R2_bf_khop_dist(k=iter)": 0.714,
+     "frac_bf_differs": 0.564
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.617,
+     "R2_bf_khop_dist(k=iter)": 0.66,
+     "frac_bf_differs": 0.499
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.721,
+     "R2_bf_khop_dist(k=iter)": 0.694,
+     "frac_bf_differs": 0.358
+    }
+   ]
+  },
+  "pairs": {
+   "in-dist": {
+    "worked_bf/same/dij": [
+     0.28,
+     0.15,
+     0.57
+    ],
+    "worked_pairs": 345,
+    "all_bf_share_decided": 0.31
+   },
+   "sparse": {
+    "worked_bf/same/dij": [
+     0.38,
+     0.08,
+     0.54
+    ],
+    "worked_pairs": 1336,
+    "all_bf_share_decided": 0.33
+   },
+   "antibf": {
+    "worked_bf/same/dij": [
+     0.5,
+     0.17,
+     0.34
+    ],
+    "worked_pairs": 278,
+    "all_bf_share_decided": 0.56
+   }
+  },
+  "depth_vs_n_fit": {
+   "intercept": 4.96,
+   "per_depth": -0.449,
+   "per_n": 0.138,
+   "cells": 16
+  },
+  "depth_vs_n_cells": {
+   "d4 n8": [
+    0.988,
+    1.72
+   ],
+   "d4 n24": [
+    0.963,
+    7.22
+   ],
+   "d4 n40": [
+    0.912,
+    8.9
+   ],
+   "d4 n64": [
+    0.825,
+    11.38
+   ],
+   "d8 n12": [
+    1.0,
+    1.52
+   ],
+   "d8 n24": [
+    0.925,
+    4.74
+   ],
+   "d8 n40": [
+    0.838,
+    8.25
+   ],
+   "d8 n64": [
+    0.85,
+    11.91
+   ],
+   "d12 n16": [
+    0.988,
+    1.57
+   ],
+   "d12 n24": [
+    0.963,
+    2.26
+   ],
+   "d12 n40": [
+    0.863,
+    5.0
+   ],
+   "d12 n64": [
+    0.713,
+    4.04
+   ],
+   "d16 n20": [
+    0.963,
+    1.79
+   ],
+   "d16 n24": [
+    0.95,
+    1.37
+   ],
+   "d16 n40": [
+    0.887,
+    3.68
+   ],
+   "d16 n64": [
+    0.738,
+    5.34
+   ]
+  }
+ },
+ "antibf16_seed2": {
+  "in-dist": {
+   "acc_T": 0.917,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.11,
+     3
+    ],
+    "4": [
+     0.18,
+     3
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     2.15,
+     117
+    ],
+    "2": [
+     4.28,
+     101
+    ],
+    "3": [
+     4.99,
+     161
+    ],
+    "4": [
+     7.7,
+     182
+    ],
+    "5": [
+     7.87,
+     95
+    ],
+    "6": [
+     7.83,
+     29
+    ]
+   },
+   "rho_depth": 0.54,
+   "rho_n": 0.26,
+   "settle_coef": {
+    "R2": 0.019,
+    "coef_hops": -0.326,
+    "coef_drank": 0.404,
+    "coef_dist": 0.599,
+    "R2_hops_only": 0.005,
+    "R2_drank_only": 0.011,
+    "R2_dist_only": 0.015
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.862,
+     "R2_bf_khop_dist(k=iter)": 0.966,
+     "frac_bf_differs": 0.128
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.804,
+     "R2_bf_khop_dist(k=iter)": 0.815,
+     "frac_bf_differs": 0.167
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.829,
+     "R2_bf_khop_dist(k=iter)": 0.818,
+     "frac_bf_differs": 0.093
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.868,
+     "R2_bf_khop_dist(k=iter)": 0.86,
+     "frac_bf_differs": 0.033
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.898,
+     "R2_bf_khop_dist(k=iter)": 0.897,
+     "frac_bf_differs": 0.001
+    }
+   ]
+  },
+  "sparse": {
+   "acc_T": 0.874,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.08,
+     2
+    ],
+    "4": [
+     0.11,
+     3
+    ],
+    "5": [
+     0.08,
+     4
+    ],
+    "6": [
+     0.1,
+     5
+    ],
+    "7": [
+     0.05,
+     2
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     1.7,
+     20
+    ],
+    "2": [
+     3.15,
+     13
+    ],
+    "5": [
+     9.11,
+     19
+    ],
+    "6": [
+     14.11,
+     19
+    ]
+   },
+   "rho_depth": 0.75,
+   "rho_n": -0.05,
+   "settle_coef": {
+    "R2": 0.022,
+    "coef_hops": -0.824,
+    "coef_drank": 0.362,
+    "coef_dist": 0.849,
+    "R2_hops_only": 0.0,
+    "R2_drank_only": 0.006,
+    "R2_dist_only": 0.01
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.917,
+     "R2_bf_khop_dist(k=iter)": 0.966,
+     "frac_bf_differs": 0.064
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.784,
+     "R2_bf_khop_dist(k=iter)": 0.795,
+     "frac_bf_differs": 0.138
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.757,
+     "R2_bf_khop_dist(k=iter)": 0.729,
+     "frac_bf_differs": 0.157
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.796,
+     "R2_bf_khop_dist(k=iter)": 0.761,
+     "frac_bf_differs": 0.12
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.838,
+     "R2_bf_khop_dist(k=iter)": 0.825,
+     "frac_bf_differs": 0.031
+    }
+   ]
+  },
+  "antibf": {
+   "acc_T": 0.99,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.08,
+     3
+    ],
+    "4": [
+     0.11,
+     3
+    ],
+    "5": [
+     0.09,
+     5
+    ],
+    "6": [
+     0.11,
+     5
+    ],
+    "7": [
+     0.07,
+     5
+    ],
+    "8": [
+     0.06,
+     7
+    ],
+    "9": [
+     0.05,
+     9
+    ],
+    "10": [
+     0.04,
+     10
+    ],
+    "11": [
+     0.04,
+     12
+    ],
+    "12": [
+     0.04,
+     12
+    ],
+    "13": [
+     0.02,
+     12
+    ],
+    "14": [
+     0.0,
+     1
+    ],
+    "15": [
+     0.0,
+     1
+    ],
+    "16": [
+     0.0,
+     1
+    ],
+    "17": [
+     0.0,
+     1
+    ]
+   },
+   "settle_by_depth": {
+    "4": [
+     1.5,
+     18
+    ],
+    "5": [
+     5.17,
+     47
+    ],
+    "6": [
+     4.45,
+     47
+    ],
+    "7": [
+     3.92,
+     52
+    ],
+    "8": [
+     3.26,
+     53
+    ],
+    "9": [
+     4.48,
+     44
+    ],
+    "10": [
+     5.1,
+     40
+    ],
+    "11": [
+     2.14,
+     29
+    ],
+    "12": [
+     5.15,
+     40
+    ],
+    "13": [
+     7.87,
+     15
+    ],
+    "14": [
+     2.38,
+     21
+    ],
+    "15": [
+     2.31,
+     13
+    ],
+    "16": [
+     2.71,
+     17
+    ],
+    "17": [
+     1.08,
+     13
+    ],
+    "18": [
+     2.09,
+     11
+    ],
+    "19": [
+     1.11,
+     19
+    ],
+    "20": [
+     1.0,
+     11
+    ],
+    "21": [
+     1.07,
+     15
+    ],
+    "22": [
+     1.0,
+     11
+    ],
+    "23": [
+     1.09,
+     11
+    ]
+   },
+   "rho_depth": -0.25,
+   "rho_n": 0.05,
+   "settle_coef": {
+    "R2": 0.042,
+    "coef_hops": -0.66,
+    "coef_drank": 0.474,
+    "coef_dist": 0.534,
+    "R2_hops_only": 0.0,
+    "R2_drank_only": 0.008,
+    "R2_dist_only": 0.022
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.495,
+     "R2_bf_khop_dist(k=iter)": 0.988,
+     "frac_bf_differs": 0.591
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.626,
+     "R2_bf_khop_dist(k=iter)": 0.849,
+     "frac_bf_differs": 0.609
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.62,
+     "R2_bf_khop_dist(k=iter)": 0.683,
+     "frac_bf_differs": 0.564
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.653,
+     "R2_bf_khop_dist(k=iter)": 0.651,
+     "frac_bf_differs": 0.499
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.754,
+     "R2_bf_khop_dist(k=iter)": 0.693,
+     "frac_bf_differs": 0.358
+    }
+   ]
+  },
+  "pairs": {
+   "in-dist": {
+    "worked_bf/same/dij": [
+     0.25,
+     0.55,
+     0.2
+    ],
+    "worked_pairs": 1053,
+    "all_bf_share_decided": 0.28
+   },
+   "sparse": {
+    "worked_bf/same/dij": [
+     0.26,
+     0.48,
+     0.26
+    ],
+    "worked_pairs": 5125,
+    "all_bf_share_decided": 0.24
+   },
+   "antibf": {
+    "worked_bf/same/dij": [
+     0.52,
+     0.16,
+     0.32
+    ],
+    "worked_pairs": 365,
+    "all_bf_share_decided": 0.59
+   }
+  },
+  "depth_vs_n_fit": {
+   "intercept": 0.308,
+   "per_depth": -0.119,
+   "per_n": 0.185,
+   "cells": 16
+  },
+  "depth_vs_n_cells": {
+   "d4 n8": [
+    1.0,
+    2.15
+   ],
+   "d4 n24": [
+    0.925,
+    4.36
+   ],
+   "d4 n40": [
+    0.925,
+    6.39
+   ],
+   "d4 n64": [
+    0.85,
+    10.35
+   ],
+   "d8 n12": [
+    0.988,
+    2.01
+   ],
+   "d8 n24": [
+    0.938,
+    3.36
+   ],
+   "d8 n40": [
+    0.912,
+    7.16
+   ],
+   "d8 n64": [
+    0.912,
+    12.44
+   ],
+   "d12 n16": [
+    0.938,
+    2.01
+   ],
+   "d12 n24": [
+    0.925,
+    2.46
+   ],
+   "d12 n40": [
+    0.838,
+    5.06
+   ],
+   "d12 n64": [
+    0.95,
+    10.57
+   ],
+   "d16 n20": [
+    0.963,
+    3.27
+   ],
+   "d16 n24": [
+    0.963,
+    2.55
+   ],
+   "d16 n40": [
+    0.8,
+    3.44
+   ],
+   "d16 n64": [
+    0.838,
+    12.09
+   ]
+  }
+ },
+ "antibf56_seed0": {
+  "in-dist": {
+   "acc_T": 0.869,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.16,
+     1
+    ],
+    "4": [
+     0.21,
+     1
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     1.47,
+     118
+    ],
+    "2": [
+     3.53,
+     98
+    ],
+    "3": [
+     5.65,
+     138
+    ],
+    "4": [
+     11.22,
+     131
+    ],
+    "5": [
+     8.48,
+     54
+    ],
+    "6": [
+     12.73,
+     15
+    ]
+   },
+   "rho_depth": 0.59,
+   "rho_n": 0.25,
+   "settle_coef": {
+    "R2": 0.011,
+    "coef_hops": -0.846,
+    "coef_drank": 0.833,
+    "coef_dist": 0.3,
+    "R2_hops_only": 0.0,
+    "R2_drank_only": 0.004,
+    "R2_dist_only": 0.001
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.836,
+     "R2_bf_khop_dist(k=iter)": 0.933,
+     "frac_bf_differs": 0.128
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.682,
+     "R2_bf_khop_dist(k=iter)": 0.651,
+     "frac_bf_differs": 0.167
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.709,
+     "R2_bf_khop_dist(k=iter)": 0.678,
+     "frac_bf_differs": 0.093
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.819,
+     "R2_bf_khop_dist(k=iter)": 0.806,
+     "frac_bf_differs": 0.033
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.872,
+     "R2_bf_khop_dist(k=iter)": 0.871,
+     "frac_bf_differs": 0.001
+    }
+   ]
+  },
+  "sparse": {
+   "acc_T": 0.804,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.13,
+     1
+    ],
+    "4": [
+     0.15,
+     1
+    ],
+    "5": [
+     0.14,
+     1
+    ],
+    "6": [
+     0.17,
+     1
+    ],
+    "7": [
+     0.16,
+     1
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     1.79,
+     19
+    ],
+    "2": [
+     4.36,
+     11
+    ]
+   },
+   "rho_depth": 0.62,
+   "rho_n": -0.24,
+   "settle_coef": {
+    "R2": 0.01,
+    "coef_hops": -1.337,
+    "coef_drank": 0.365,
+    "coef_dist": 0.648,
+    "R2_hops_only": 0.005,
+    "R2_drank_only": 0.0,
+    "R2_dist_only": 0.0
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.89,
+     "R2_bf_khop_dist(k=iter)": 0.934,
+     "frac_bf_differs": 0.064
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.637,
+     "R2_bf_khop_dist(k=iter)": 0.613,
+     "frac_bf_differs": 0.138
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.605,
+     "R2_bf_khop_dist(k=iter)": 0.555,
+     "frac_bf_differs": 0.157
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.707,
+     "R2_bf_khop_dist(k=iter)": 0.659,
+     "frac_bf_differs": 0.12
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.78,
+     "R2_bf_khop_dist(k=iter)": 0.764,
+     "frac_bf_differs": 0.031
+    }
+   ]
+  },
+  "antibf": {
+   "acc_T": 0.985,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.07,
+     3
+    ],
+    "4": [
+     0.09,
+     3
+    ],
+    "5": [
+     0.09,
+     5
+    ],
+    "6": [
+     0.1,
+     5
+    ],
+    "7": [
+     0.09,
+     7
+    ],
+    "8": [
+     0.08,
+     7
+    ],
+    "9": [
+     0.09,
+     9
+    ],
+    "10": [
+     0.06,
+     15
+    ],
+    "11": [
+     0.05,
+     15
+    ],
+    "12": [
+     0.03,
+     15
+    ],
+    "13": [
+     0.01,
+     1
+    ],
+    "14": [
+     0.0,
+     1
+    ],
+    "15": [
+     0.0,
+     1
+    ],
+    "16": [
+     0.0,
+     1
+    ],
+    "17": [
+     0.0,
+     1
+    ]
+   },
+   "settle_by_depth": {
+    "4": [
+     2.06,
+     18
+    ],
+    "5": [
+     8.3,
+     44
+    ],
+    "6": [
+     9.76,
+     45
+    ],
+    "7": [
+     10.84,
+     50
+    ],
+    "8": [
+     9.31,
+     49
+    ],
+    "9": [
+     11.65,
+     40
+    ],
+    "10": [
+     16.51,
+     39
+    ],
+    "11": [
+     12.86,
+     29
+    ],
+    "12": [
+     9.86,
+     35
+    ],
+    "13": [
+     10.54,
+     13
+    ],
+    "14": [
+     12.05,
+     22
+    ],
+    "15": [
+     1.0,
+     12
+    ],
+    "16": [
+     6.53,
+     17
+    ],
+    "17": [
+     1.0,
+     13
+    ],
+    "18": [
+     6.73,
+     11
+    ],
+    "19": [
+     1.0,
+     19
+    ],
+    "20": [
+     1.27,
+     11
+    ],
+    "21": [
+     1.33,
+     15
+    ],
+    "22": [
+     1.0,
+     11
+    ],
+    "23": [
+     1.0,
+     11
+    ]
+   },
+   "rho_depth": -0.27,
+   "rho_n": -0.02,
+   "settle_coef": {
+    "R2": 0.06,
+    "coef_hops": -2.424,
+    "coef_drank": 2.067,
+    "coef_dist": 1.778,
+    "R2_hops_only": 0.001,
+    "R2_drank_only": 0.018,
+    "R2_dist_only": 0.03
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.472,
+     "R2_bf_khop_dist(k=iter)": 0.98,
+     "frac_bf_differs": 0.591
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.528,
+     "R2_bf_khop_dist(k=iter)": 0.668,
+     "frac_bf_differs": 0.609
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.543,
+     "R2_bf_khop_dist(k=iter)": 0.555,
+     "frac_bf_differs": 0.564
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.547,
+     "R2_bf_khop_dist(k=iter)": 0.542,
+     "frac_bf_differs": 0.499
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.657,
+     "R2_bf_khop_dist(k=iter)": 0.553,
+     "frac_bf_differs": 0.358
+    }
+   ]
+  },
+  "pairs": {
+   "in-dist": {
+    "worked_bf/same/dij": [
+     0.28,
+     0.26,
+     0.46
+    ],
+    "worked_pairs": 407,
+    "all_bf_share_decided": 0.38
+   },
+   "sparse": {
+    "worked_bf/same/dij": [
+     0.26,
+     0.23,
+     0.51
+    ],
+    "worked_pairs": 1190,
+    "all_bf_share_decided": 0.39
+   },
+   "antibf": {
+    "worked_bf/same/dij": [
+     0.48,
+     0.12,
+     0.4
+    ],
+    "worked_pairs": 396,
+    "all_bf_share_decided": 0.58
+   }
+  },
+  "depth_vs_n_fit": {
+   "intercept": 3.865,
+   "per_depth": -0.269,
+   "per_n": 0.133,
+   "cells": 16
+  },
+  "depth_vs_n_cells": {
+   "d4 n8": [
+    0.975,
+    3.69
+   ],
+   "d4 n24": [
+    0.95,
+    7.54
+   ],
+   "d4 n40": [
+    0.875,
+    5.9
+   ],
+   "d4 n64": [
+    0.812,
+    9.83
+   ],
+   "d8 n12": [
+    0.938,
+    3.77
+   ],
+   "d8 n24": [
+    0.875,
+    3.99
+   ],
+   "d8 n40": [
+    0.825,
+    8.38
+   ],
+   "d8 n64": [
+    0.8,
+    10.59
+   ],
+   "d12 n16": [
+    0.95,
+    2.26
+   ],
+   "d12 n24": [
+    0.95,
+    3.03
+   ],
+   "d12 n40": [
+    0.838,
+    6.63
+   ],
+   "d12 n64": [
+    0.738,
+    9.17
+   ],
+   "d16 n20": [
+    0.95,
+    1.71
+   ],
+   "d16 n24": [
+    0.95,
+    1.25
+   ],
+   "d16 n40": [
+    0.85,
+    6.38
+   ],
+   "d16 n64": [
+    0.713,
+    7.14
+   ]
+  }
+ },
+ "antibf56_seed1": {
+  "in-dist": {
+   "acc_T": 0.922,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.13,
+     1
+    ],
+    "4": [
+     0.17,
+     1
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     1.44,
+     119
+    ],
+    "2": [
+     5.88,
+     108
+    ],
+    "3": [
+     16.79,
+     176
+    ],
+    "4": [
+     22.1,
+     193
+    ],
+    "5": [
+     28.13,
+     101
+    ],
+    "6": [
+     28.62,
+     29
+    ]
+   },
+   "rho_depth": 0.61,
+   "rho_n": 0.29,
+   "settle_coef": {
+    "R2": 0.047,
+    "coef_hops": -2.643,
+    "coef_drank": 2.097,
+    "coef_dist": 2.269,
+    "R2_hops_only": 0.0,
+    "R2_drank_only": 0.019,
+    "R2_dist_only": 0.019
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.859,
+     "R2_bf_khop_dist(k=iter)": 0.969,
+     "frac_bf_differs": 0.128
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.764,
+     "R2_bf_khop_dist(k=iter)": 0.748,
+     "frac_bf_differs": 0.167
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.831,
+     "R2_bf_khop_dist(k=iter)": 0.798,
+     "frac_bf_differs": 0.093
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.877,
+     "R2_bf_khop_dist(k=iter)": 0.865,
+     "frac_bf_differs": 0.033
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.884,
+     "R2_bf_khop_dist(k=iter)": 0.883,
+     "frac_bf_differs": 0.001
+    }
+   ]
+  },
+  "sparse": {
+   "acc_T": 0.863,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.1,
+     1
+    ],
+    "4": [
+     0.13,
+     1
+    ],
+    "5": [
+     0.11,
+     1
+    ],
+    "6": [
+     0.17,
+     1
+    ],
+    "7": [
+     0.14,
+     1
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     2.5,
+     20
+    ],
+    "2": [
+     17.64,
+     14
+    ],
+    "4": [
+     41.8,
+     10
+    ],
+    "5": [
+     39.25,
+     16
+    ],
+    "7": [
+     38.55,
+     11
+    ]
+   },
+   "rho_depth": 0.68,
+   "rho_n": 0.12,
+   "settle_coef": {
+    "R2": 0.05,
+    "coef_hops": -3.797,
+    "coef_drank": 1.536,
+    "coef_dist": 3.835,
+    "R2_hops_only": 0.0,
+    "R2_drank_only": 0.012,
+    "R2_dist_only": 0.021
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.916,
+     "R2_bf_khop_dist(k=iter)": 0.963,
+     "frac_bf_differs": 0.064
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.728,
+     "R2_bf_khop_dist(k=iter)": 0.711,
+     "frac_bf_differs": 0.138
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.749,
+     "R2_bf_khop_dist(k=iter)": 0.69,
+     "frac_bf_differs": 0.157
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.775,
+     "R2_bf_khop_dist(k=iter)": 0.726,
+     "frac_bf_differs": 0.12
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.781,
+     "R2_bf_khop_dist(k=iter)": 0.766,
+     "frac_bf_differs": 0.031
+    }
+   ]
+  },
+  "antibf": {
+   "acc_T": 0.988,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.06,
+     1
+    ],
+    "4": [
+     0.07,
+     3
+    ],
+    "5": [
+     0.08,
+     5
+    ],
+    "6": [
+     0.09,
+     5
+    ],
+    "7": [
+     0.07,
+     7
+    ],
+    "8": [
+     0.07,
+     7
+    ],
+    "9": [
+     0.08,
+     9
+    ],
+    "10": [
+     0.06,
+     11
+    ],
+    "11": [
+     0.06,
+     11
+    ],
+    "12": [
+     0.03,
+     11
+    ],
+    "13": [
+     0.02,
+     12
+    ],
+    "14": [
+     0.0,
+     1
+    ],
+    "15": [
+     0.0,
+     1
+    ],
+    "16": [
+     0.02,
+     11
+    ],
+    "17": [
+     0.0,
+     1
+    ]
+   },
+   "settle_by_depth": {
+    "4": [
+     9.35,
+     20
+    ],
+    "5": [
+     9.35,
+     46
+    ],
+    "6": [
+     11.51,
+     47
+    ],
+    "7": [
+     14.53,
+     51
+    ],
+    "8": [
+     13.44,
+     54
+    ],
+    "9": [
+     16.29,
+     42
+    ],
+    "10": [
+     15.05,
+     40
+    ],
+    "11": [
+     10.0,
+     30
+    ],
+    "12": [
+     11.71,
+     34
+    ],
+    "13": [
+     10.0,
+     12
+    ],
+    "14": [
+     13.32,
+     22
+    ],
+    "15": [
+     11.57,
+     14
+    ],
+    "16": [
+     12.47,
+     17
+    ],
+    "17": [
+     8.15,
+     13
+    ],
+    "18": [
+     14.45,
+     11
+    ],
+    "19": [
+     12.79,
+     19
+    ],
+    "20": [
+     8.91,
+     11
+    ],
+    "21": [
+     8.8,
+     15
+    ],
+    "22": [
+     8.82,
+     11
+    ],
+    "23": [
+     10.0,
+     11
+    ]
+   },
+   "rho_depth": 0.28,
+   "rho_n": 0.42,
+   "settle_coef": {
+    "R2": 0.09,
+    "coef_hops": -2.167,
+    "coef_drank": 1.087,
+    "coef_dist": 2.819,
+    "R2_hops_only": 0.002,
+    "R2_drank_only": 0.013,
+    "R2_dist_only": 0.066
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.493,
+     "R2_bf_khop_dist(k=iter)": 0.97,
+     "frac_bf_differs": 0.591
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.547,
+     "R2_bf_khop_dist(k=iter)": 0.71,
+     "frac_bf_differs": 0.609
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.575,
+     "R2_bf_khop_dist(k=iter)": 0.629,
+     "frac_bf_differs": 0.564
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.6,
+     "R2_bf_khop_dist(k=iter)": 0.58,
+     "frac_bf_differs": 0.499
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.67,
+     "R2_bf_khop_dist(k=iter)": 0.555,
+     "frac_bf_differs": 0.358
+    }
+   ]
+  },
+  "pairs": {
+   "in-dist": {
+    "worked_bf/same/dij": [
+     0.3,
+     0.13,
+     0.57
+    ],
+    "worked_pairs": 592,
+    "all_bf_share_decided": 0.31
+   },
+   "sparse": {
+    "worked_bf/same/dij": [
+     0.32,
+     0.09,
+     0.59
+    ],
+    "worked_pairs": 2798,
+    "all_bf_share_decided": 0.3
+   },
+   "antibf": {
+    "worked_bf/same/dij": [
+     0.57,
+     0.1,
+     0.34
+    ],
+    "worked_pairs": 389,
+    "all_bf_share_decided": 0.56
+   }
+  },
+  "depth_vs_n_fit": {
+   "intercept": 6.148,
+   "per_depth": -0.035,
+   "per_n": 0.071,
+   "cells": 16
+  },
+  "depth_vs_n_cells": {
+   "d4 n8": [
+    0.988,
+    6.3
+   ],
+   "d4 n24": [
+    0.887,
+    7.15
+   ],
+   "d4 n40": [
+    0.838,
+    7.64
+   ],
+   "d4 n64": [
+    0.725,
+    9.76
+   ],
+   "d8 n12": [
+    0.963,
+    7.42
+   ],
+   "d8 n24": [
+    0.9,
+    9.35
+   ],
+   "d8 n40": [
+    0.825,
+    9.47
+   ],
+   "d8 n64": [
+    0.812,
+    11.43
+   ],
+   "d12 n16": [
+    0.95,
+    6.21
+   ],
+   "d12 n24": [
+    0.988,
+    7.81
+   ],
+   "d12 n40": [
+    0.825,
+    8.62
+   ],
+   "d12 n64": [
+    0.75,
+    10.18
+   ],
+   "d16 n20": [
+    0.95,
+    6.72
+   ],
+   "d16 n24": [
+    0.95,
+    5.76
+   ],
+   "d16 n40": [
+    0.875,
+    9.41
+   ],
+   "d16 n64": [
+    0.725,
+    9.59
+   ]
+  }
+ },
+ "antibf56_seed2": {
+  "in-dist": {
+   "acc_T": 0.926,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.12,
+     1
+    ],
+    "4": [
+     0.14,
+     2
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     6.08,
+     119
+    ],
+    "2": [
+     9.73,
+     111
+    ],
+    "3": [
+     10.16,
+     179
+    ],
+    "4": [
+     14.92,
+     192
+    ],
+    "5": [
+     19.44,
+     99
+    ],
+    "6": [
+     21.0,
+     30
+    ]
+   },
+   "rho_depth": 0.47,
+   "rho_n": 0.26,
+   "settle_coef": {
+    "R2": 0.029,
+    "coef_hops": -1.568,
+    "coef_drank": 0.551,
+    "coef_dist": 2.131,
+    "R2_hops_only": 0.001,
+    "R2_drank_only": 0.005,
+    "R2_dist_only": 0.018
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.808,
+     "R2_bf_khop_dist(k=iter)": 0.859,
+     "frac_bf_differs": 0.128
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.778,
+     "R2_bf_khop_dist(k=iter)": 0.768,
+     "frac_bf_differs": 0.167
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.814,
+     "R2_bf_khop_dist(k=iter)": 0.78,
+     "frac_bf_differs": 0.093
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.843,
+     "R2_bf_khop_dist(k=iter)": 0.83,
+     "frac_bf_differs": 0.033
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.876,
+     "R2_bf_khop_dist(k=iter)": 0.875,
+     "frac_bf_differs": 0.001
+    }
+   ]
+  },
+  "sparse": {
+   "acc_T": 0.885,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.09,
+     1
+    ],
+    "4": [
+     0.11,
+     1
+    ],
+    "5": [
+     0.08,
+     1
+    ],
+    "6": [
+     0.14,
+     1
+    ],
+    "7": [
+     0.09,
+     1
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     11.47,
+     19
+    ],
+    "2": [
+     6.18,
+     11
+    ],
+    "4": [
+     31.43,
+     14
+    ],
+    "5": [
+     30.56,
+     34
+    ],
+    "6": [
+     30.43,
+     28
+    ],
+    "7": [
+     23.12,
+     17
+    ]
+   },
+   "rho_depth": 0.39,
+   "rho_n": 0.24,
+   "settle_coef": {
+    "R2": 0.029,
+    "coef_hops": -2.535,
+    "coef_drank": -0.186,
+    "coef_dist": 3.106,
+    "R2_hops_only": 0.001,
+    "R2_drank_only": 0.0,
+    "R2_dist_only": 0.008
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.838,
+     "R2_bf_khop_dist(k=iter)": 0.859,
+     "frac_bf_differs": 0.064
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.755,
+     "R2_bf_khop_dist(k=iter)": 0.752,
+     "frac_bf_differs": 0.138
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.734,
+     "R2_bf_khop_dist(k=iter)": 0.684,
+     "frac_bf_differs": 0.157
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.746,
+     "R2_bf_khop_dist(k=iter)": 0.698,
+     "frac_bf_differs": 0.12
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.799,
+     "R2_bf_khop_dist(k=iter)": 0.783,
+     "frac_bf_differs": 0.031
+    }
+   ]
+  },
+  "antibf": {
+   "acc_T": 0.986,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.06,
+     3
+    ],
+    "4": [
+     0.07,
+     3
+    ],
+    "5": [
+     0.08,
+     5
+    ],
+    "6": [
+     0.08,
+     5
+    ],
+    "7": [
+     0.09,
+     7
+    ],
+    "8": [
+     0.07,
+     7
+    ],
+    "9": [
+     0.07,
+     9
+    ],
+    "10": [
+     0.06,
+     15
+    ],
+    "11": [
+     0.04,
+     11
+    ],
+    "12": [
+     0.04,
+     16
+    ],
+    "13": [
+     0.02,
+     12
+    ],
+    "14": [
+     0.0,
+     1
+    ],
+    "15": [
+     0.0,
+     1
+    ],
+    "16": [
+     0.0,
+     1
+    ],
+    "17": [
+     0.0,
+     1
+    ]
+   },
+   "settle_by_depth": {
+    "4": [
+     1.61,
+     18
+    ],
+    "5": [
+     4.25,
+     44
+    ],
+    "6": [
+     6.42,
+     50
+    ],
+    "7": [
+     9.46,
+     48
+    ],
+    "8": [
+     5.24,
+     50
+    ],
+    "9": [
+     12.2,
+     40
+    ],
+    "10": [
+     3.5,
+     38
+    ],
+    "11": [
+     9.94,
+     33
+    ],
+    "12": [
+     11.35,
+     37
+    ],
+    "13": [
+     8.07,
+     14
+    ],
+    "14": [
+     7.77,
+     22
+    ],
+    "15": [
+     1.54,
+     13
+    ],
+    "16": [
+     2.81,
+     16
+    ],
+    "17": [
+     1.0,
+     13
+    ],
+    "18": [
+     6.73,
+     11
+    ],
+    "19": [
+     2.21,
+     19
+    ],
+    "20": [
+     2.18,
+     11
+    ],
+    "21": [
+     2.13,
+     15
+    ],
+    "22": [
+     1.09,
+     11
+    ],
+    "23": [
+     1.0,
+     11
+    ]
+   },
+   "rho_depth": -0.22,
+   "rho_n": 0.06,
+   "settle_coef": {
+    "R2": 0.089,
+    "coef_hops": -1.811,
+    "coef_drank": 0.805,
+    "coef_dist": 2.211,
+    "R2_hops_only": 0.001,
+    "R2_drank_only": 0.009,
+    "R2_dist_only": 0.059
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.477,
+     "R2_bf_khop_dist(k=iter)": 0.86,
+     "frac_bf_differs": 0.591
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.602,
+     "R2_bf_khop_dist(k=iter)": 0.753,
+     "frac_bf_differs": 0.609
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.575,
+     "R2_bf_khop_dist(k=iter)": 0.62,
+     "frac_bf_differs": 0.564
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.607,
+     "R2_bf_khop_dist(k=iter)": 0.581,
+     "frac_bf_differs": 0.499
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.686,
+     "R2_bf_khop_dist(k=iter)": 0.555,
+     "frac_bf_differs": 0.358
+    }
+   ]
+  },
+  "pairs": {
+   "in-dist": {
+    "worked_bf/same/dij": [
+     0.34,
+     0.13,
+     0.53
+    ],
+    "worked_pairs": 415,
+    "all_bf_share_decided": 0.3
+   },
+   "sparse": {
+    "worked_bf/same/dij": [
+     0.33,
+     0.11,
+     0.56
+    ],
+    "worked_pairs": 1621,
+    "all_bf_share_decided": 0.3
+   },
+   "antibf": {
+    "worked_bf/same/dij": [
+     0.62,
+     0.1,
+     0.28
+    ],
+    "worked_pairs": 283,
+    "all_bf_share_decided": 0.58
+   }
+  },
+  "depth_vs_n_fit": {
+   "intercept": -1.202,
+   "per_depth": 0.088,
+   "per_n": 0.151,
+   "cells": 16
+  },
+  "depth_vs_n_cells": {
+   "d4 n8": [
+    0.963,
+    1.26
+   ],
+   "d4 n24": [
+    0.938,
+    3.27
+   ],
+   "d4 n40": [
+    0.838,
+    3.69
+   ],
+   "d4 n64": [
+    0.8,
+    8.2
+   ],
+   "d8 n12": [
+    0.988,
+    1.56
+   ],
+   "d8 n24": [
+    0.925,
+    4.65
+   ],
+   "d8 n40": [
+    0.887,
+    6.58
+   ],
+   "d8 n64": [
+    0.9,
+    8.0
+   ],
+   "d12 n16": [
+    0.988,
+    2.95
+   ],
+   "d12 n24": [
+    0.988,
+    2.7
+   ],
+   "d12 n40": [
+    0.9,
+    5.56
+   ],
+   "d12 n64": [
+    0.887,
+    10.59
+   ],
+   "d16 n20": [
+    0.95,
+    1.53
+   ],
+   "d16 n24": [
+    0.975,
+    2.38
+   ],
+   "d16 n40": [
+    0.938,
+    7.36
+   ],
+   "d16 n64": [
+    0.85,
+    11.24
+   ]
+  }
+ },
+ "base_seed0": {
+  "in-dist": {
+   "acc_T": 0.997,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.39,
+     2
+    ],
+    "4": [
+     0.49,
+     3
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     1.06,
+     120
+    ],
+    "2": [
+     1.24,
+     123
+    ],
+    "3": [
+     1.92,
+     286
+    ],
+    "4": [
+     2.59,
+     377
+    ],
+    "5": [
+     3.08,
+     211
+    ],
+    "6": [
+     4.27,
+     82
+    ],
+    "7": [
+     4.44,
+     18
+    ]
+   },
+   "rho_depth": 0.59,
+   "rho_n": 0.39,
+   "settle_coef": {
+    "R2": 0.056,
+    "coef_hops": 0.102,
+    "coef_drank": 0.129,
+    "coef_dist": 0.013,
+    "R2_hops_only": 0.043,
+    "R2_drank_only": 0.047,
+    "R2_dist_only": 0.027
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.883,
+     "R2_bf_khop_dist(k=iter)": 1.0,
+     "frac_bf_differs": 0.128
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.936,
+     "R2_bf_khop_dist(k=iter)": 0.984,
+     "frac_bf_differs": 0.167
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.973,
+     "R2_bf_khop_dist(k=iter)": 0.987,
+     "frac_bf_differs": 0.093
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.988,
+     "R2_bf_khop_dist(k=iter)": 0.991,
+     "frac_bf_differs": 0.033
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.995,
+     "R2_bf_khop_dist(k=iter)": 0.995,
+     "frac_bf_differs": 0.001
+    }
+   ]
+  },
+  "sparse": {
+   "acc_T": 0.995,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.43,
+     2
+    ],
+    "4": [
+     0.46,
+     3
+    ],
+    "5": [
+     0.51,
+     4
+    ],
+    "6": [
+     0.53,
+     5
+    ],
+    "7": [
+     0.58,
+     6
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     1.1,
+     20
+    ],
+    "2": [
+     1.36,
+     14
+    ],
+    "4": [
+     2.87,
+     39
+    ],
+    "5": [
+     3.95,
+     151
+    ],
+    "6": [
+     5.07,
+     184
+    ],
+    "7": [
+     6.2,
+     112
+    ],
+    "8": [
+     6.67,
+     76
+    ],
+    "9": [
+     8.04,
+     28
+    ],
+    "10": [
+     7.44,
+     18
+    ]
+   },
+   "rho_depth": 0.6,
+   "rho_n": 0.33,
+   "settle_coef": {
+    "R2": 0.073,
+    "coef_hops": 0.29,
+    "coef_drank": 0.08,
+    "coef_dist": 0.06,
+    "R2_hops_only": 0.07,
+    "R2_drank_only": 0.043,
+    "R2_dist_only": 0.051
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.942,
+     "R2_bf_khop_dist(k=iter)": 1.0,
+     "frac_bf_differs": 0.064
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.935,
+     "R2_bf_khop_dist(k=iter)": 0.981,
+     "frac_bf_differs": 0.138
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.95,
+     "R2_bf_khop_dist(k=iter)": 0.979,
+     "frac_bf_differs": 0.157
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.969,
+     "R2_bf_khop_dist(k=iter)": 0.981,
+     "frac_bf_differs": 0.12
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.986,
+     "R2_bf_khop_dist(k=iter)": 0.988,
+     "frac_bf_differs": 0.031
+    }
+   ]
+  },
+  "antibf": {
+   "acc_T": 0.966,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.38,
+     3
+    ],
+    "4": [
+     0.49,
+     3
+    ],
+    "5": [
+     0.47,
+     4
+    ],
+    "6": [
+     0.52,
+     5
+    ],
+    "7": [
+     0.54,
+     6
+    ],
+    "8": [
+     0.59,
+     7
+    ],
+    "9": [
+     0.62,
+     8
+    ],
+    "10": [
+     0.63,
+     9
+    ],
+    "11": [
+     0.65,
+     10
+    ],
+    "12": [
+     0.67,
+     11
+    ],
+    "13": [
+     0.63,
+     12
+    ],
+    "14": [
+     0.55,
+     13
+    ],
+    "15": [
+     0.51,
+     14
+    ],
+    "16": [
+     0.48,
+     15
+    ],
+    "17": [
+     0.47,
+     15
+    ]
+   },
+   "settle_by_depth": {
+    "4": [
+     1.84,
+     19
+    ],
+    "5": [
+     4.42,
+     45
+    ],
+    "6": [
+     4.9,
+     49
+    ],
+    "7": [
+     6.62,
+     47
+    ],
+    "8": [
+     7.35,
+     52
+    ],
+    "9": [
+     8.14,
+     35
+    ],
+    "10": [
+     8.6,
+     35
+    ],
+    "11": [
+     10.3,
+     23
+    ],
+    "12": [
+     10.84,
+     25
+    ],
+    "14": [
+     12.43,
+     14
+    ]
+   },
+   "rho_depth": 0.67,
+   "rho_n": 0.5,
+   "settle_coef": {
+    "R2": 0.061,
+    "coef_hops": 0.395,
+    "coef_drank": 0.184,
+    "coef_dist": 0.32,
+    "R2_hops_only": 0.052,
+    "R2_drank_only": 0.044,
+    "R2_dist_only": 0.042
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.492,
+     "R2_bf_khop_dist(k=iter)": 1.0,
+     "frac_bf_differs": 0.591
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.587,
+     "R2_bf_khop_dist(k=iter)": 0.977,
+     "frac_bf_differs": 0.609
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.645,
+     "R2_bf_khop_dist(k=iter)": 0.943,
+     "frac_bf_differs": 0.564
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.686,
+     "R2_bf_khop_dist(k=iter)": 0.926,
+     "frac_bf_differs": 0.499
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.75,
+     "R2_bf_khop_dist(k=iter)": 0.918,
+     "frac_bf_differs": 0.358
+    }
+   ]
+  },
+  "pairs": {
+   "in-dist": {
+    "worked_bf/same/dij": [
+     0.42,
+     0.38,
+     0.2
+    ],
+    "worked_pairs": 382,
+    "all_bf_share_decided": 0.49
+   },
+   "sparse": {
+    "worked_bf/same/dij": [
+     0.56,
+     0.31,
+     0.13
+    ],
+    "worked_pairs": 2691,
+    "all_bf_share_decided": 0.49
+   },
+   "antibf": {
+    "worked_bf/same/dij": [
+     0.65,
+     0.11,
+     0.25
+    ],
+    "worked_pairs": 412,
+    "all_bf_share_decided": 0.67
+   }
+  },
+  "depth_vs_n_fit": {
+   "intercept": -2.754,
+   "per_depth": 0.576,
+   "per_n": 0.099,
+   "cells": 13
+  },
+  "depth_vs_n_cells": {
+   "d4 n8": [
+    1.0,
+    1.2
+   ],
+   "d4 n24": [
+    0.975,
+    2.74
+   ],
+   "d4 n40": [
+    0.988,
+    3.57
+   ],
+   "d4 n64": [
+    0.9,
+    4.61
+   ],
+   "d8 n12": [
+    0.988,
+    2.76
+   ],
+   "d8 n24": [
+    0.9,
+    6.25
+   ],
+   "d8 n40": [
+    0.738,
+    6.64
+   ],
+   "d8 n64": [
+    0.45,
+    9.33
+   ],
+   "d12 n16": [
+    0.95,
+    3.95
+   ],
+   "d12 n24": [
+    0.825,
+    7.98
+   ],
+   "d12 n40": [
+    0.412,
+    11.03
+   ],
+   "d12 n64": [
+    0.175,
+    11.43
+   ],
+   "d16 n20": [
+    0.838,
+    5.91
+   ],
+   "d16 n24": [
+    0.7,
+    9.71
+   ],
+   "d16 n40": [
+    0.263,
+    12.33
+   ],
+   "d16 n64": [
+    0.013,
+    7.0
+   ]
+  }
+ },
+ "base_seed1": {
+  "in-dist": {
+   "acc_T": 0.997,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.35,
+     2
+    ],
+    "4": [
+     0.47,
+     3
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     1.02,
+     120
+    ],
+    "2": [
+     1.27,
+     123
+    ],
+    "3": [
+     2.19,
+     285
+    ],
+    "4": [
+     2.69,
+     371
+    ],
+    "5": [
+     3.24,
+     209
+    ],
+    "6": [
+     3.88,
+     81
+    ],
+    "7": [
+     3.78,
+     18
+    ]
+   },
+   "rho_depth": 0.56,
+   "rho_n": 0.38,
+   "settle_coef": {
+    "R2": 0.063,
+    "coef_hops": 0.114,
+    "coef_drank": 0.162,
+    "coef_dist": -0.011,
+    "R2_hops_only": 0.046,
+    "R2_drank_only": 0.055,
+    "R2_dist_only": 0.024
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.882,
+     "R2_bf_khop_dist(k=iter)": 0.999,
+     "frac_bf_differs": 0.128
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.937,
+     "R2_bf_khop_dist(k=iter)": 0.984,
+     "frac_bf_differs": 0.167
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.976,
+     "R2_bf_khop_dist(k=iter)": 0.982,
+     "frac_bf_differs": 0.093
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.989,
+     "R2_bf_khop_dist(k=iter)": 0.989,
+     "frac_bf_differs": 0.033
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.994,
+     "R2_bf_khop_dist(k=iter)": 0.994,
+     "frac_bf_differs": 0.001
+    }
+   ]
+  },
+  "sparse": {
+   "acc_T": 0.995,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.39,
+     2
+    ],
+    "4": [
+     0.45,
+     3
+    ],
+    "5": [
+     0.48,
+     4
+    ],
+    "6": [
+     0.49,
+     5
+    ],
+    "7": [
+     0.56,
+     6
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     1.05,
+     20
+    ],
+    "2": [
+     1.21,
+     14
+    ],
+    "3": [
+     1.7,
+     10
+    ],
+    "4": [
+     2.92,
+     39
+    ],
+    "5": [
+     4.39,
+     154
+    ],
+    "6": [
+     5.76,
+     181
+    ],
+    "7": [
+     7.1,
+     115
+    ],
+    "8": [
+     11.18,
+     76
+    ],
+    "9": [
+     13.07,
+     28
+    ],
+    "10": [
+     16.26,
+     19
+    ]
+   },
+   "rho_depth": 0.57,
+   "rho_n": 0.39,
+   "settle_coef": {
+    "R2": 0.038,
+    "coef_hops": 0.42,
+    "coef_drank": 0.072,
+    "coef_dist": 0.062,
+    "R2_hops_only": 0.037,
+    "R2_drank_only": 0.02,
+    "R2_dist_only": 0.025
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.942,
+     "R2_bf_khop_dist(k=iter)": 0.999,
+     "frac_bf_differs": 0.064
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.934,
+     "R2_bf_khop_dist(k=iter)": 0.985,
+     "frac_bf_differs": 0.138
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.95,
+     "R2_bf_khop_dist(k=iter)": 0.974,
+     "frac_bf_differs": 0.157
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.969,
+     "R2_bf_khop_dist(k=iter)": 0.977,
+     "frac_bf_differs": 0.12
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.986,
+     "R2_bf_khop_dist(k=iter)": 0.987,
+     "frac_bf_differs": 0.031
+    }
+   ]
+  },
+  "antibf": {
+   "acc_T": 0.951,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.32,
+     2
+    ],
+    "4": [
+     0.4,
+     3
+    ],
+    "5": [
+     0.41,
+     4
+    ],
+    "6": [
+     0.45,
+     5
+    ],
+    "7": [
+     0.46,
+     6
+    ],
+    "8": [
+     0.49,
+     7
+    ],
+    "9": [
+     0.5,
+     8
+    ],
+    "10": [
+     0.53,
+     9
+    ],
+    "11": [
+     0.55,
+     10
+    ],
+    "12": [
+     0.56,
+     12
+    ],
+    "13": [
+     0.56,
+     13
+    ],
+    "14": [
+     0.52,
+     14
+    ],
+    "15": [
+     0.55,
+     15
+    ],
+    "16": [
+     0.55,
+     16
+    ],
+    "17": [
+     0.51,
+     16
+    ]
+   },
+   "settle_by_depth": {
+    "4": [
+     2.7,
+     20
+    ],
+    "5": [
+     4.35,
+     40
+    ],
+    "6": [
+     4.29,
+     41
+    ],
+    "7": [
+     6.28,
+     36
+    ],
+    "8": [
+     6.74,
+     42
+    ],
+    "9": [
+     9.55,
+     29
+    ],
+    "10": [
+     8.83,
+     30
+    ],
+    "11": [
+     9.84,
+     19
+    ],
+    "12": [
+     8.95,
+     20
+    ]
+   },
+   "rho_depth": 0.59,
+   "rho_n": 0.49,
+   "settle_coef": {
+    "R2": 0.061,
+    "coef_hops": 0.388,
+    "coef_drank": 0.203,
+    "coef_dist": 0.363,
+    "R2_hops_only": 0.051,
+    "R2_drank_only": 0.044,
+    "R2_dist_only": 0.043
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.482,
+     "R2_bf_khop_dist(k=iter)": 1.0,
+     "frac_bf_differs": 0.591
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.638,
+     "R2_bf_khop_dist(k=iter)": 0.982,
+     "frac_bf_differs": 0.609
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.673,
+     "R2_bf_khop_dist(k=iter)": 0.949,
+     "frac_bf_differs": 0.564
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.742,
+     "R2_bf_khop_dist(k=iter)": 0.908,
+     "frac_bf_differs": 0.499
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.844,
+     "R2_bf_khop_dist(k=iter)": 0.921,
+     "frac_bf_differs": 0.358
+    }
+   ]
+  },
+  "pairs": {
+   "in-dist": {
+    "worked_bf/same/dij": [
+     0.4,
+     0.32,
+     0.28
+    ],
+    "worked_pairs": 306,
+    "all_bf_share_decided": 0.56
+   },
+   "sparse": {
+    "worked_bf/same/dij": [
+     0.56,
+     0.27,
+     0.17
+    ],
+    "worked_pairs": 2407,
+    "all_bf_share_decided": 0.51
+   },
+   "antibf": {
+    "worked_bf/same/dij": [
+     0.71,
+     0.12,
+     0.17
+    ],
+    "worked_pairs": 439,
+    "all_bf_share_decided": 0.67
+   }
+  },
+  "depth_vs_n_fit": {
+   "intercept": -2.005,
+   "per_depth": 0.526,
+   "per_n": 0.079,
+   "cells": 10
+  },
+  "depth_vs_n_cells": {
+   "d4 n8": [
+    1.0,
+    1.27
+   ],
+   "d4 n24": [
+    0.988,
+    2.67
+   ],
+   "d4 n40": [
+    0.975,
+    3.67
+   ],
+   "d4 n64": [
+    0.662,
+    4.98
+   ],
+   "d8 n12": [
+    0.988,
+    2.25
+   ],
+   "d8 n24": [
+    0.6,
+    6.94
+   ],
+   "d8 n40": [
+    0.263,
+    8.33
+   ],
+   "d8 n64": [
+    0.075,
+    18.17
+   ],
+   "d12 n16": [
+    0.925,
+    3.24
+   ],
+   "d12 n24": [
+    0.375,
+    7.6
+   ],
+   "d12 n40": [
+    0.075,
+    6.5
+   ],
+   "d12 n64": [
+    0.037,
+    26.0
+   ],
+   "d16 n20": [
+    0.662,
+    7.17
+   ],
+   "d16 n24": [
+    0.388,
+    9.58
+   ],
+   "d16 n40": [
+    0.025,
+    14.0
+   ],
+   "d16 n64": [
+    0.0,
+    null
+   ]
+  }
+ },
+ "base_seed2": {
+  "in-dist": {
+   "acc_T": 0.997,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.43,
+     2
+    ],
+    "4": [
+     0.53,
+     3
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     1.06,
+     120
+    ],
+    "2": [
+     1.2,
+     123
+    ],
+    "3": [
+     1.88,
+     281
+    ],
+    "4": [
+     2.72,
+     379
+    ],
+    "5": [
+     3.13,
+     210
+    ],
+    "6": [
+     4.17,
+     81
+    ],
+    "7": [
+     3.83,
+     18
+    ]
+   },
+   "rho_depth": 0.59,
+   "rho_n": 0.38,
+   "settle_coef": {
+    "R2": 0.059,
+    "coef_hops": 0.142,
+    "coef_drank": 0.12,
+    "coef_dist": -0.004,
+    "R2_hops_only": 0.049,
+    "R2_drank_only": 0.046,
+    "R2_dist_only": 0.026
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.882,
+     "R2_bf_khop_dist(k=iter)": 0.999,
+     "frac_bf_differs": 0.128
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.939,
+     "R2_bf_khop_dist(k=iter)": 0.982,
+     "frac_bf_differs": 0.167
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.975,
+     "R2_bf_khop_dist(k=iter)": 0.987,
+     "frac_bf_differs": 0.093
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.99,
+     "R2_bf_khop_dist(k=iter)": 0.993,
+     "frac_bf_differs": 0.033
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.996,
+     "R2_bf_khop_dist(k=iter)": 0.996,
+     "frac_bf_differs": 0.001
+    }
+   ]
+  },
+  "sparse": {
+   "acc_T": 0.995,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.46,
+     2
+    ],
+    "4": [
+     0.63,
+     3
+    ],
+    "5": [
+     0.63,
+     4
+    ],
+    "6": [
+     0.58,
+     5
+    ],
+    "7": [
+     0.74,
+     6
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     1.1,
+     20
+    ],
+    "2": [
+     1.36,
+     14
+    ],
+    "4": [
+     2.83,
+     36
+    ],
+    "5": [
+     4.22,
+     152
+    ],
+    "6": [
+     5.15,
+     188
+    ],
+    "7": [
+     6.02,
+     113
+    ],
+    "8": [
+     7.39,
+     75
+    ],
+    "9": [
+     6.96,
+     28
+    ],
+    "10": [
+     8.35,
+     20
+    ]
+   },
+   "rho_depth": 0.55,
+   "rho_n": 0.36,
+   "settle_coef": {
+    "R2": 0.073,
+    "coef_hops": 0.347,
+    "coef_drank": 0.102,
+    "coef_dist": -0.012,
+    "R2_hops_only": 0.07,
+    "R2_drank_only": 0.043,
+    "R2_dist_only": 0.042
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.942,
+     "R2_bf_khop_dist(k=iter)": 0.999,
+     "frac_bf_differs": 0.064
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.934,
+     "R2_bf_khop_dist(k=iter)": 0.98,
+     "frac_bf_differs": 0.138
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.948,
+     "R2_bf_khop_dist(k=iter)": 0.977,
+     "frac_bf_differs": 0.157
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.967,
+     "R2_bf_khop_dist(k=iter)": 0.981,
+     "frac_bf_differs": 0.12
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.988,
+     "R2_bf_khop_dist(k=iter)": 0.99,
+     "frac_bf_differs": 0.031
+    }
+   ]
+  },
+  "antibf": {
+   "acc_T": 0.961,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.39,
+     2
+    ],
+    "4": [
+     0.51,
+     3
+    ],
+    "5": [
+     0.57,
+     4
+    ],
+    "6": [
+     0.63,
+     5
+    ],
+    "7": [
+     0.65,
+     6
+    ],
+    "8": [
+     0.64,
+     7
+    ],
+    "9": [
+     0.62,
+     8
+    ],
+    "10": [
+     0.65,
+     10
+    ],
+    "11": [
+     0.65,
+     10
+    ],
+    "12": [
+     0.62,
+     11
+    ],
+    "13": [
+     0.53,
+     11
+    ],
+    "14": [
+     0.44,
+     14
+    ],
+    "15": [
+     0.36,
+     14
+    ],
+    "16": [
+     0.36,
+     16
+    ],
+    "17": [
+     0.35,
+     6
+    ]
+   },
+   "settle_by_depth": {
+    "4": [
+     2.29,
+     17
+    ],
+    "5": [
+     4.79,
+     43
+    ],
+    "6": [
+     6.77,
+     47
+    ],
+    "7": [
+     6.21,
+     43
+    ],
+    "8": [
+     6.63,
+     49
+    ],
+    "9": [
+     7.18,
+     28
+    ],
+    "10": [
+     7.5,
+     32
+    ],
+    "11": [
+     9.79,
+     19
+    ],
+    "12": [
+     7.7,
+     23
+    ],
+    "14": [
+     11.85,
+     13
+    ]
+   },
+   "rho_depth": 0.64,
+   "rho_n": 0.49,
+   "settle_coef": {
+    "R2": 0.073,
+    "coef_hops": 0.305,
+    "coef_drank": 0.29,
+    "coef_dist": 0.265,
+    "R2_hops_only": 0.062,
+    "R2_drank_only": 0.059,
+    "R2_dist_only": 0.047
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.493,
+     "R2_bf_khop_dist(k=iter)": 0.999,
+     "frac_bf_differs": 0.591
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.64,
+     "R2_bf_khop_dist(k=iter)": 0.981,
+     "frac_bf_differs": 0.609
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.693,
+     "R2_bf_khop_dist(k=iter)": 0.959,
+     "frac_bf_differs": 0.564
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.736,
+     "R2_bf_khop_dist(k=iter)": 0.952,
+     "frac_bf_differs": 0.499
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.825,
+     "R2_bf_khop_dist(k=iter)": 0.957,
+     "frac_bf_differs": 0.358
+    }
+   ]
+  },
+  "pairs": {
+   "in-dist": {
+    "worked_bf/same/dij": [
+     0.47,
+     0.35,
+     0.18
+    ],
+    "worked_pairs": 317,
+    "all_bf_share_decided": 0.53
+   },
+   "sparse": {
+    "worked_bf/same/dij": [
+     0.61,
+     0.28,
+     0.12
+    ],
+    "worked_pairs": 2846,
+    "all_bf_share_decided": 0.52
+   },
+   "antibf": {
+    "worked_bf/same/dij": [
+     0.66,
+     0.12,
+     0.22
+    ],
+    "worked_pairs": 421,
+    "all_bf_share_decided": 0.7
+   }
+  },
+  "depth_vs_n_fit": {
+   "intercept": -1.674,
+   "per_depth": 0.523,
+   "per_n": 0.074,
+   "cells": 12
+  },
+  "depth_vs_n_cells": {
+   "d4 n8": [
+    1.0,
+    1.23
+   ],
+   "d4 n24": [
+    1.0,
+    2.9
+   ],
+   "d4 n40": [
+    0.95,
+    3.54
+   ],
+   "d4 n64": [
+    0.9,
+    4.76
+   ],
+   "d8 n12": [
+    0.975,
+    2.92
+   ],
+   "d8 n24": [
+    0.688,
+    6.2
+   ],
+   "d8 n40": [
+    0.575,
+    6.83
+   ],
+   "d8 n64": [
+    0.325,
+    8.12
+   ],
+   "d12 n16": [
+    0.9,
+    5.25
+   ],
+   "d12 n24": [
+    0.55,
+    7.16
+   ],
+   "d12 n40": [
+    0.175,
+    9.14
+   ],
+   "d12 n64": [
+    0.1,
+    9.38
+   ],
+   "d16 n20": [
+    0.688,
+    6.71
+   ],
+   "d16 n24": [
+    0.438,
+    9.49
+   ],
+   "d16 n40": [
+    0.087,
+    8.43
+   ],
+   "d16 n64": [
+    0.025,
+    9.5
+   ]
+  }
+ },
+ "bigvar_seed0": {
+  "in-dist": {
+   "acc_T": 0.976,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.49,
+     2
+    ],
+    "4": [
+     0.4,
+     3
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     1.0,
+     120
+    ],
+    "2": [
+     2.32,
+     117
+    ],
+    "3": [
+     3.41,
+     241
+    ],
+    "4": [
+     4.01,
+     303
+    ],
+    "5": [
+     3.82,
+     167
+    ],
+    "6": [
+     6.68,
+     62
+    ],
+    "7": [
+     3.69,
+     16
+    ]
+   },
+   "rho_depth": 0.56,
+   "rho_n": 0.32,
+   "settle_coef": {
+    "R2": 0.016,
+    "coef_hops": 0.167,
+    "coef_drank": 0.245,
+    "coef_dist": -0.068,
+    "R2_hops_only": 0.011,
+    "R2_drank_only": 0.015,
+    "R2_dist_only": 0.005
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.877,
+     "R2_bf_khop_dist(k=iter)": 0.99,
+     "frac_bf_differs": 0.128
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.909,
+     "R2_bf_khop_dist(k=iter)": 0.962,
+     "frac_bf_differs": 0.167
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.935,
+     "R2_bf_khop_dist(k=iter)": 0.946,
+     "frac_bf_differs": 0.093
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.956,
+     "R2_bf_khop_dist(k=iter)": 0.957,
+     "frac_bf_differs": 0.033
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.954,
+     "R2_bf_khop_dist(k=iter)": 0.954,
+     "frac_bf_differs": 0.001
+    }
+   ]
+  },
+  "sparse": {
+   "acc_T": 0.975,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.44,
+     2
+    ],
+    "4": [
+     0.26,
+     3
+    ],
+    "5": [
+     0.34,
+     4
+    ],
+    "6": [
+     0.27,
+     6
+    ],
+    "7": [
+     0.44,
+     6
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     1.0,
+     20
+    ],
+    "2": [
+     1.29,
+     14
+    ],
+    "4": [
+     3.47,
+     32
+    ],
+    "5": [
+     6.48,
+     101
+    ],
+    "6": [
+     7.55,
+     113
+    ],
+    "7": [
+     6.8,
+     66
+    ],
+    "8": [
+     8.81,
+     52
+    ],
+    "9": [
+     9.17,
+     23
+    ],
+    "10": [
+     8.93,
+     15
+    ]
+   },
+   "rho_depth": 0.52,
+   "rho_n": 0.32,
+   "settle_coef": {
+    "R2": 0.02,
+    "coef_hops": 0.208,
+    "coef_drank": 0.195,
+    "coef_dist": 0.039,
+    "R2_hops_only": 0.017,
+    "R2_drank_only": 0.016,
+    "R2_dist_only": 0.013
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.935,
+     "R2_bf_khop_dist(k=iter)": 0.99,
+     "frac_bf_differs": 0.064
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.907,
+     "R2_bf_khop_dist(k=iter)": 0.955,
+     "frac_bf_differs": 0.138
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.914,
+     "R2_bf_khop_dist(k=iter)": 0.94,
+     "frac_bf_differs": 0.157
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.941,
+     "R2_bf_khop_dist(k=iter)": 0.952,
+     "frac_bf_differs": 0.12
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.946,
+     "R2_bf_khop_dist(k=iter)": 0.947,
+     "frac_bf_differs": 0.031
+    }
+   ]
+  },
+  "antibf": {
+   "acc_T": 0.986,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.16,
+     1
+    ],
+    "4": [
+     0.12,
+     1
+    ],
+    "5": [
+     0.11,
+     1
+    ],
+    "6": [
+     0.1,
+     1
+    ],
+    "7": [
+     0.08,
+     1
+    ],
+    "8": [
+     0.07,
+     1
+    ],
+    "9": [
+     0.05,
+     1
+    ],
+    "10": [
+     0.05,
+     10
+    ],
+    "11": [
+     0.05,
+     10
+    ],
+    "12": [
+     0.03,
+     1
+    ],
+    "13": [
+     0.02,
+     1
+    ],
+    "14": [
+     0.03,
+     1
+    ],
+    "15": [
+     0.01,
+     1
+    ],
+    "16": [
+     0.0,
+     1
+    ],
+    "17": [
+     0.0,
+     1
+    ]
+   },
+   "settle_by_depth": {
+    "4": [
+     2.78,
+     18
+    ],
+    "5": [
+     3.76,
+     46
+    ],
+    "6": [
+     3.8,
+     41
+    ],
+    "7": [
+     5.44,
+     48
+    ],
+    "8": [
+     3.4,
+     50
+    ],
+    "9": [
+     4.87,
+     39
+    ],
+    "10": [
+     4.88,
+     40
+    ],
+    "11": [
+     4.46,
+     28
+    ],
+    "12": [
+     6.08,
+     39
+    ],
+    "13": [
+     3.38,
+     13
+    ],
+    "14": [
+     3.9,
+     21
+    ],
+    "15": [
+     1.42,
+     12
+    ],
+    "16": [
+     4.12,
+     17
+    ],
+    "17": [
+     1.62,
+     13
+    ],
+    "18": [
+     2.64,
+     11
+    ],
+    "19": [
+     1.84,
+     19
+    ],
+    "20": [
+     2.36,
+     11
+    ],
+    "21": [
+     1.47,
+     15
+    ],
+    "22": [
+     1.27,
+     11
+    ],
+    "23": [
+     1.55,
+     11
+    ]
+   },
+   "rho_depth": -0.25,
+   "rho_n": 0.03,
+   "settle_coef": {
+    "R2": 0.083,
+    "coef_hops": -0.899,
+    "coef_drank": 0.44,
+    "coef_dist": 0.965,
+    "R2_hops_only": 0.0,
+    "R2_drank_only": 0.008,
+    "R2_dist_only": 0.05
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.499,
+     "R2_bf_khop_dist(k=iter)": 0.997,
+     "frac_bf_differs": 0.591
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.624,
+     "R2_bf_khop_dist(k=iter)": 0.932,
+     "frac_bf_differs": 0.609
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.657,
+     "R2_bf_khop_dist(k=iter)": 0.753,
+     "frac_bf_differs": 0.564
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.706,
+     "R2_bf_khop_dist(k=iter)": 0.701,
+     "frac_bf_differs": 0.499
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.807,
+     "R2_bf_khop_dist(k=iter)": 0.713,
+     "frac_bf_differs": 0.358
+    }
+   ]
+  },
+  "pairs": {
+   "in-dist": {
+    "worked_bf/same/dij": [
+     0.42,
+     0.29,
+     0.28
+    ],
+    "worked_pairs": 299,
+    "all_bf_share_decided": 0.62
+   },
+   "sparse": {
+    "worked_bf/same/dij": [
+     0.48,
+     0.27,
+     0.25
+    ],
+    "worked_pairs": 1996,
+    "all_bf_share_decided": 0.47
+   },
+   "antibf": {
+    "worked_bf/same/dij": [
+     0.47,
+     0.13,
+     0.41
+    ],
+    "worked_pairs": 293,
+    "all_bf_share_decided": 0.5
+   }
+  },
+  "depth_vs_n_fit": {
+   "intercept": -1.603,
+   "per_depth": 0.19,
+   "per_n": 0.111,
+   "cells": 16
+  },
+  "depth_vs_n_cells": {
+   "d4 n8": [
+    0.975,
+    1.91
+   ],
+   "d4 n24": [
+    0.963,
+    2.12
+   ],
+   "d4 n40": [
+    0.85,
+    2.6
+   ],
+   "d4 n64": [
+    0.812,
+    4.92
+   ],
+   "d8 n12": [
+    0.912,
+    1.27
+   ],
+   "d8 n24": [
+    0.925,
+    3.47
+   ],
+   "d8 n40": [
+    0.825,
+    5.08
+   ],
+   "d8 n64": [
+    0.812,
+    7.22
+   ],
+   "d12 n16": [
+    0.938,
+    1.45
+   ],
+   "d12 n24": [
+    0.975,
+    4.06
+   ],
+   "d12 n40": [
+    0.787,
+    7.06
+   ],
+   "d12 n64": [
+    0.825,
+    7.47
+   ],
+   "d16 n20": [
+    0.963,
+    2.34
+   ],
+   "d16 n24": [
+    0.938,
+    1.61
+   ],
+   "d16 n40": [
+    0.887,
+    7.32
+   ],
+   "d16 n64": [
+    0.787,
+    10.29
+   ]
+  }
+ },
+ "bigvar_seed1": {
+  "in-dist": {
+   "acc_T": 0.971,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.47,
+     2
+    ],
+    "4": [
+     0.77,
+     3
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     1.0,
+     120
+    ],
+    "2": [
+     1.84,
+     122
+    ],
+    "3": [
+     2.04,
+     226
+    ],
+    "4": [
+     3.33,
+     291
+    ],
+    "5": [
+     3.59,
+     156
+    ],
+    "6": [
+     4.7,
+     60
+    ],
+    "7": [
+     6.32,
+     19
+    ]
+   },
+   "rho_depth": 0.61,
+   "rho_n": 0.33,
+   "settle_coef": {
+    "R2": 0.023,
+    "coef_hops": 0.261,
+    "coef_drank": 0.123,
+    "coef_dist": -0.087,
+    "R2_hops_only": 0.02,
+    "R2_drank_only": 0.015,
+    "R2_dist_only": 0.006
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.88,
+     "R2_bf_khop_dist(k=iter)": 0.993,
+     "frac_bf_differs": 0.128
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.915,
+     "R2_bf_khop_dist(k=iter)": 0.956,
+     "frac_bf_differs": 0.167
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.951,
+     "R2_bf_khop_dist(k=iter)": 0.964,
+     "frac_bf_differs": 0.093
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.966,
+     "R2_bf_khop_dist(k=iter)": 0.967,
+     "frac_bf_differs": 0.033
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.971,
+     "R2_bf_khop_dist(k=iter)": 0.971,
+     "frac_bf_differs": 0.001
+    }
+   ]
+  },
+  "sparse": {
+   "acc_T": 0.97,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.44,
+     2
+    ],
+    "4": [
+     0.65,
+     3
+    ],
+    "5": [
+     0.38,
+     3
+    ],
+    "6": [
+     0.42,
+     5
+    ],
+    "7": [
+     0.35,
+     6
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     1.0,
+     20
+    ],
+    "2": [
+     1.14,
+     14
+    ],
+    "3": [
+     2.9,
+     10
+    ],
+    "4": [
+     5.07,
+     30
+    ],
+    "5": [
+     5.46,
+     93
+    ],
+    "6": [
+     5.53,
+     106
+    ],
+    "7": [
+     6.35,
+     60
+    ],
+    "8": [
+     5.85,
+     40
+    ],
+    "9": [
+     5.41,
+     17
+    ],
+    "10": [
+     10.67,
+     15
+    ]
+   },
+   "rho_depth": 0.5,
+   "rho_n": 0.37,
+   "settle_coef": {
+    "R2": 0.032,
+    "coef_hops": 0.314,
+    "coef_drank": 0.159,
+    "coef_dist": -0.101,
+    "R2_hops_only": 0.028,
+    "R2_drank_only": 0.022,
+    "R2_dist_only": 0.013
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.939,
+     "R2_bf_khop_dist(k=iter)": 0.993,
+     "frac_bf_differs": 0.064
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.915,
+     "R2_bf_khop_dist(k=iter)": 0.956,
+     "frac_bf_differs": 0.138
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.925,
+     "R2_bf_khop_dist(k=iter)": 0.954,
+     "frac_bf_differs": 0.157
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.945,
+     "R2_bf_khop_dist(k=iter)": 0.954,
+     "frac_bf_differs": 0.12
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.961,
+     "R2_bf_khop_dist(k=iter)": 0.962,
+     "frac_bf_differs": 0.031
+    }
+   ]
+  },
+  "antibf": {
+   "acc_T": 0.965,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.32,
+     1
+    ],
+    "4": [
+     0.23,
+     1
+    ],
+    "5": [
+     0.2,
+     1
+    ],
+    "6": [
+     0.18,
+     1
+    ],
+    "7": [
+     0.16,
+     1
+    ],
+    "8": [
+     0.14,
+     1
+    ],
+    "9": [
+     0.12,
+     1
+    ],
+    "10": [
+     0.11,
+     1
+    ],
+    "11": [
+     0.12,
+     1
+    ],
+    "12": [
+     0.1,
+     1
+    ],
+    "13": [
+     0.08,
+     1
+    ],
+    "14": [
+     0.06,
+     1
+    ],
+    "15": [
+     0.04,
+     1
+    ],
+    "16": [
+     0.0,
+     1
+    ],
+    "17": [
+     0.0,
+     1
+    ]
+   },
+   "settle_by_depth": {
+    "4": [
+     2.12,
+     17
+    ],
+    "5": [
+     3.85,
+     33
+    ],
+    "6": [
+     7.88,
+     40
+    ],
+    "7": [
+     4.08,
+     38
+    ],
+    "8": [
+     5.1,
+     48
+    ],
+    "9": [
+     5.39,
+     31
+    ],
+    "10": [
+     5.27,
+     33
+    ],
+    "11": [
+     4.44,
+     27
+    ],
+    "12": [
+     6.47,
+     32
+    ],
+    "13": [
+     6.42,
+     12
+    ],
+    "14": [
+     3.58,
+     19
+    ],
+    "15": [
+     4.62,
+     13
+    ],
+    "16": [
+     8.56,
+     16
+    ],
+    "17": [
+     2.46,
+     13
+    ],
+    "18": [
+     5.1,
+     10
+    ],
+    "19": [
+     4.32,
+     19
+    ],
+    "20": [
+     3.82,
+     11
+    ],
+    "21": [
+     3.27,
+     15
+    ],
+    "22": [
+     2.27,
+     11
+    ],
+    "23": [
+     2.55,
+     11
+    ]
+   },
+   "rho_depth": 0.0,
+   "rho_n": 0.0,
+   "settle_coef": {
+    "R2": 0.038,
+    "coef_hops": -1.048,
+    "coef_drank": 0.545,
+    "coef_dist": 1.027,
+    "R2_hops_only": 0.0,
+    "R2_drank_only": 0.004,
+    "R2_dist_only": 0.021
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.487,
+     "R2_bf_khop_dist(k=iter)": 0.995,
+     "frac_bf_differs": 0.591
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.583,
+     "R2_bf_khop_dist(k=iter)": 0.887,
+     "frac_bf_differs": 0.609
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.618,
+     "R2_bf_khop_dist(k=iter)": 0.771,
+     "frac_bf_differs": 0.564
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.697,
+     "R2_bf_khop_dist(k=iter)": 0.748,
+     "frac_bf_differs": 0.499
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.794,
+     "R2_bf_khop_dist(k=iter)": 0.754,
+     "frac_bf_differs": 0.358
+    }
+   ]
+  },
+  "pairs": {
+   "in-dist": {
+    "worked_bf/same/dij": [
+     0.51,
+     0.33,
+     0.16
+    ],
+    "worked_pairs": 284,
+    "all_bf_share_decided": 0.68
+   },
+   "sparse": {
+    "worked_bf/same/dij": [
+     0.61,
+     0.23,
+     0.16
+    ],
+    "worked_pairs": 2263,
+    "all_bf_share_decided": 0.57
+   },
+   "antibf": {
+    "worked_bf/same/dij": [
+     0.46,
+     0.28,
+     0.26
+    ],
+    "worked_pairs": 327,
+    "all_bf_share_decided": 0.59
+   }
+  },
+  "depth_vs_n_fit": {
+   "intercept": -4.966,
+   "per_depth": 0.379,
+   "per_n": 0.212,
+   "cells": 16
+  },
+  "depth_vs_n_cells": {
+   "d4 n8": [
+    1.0,
+    1.51
+   ],
+   "d4 n24": [
+    0.975,
+    2.74
+   ],
+   "d4 n40": [
+    0.925,
+    3.93
+   ],
+   "d4 n64": [
+    0.825,
+    4.88
+   ],
+   "d8 n12": [
+    0.988,
+    1.77
+   ],
+   "d8 n24": [
+    0.95,
+    5.2
+   ],
+   "d8 n40": [
+    0.812,
+    7.71
+   ],
+   "d8 n64": [
+    0.8,
+    13.36
+   ],
+   "d12 n16": [
+    0.963,
+    1.95
+   ],
+   "d12 n24": [
+    0.925,
+    4.14
+   ],
+   "d12 n40": [
+    0.838,
+    10.24
+   ],
+   "d12 n64": [
+    0.787,
+    14.08
+   ],
+   "d16 n20": [
+    0.938,
+    2.04
+   ],
+   "d16 n24": [
+    0.963,
+    3.26
+   ],
+   "d16 n40": [
+    0.787,
+    9.59
+   ],
+   "d16 n64": [
+    0.738,
+    19.36
+   ]
+  }
+ },
+ "bigvar_seed2": {
+  "in-dist": {
+   "acc_T": 0.971,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.42,
+     2
+    ],
+    "4": [
+     0.42,
+     3
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     1.0,
+     120
+    ],
+    "2": [
+     1.42,
+     111
+    ],
+    "3": [
+     3.46,
+     228
+    ],
+    "4": [
+     3.82,
+     301
+    ],
+    "5": [
+     4.07,
+     151
+    ],
+    "6": [
+     6.76,
+     58
+    ],
+    "7": [
+     7.47,
+     15
+    ]
+   },
+   "rho_depth": 0.59,
+   "rho_n": 0.3,
+   "settle_coef": {
+    "R2": 0.01,
+    "coef_hops": 0.168,
+    "coef_drank": 0.178,
+    "coef_dist": -0.038,
+    "R2_hops_only": 0.008,
+    "R2_drank_only": 0.008,
+    "R2_dist_only": 0.004
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.88,
+     "R2_bf_khop_dist(k=iter)": 0.996,
+     "frac_bf_differs": 0.128
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.929,
+     "R2_bf_khop_dist(k=iter)": 0.964,
+     "frac_bf_differs": 0.167
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.966,
+     "R2_bf_khop_dist(k=iter)": 0.972,
+     "frac_bf_differs": 0.093
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.979,
+     "R2_bf_khop_dist(k=iter)": 0.978,
+     "frac_bf_differs": 0.033
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.979,
+     "R2_bf_khop_dist(k=iter)": 0.979,
+     "frac_bf_differs": 0.001
+    }
+   ]
+  },
+  "sparse": {
+   "acc_T": 0.96,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.37,
+     2
+    ],
+    "4": [
+     0.33,
+     3
+    ],
+    "5": [
+     0.33,
+     4
+    ],
+    "6": [
+     0.28,
+     5
+    ],
+    "7": [
+     0.28,
+     6
+    ]
+   },
+   "settle_by_depth": {
+    "1": [
+     1.0,
+     20
+    ],
+    "2": [
+     1.07,
+     14
+    ],
+    "4": [
+     6.62,
+     26
+    ],
+    "5": [
+     8.19,
+     80
+    ],
+    "6": [
+     10.51,
+     93
+    ],
+    "7": [
+     10.87,
+     46
+    ],
+    "8": [
+     11.73,
+     41
+    ],
+    "9": [
+     11.71,
+     14
+    ],
+    "10": [
+     11.3,
+     10
+    ]
+   },
+   "rho_depth": 0.47,
+   "rho_n": 0.32,
+   "settle_coef": {
+    "R2": 0.013,
+    "coef_hops": 0.328,
+    "coef_drank": 0.158,
+    "coef_dist": 0.043,
+    "R2_hops_only": 0.012,
+    "R2_drank_only": 0.009,
+    "R2_dist_only": 0.008
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.939,
+     "R2_bf_khop_dist(k=iter)": 0.996,
+     "frac_bf_differs": 0.064
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.925,
+     "R2_bf_khop_dist(k=iter)": 0.964,
+     "frac_bf_differs": 0.138
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.942,
+     "R2_bf_khop_dist(k=iter)": 0.958,
+     "frac_bf_differs": 0.157
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.96,
+     "R2_bf_khop_dist(k=iter)": 0.961,
+     "frac_bf_differs": 0.12
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.973,
+     "R2_bf_khop_dist(k=iter)": 0.971,
+     "frac_bf_differs": 0.031
+    }
+   ]
+  },
+  "antibf": {
+   "acc_T": 0.989,
+   "peaks(k: value, iter)": {
+    "3": [
+     0.37,
+     1
+    ],
+    "4": [
+     0.27,
+     1
+    ],
+    "5": [
+     0.25,
+     1
+    ],
+    "6": [
+     0.23,
+     1
+    ],
+    "7": [
+     0.21,
+     1
+    ],
+    "8": [
+     0.18,
+     1
+    ],
+    "9": [
+     0.16,
+     1
+    ],
+    "10": [
+     0.17,
+     1
+    ],
+    "11": [
+     0.16,
+     1
+    ],
+    "12": [
+     0.15,
+     1
+    ],
+    "13": [
+     0.1,
+     1
+    ],
+    "14": [
+     0.1,
+     1
+    ],
+    "15": [
+     0.06,
+     1
+    ],
+    "16": [
+     0.02,
+     1
+    ],
+    "17": [
+     0.0,
+     1
+    ]
+   },
+   "settle_by_depth": {
+    "4": [
+     5.0,
+     18
+    ],
+    "5": [
+     3.66,
+     44
+    ],
+    "6": [
+     5.48,
+     48
+    ],
+    "7": [
+     7.7,
+     47
+    ],
+    "8": [
+     6.0,
+     55
+    ],
+    "9": [
+     6.78,
+     41
+    ],
+    "10": [
+     8.95,
+     40
+    ],
+    "11": [
+     3.41,
+     29
+    ],
+    "12": [
+     7.0,
+     39
+    ],
+    "13": [
+     21.08,
+     13
+    ],
+    "14": [
+     6.68,
+     22
+    ],
+    "15": [
+     2.33,
+     12
+    ],
+    "16": [
+     7.88,
+     16
+    ],
+    "17": [
+     3.92,
+     13
+    ],
+    "18": [
+     7.5,
+     10
+    ],
+    "19": [
+     12.58,
+     19
+    ],
+    "20": [
+     2.45,
+     11
+    ],
+    "21": [
+     1.87,
+     15
+    ],
+    "22": [
+     1.82,
+     11
+    ],
+    "23": [
+     4.55,
+     11
+    ]
+   },
+   "rho_depth": -0.14,
+   "rho_n": 0.08,
+   "settle_coef": {
+    "R2": 0.051,
+    "coef_hops": -0.979,
+    "coef_drank": 0.488,
+    "coef_dist": 1.117,
+    "R2_hops_only": 0.0,
+    "R2_drank_only": 0.005,
+    "R2_dist_only": 0.034
+   },
+   "probe": [
+    {
+     "iter": 1,
+     "R2_true_dist": 0.489,
+     "R2_bf_khop_dist(k=iter)": 0.997,
+     "frac_bf_differs": 0.591
+    },
+    {
+     "iter": 2,
+     "R2_true_dist": 0.629,
+     "R2_bf_khop_dist(k=iter)": 0.919,
+     "frac_bf_differs": 0.609
+    },
+    {
+     "iter": 3,
+     "R2_true_dist": 0.668,
+     "R2_bf_khop_dist(k=iter)": 0.791,
+     "frac_bf_differs": 0.564
+    },
+    {
+     "iter": 4,
+     "R2_true_dist": 0.71,
+     "R2_bf_khop_dist(k=iter)": 0.739,
+     "frac_bf_differs": 0.499
+    },
+    {
+     "iter": 6,
+     "R2_true_dist": 0.805,
+     "R2_bf_khop_dist(k=iter)": 0.742,
+     "frac_bf_differs": 0.358
+    }
+   ]
+  },
+  "pairs": {
+   "in-dist": {
+    "worked_bf/same/dij": [
+     0.39,
+     0.25,
+     0.36
+    ],
+    "worked_pairs": 253,
+    "all_bf_share_decided": 0.7
+   },
+   "sparse": {
+    "worked_bf/same/dij": [
+     0.48,
+     0.22,
+     0.3
+    ],
+    "worked_pairs": 1745,
+    "all_bf_share_decided": 0.53
+   },
+   "antibf": {
+    "worked_bf/same/dij": [
+     0.4,
+     0.22,
+     0.38
+    ],
+    "worked_pairs": 405,
+    "all_bf_share_decided": 0.51
+   }
+  },
+  "depth_vs_n_fit": {
+   "intercept": -0.67,
+   "per_depth": 0.106,
+   "per_n": 0.09,
+   "cells": 16
+  },
+  "depth_vs_n_cells": {
+   "d4 n8": [
+    1.0,
+    1.48
+   ],
+   "d4 n24": [
+    0.988,
+    2.46
+   ],
+   "d4 n40": [
+    0.875,
+    3.61
+   ],
+   "d4 n64": [
+    0.812,
+    4.63
+   ],
+   "d8 n12": [
+    0.988,
+    1.38
+   ],
+   "d8 n24": [
+    0.925,
+    2.59
+   ],
+   "d8 n40": [
+    0.812,
+    4.05
+   ],
+   "d8 n64": [
+    0.713,
+    5.11
+   ],
+   "d12 n16": [
+    0.988,
+    1.75
+   ],
+   "d12 n24": [
+    0.938,
+    2.32
+   ],
+   "d12 n40": [
+    0.787,
+    4.89
+   ],
+   "d12 n64": [
+    0.825,
+    6.17
+   ],
+   "d16 n20": [
+    0.938,
+    2.45
+   ],
+   "d16 n24": [
+    0.938,
+    1.73
+   ],
+   "d16 n40": [
+    0.812,
+    4.88
+   ],
+   "d16 n64": [
+    0.713,
+    8.96
+   ]
+  }
+ }
+}

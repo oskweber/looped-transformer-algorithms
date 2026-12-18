@@ -1,0 +1,20 @@
+<section id="candidates" class="" data-transition="fade">
+<p class="eyebrow">Two candidate algorithms</p>
+<h2>Two textbook algorithms leave different footprints over time</h2>
+<div class="cards two">
+<div class="card bf">
+<h3>Bellman-Ford</h3>
+<p>Every vertex repeatedly asks its in-neighbours: “Is there a cheaper route through you?”</p>
+<p>After <b>k rounds</b> it knows the best route that uses <b>at most k edges</b>.</p>
+<p class="pred">Footprint: answers settle in order of <b>edge count</b>. Along the way it holds cheap-looking detours that a later round replaces.</p>
+</div>
+<div class="card dj">
+<h3>Dijkstra</h3>
+<p>Always finalise the closest unfinished vertex next, then update its neighbours.</p>
+<p>Vertices are settled in order of <b>distance from the source</b>, one at a time.</p>
+<p class="pred">Footprint: answers settle in order of <b>distance rank</b>, whatever the edge count.</p>
+</div>
+</div>
+
+<aside>Both reach the same final tree, so the final answer can't tell them apart. Only the intermediate answers can.</aside>
+</section>
