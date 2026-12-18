@@ -1,0 +1,96 @@
+{
+  "training_run": "local-mix_er_chain_8-48-seed2",
+  "epoch": 19,
+  "parameters": 24529,
+  "source_checkpoint_sha256": "5aa57c2dd3f8accf012b53b3fb01a483fed5f547c872e71765a164641edde248",
+  "validation": {
+    "pred_acc": 0.9994229659549914,
+    "graph_acc": 0.994,
+    "converged": 0.394,
+    "mean_steps": 51.964,
+    "mean_residual": 0.011375471573555842,
+    "max_residual": 0.6692655682563782,
+    "path_targets": 9398,
+    "valid_paths": 9398,
+    "invalid_paths": 0,
+    "valid_path_rate": 1.0,
+    "optimal_path_rate": 0.9982975101085337,
+    "mean_path_excess": 1.4839851519219366e-05,
+    "p95_path_excess": 0.0,
+    "max_path_excess": 0.01264466461725533,
+    "mean_relative_path_excess": 1.51574145353434e-05,
+    "relative_paths": 9398,
+    "zero_distance_valid_paths": 0,
+    "nonoptimal_paths": 16,
+    "mean_path_excess_nonoptimal": 0.008716557786101475,
+    "mean_relative_path_excess_nonoptimal": 0.00890308636269733,
+    "by_family": {
+      "er": {
+        "pred_acc": 0.9993415276558385,
+        "graph_acc": 0.9940711462450593,
+        "graphs": 506
+      },
+      "deep_chain": {
+        "pred_acc": 0.999486477233824,
+        "graph_acc": 0.9939271255060729,
+        "graphs": 494
+      }
+    }
+  },
+  "best_validation": {
+    "epoch": 19,
+    "max_iter": 56,
+    "pred_acc": 0.9994229659549914,
+    "graph_acc": 0.994,
+    "converged": 0.394,
+    "mean_steps": 51.964,
+    "mean_residual": 0.011375471573555842,
+    "max_residual": 0.6692655682563782,
+    "path_targets": 9398,
+    "valid_paths": 9398,
+    "invalid_paths": 0,
+    "valid_path_rate": 1.0,
+    "optimal_path_rate": 0.9982975101085337,
+    "mean_path_excess": 1.4839851519219366e-05,
+    "p95_path_excess": 0.0,
+    "max_path_excess": 0.01264466461725533,
+    "mean_relative_path_excess": 1.51574145353434e-05,
+    "relative_paths": 9398,
+    "zero_distance_valid_paths": 0,
+    "nonoptimal_paths": 16,
+    "mean_path_excess_nonoptimal": 0.008716557786101475,
+    "mean_relative_path_excess_nonoptimal": 0.00890308636269733,
+    "by_family": {
+      "er": {
+        "pred_acc": 0.9993415276558385,
+        "graph_acc": 0.9940711462450593,
+        "graphs": 506
+      },
+      "deep_chain": {
+        "pred_acc": 0.999486477233824,
+        "graph_acc": 0.9939271255060729,
+        "graphs": 494
+      }
+    }
+  },
+  "purpose": "Inference/evaluation artifact; retain the original training checkpoint for resume.",
+  "config": {
+    "dim": 32,
+    "pair_dim": 8,
+    "num_heads": 4,
+    "num_layers": 2,
+    "max_iter": 56,
+    "n_backwards": 2,
+    "fp_thresh": 0.001,
+    "stepsize": 1.0,
+    "stepsize_decay_train": 0.9,
+    "stepsize_decay_eval": 0.99,
+    "decay_patience": 5,
+    "init_std": 0.0,
+    "ff_activation": "relu"
+  },
+  "weights_file": "best.pt",
+  "weights_sha256": "7f745fc1cbb8f8debe8e8ed0e130764a507c7a7037eeacae3183735758ae671f",
+  "weights_bytes": 111921,
+  "load_with": "torch.load(path, map_location='cpu', weights_only=True)"
+}
