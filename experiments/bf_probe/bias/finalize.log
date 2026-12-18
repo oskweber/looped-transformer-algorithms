@@ -47,3 +47,22 @@ branch 'experiment/bf-data-vs-architecture' set up to track 'origin/experiment/b
 [2026-12-18 11:28:56] waiting for mix run
 [2026-12-18 11:29:28] waiting for block-2 probes
 [2026-12-18 11:29:28] pushing bias experiment
+warning: in the working copy of 'experiments/bf_probe/bias/finalize.log', LF will be replaced by CRLF the next time Git touches it
+To https://github.com/oskweber/looped-transformer-algorithms.git
+   0c8c03e..474b2bc  experiment/bf-data-vs-architecture -> experiment/bf-data-vs-architecture
+branch 'experiment/bf-data-vs-architecture' set up to track 'origin/experiment/bf-data-vs-architecture'.
+[2026-12-18 11:29:33] bias pushed
+[2026-12-18 11:29:33] waiting for mix run
+[2026-12-18 18:41:03] mix run finished
+Exported 24,529 parameters from epoch 19.
+Weights: C:\Users\oskwe\Desktop\Looped Transformers\.claude\worktrees\mix-er-chain\models\mix_er_chain_8-48\seed2\best.pt (109.3 KiB)
+Metadata: C:\Users\oskwe\Desktop\Looped Transformers\.claude\worktrees\mix-er-chain\models\mix_er_chain_8-48\seed2\metadata.json
+SHA256: 7f745fc1cbb8f8debe8e8ed0e130764a507c7a7037eeacae3183735758ae671f
+remote: 
+remote: Create a pull request for 'experiment/mix-er-chain-8-48-seed2' on GitHub by visiting:        
+remote:      https://github.com/oskweber/looped-transformer-algorithms/pull/new/experiment/mix-er-chain-8-48-seed2        
+remote: 
+To https://github.com/oskweber/looped-transformer-algorithms.git
+ * [new branch]      experiment/mix-er-chain-8-48-seed2 -> experiment/mix-er-chain-8-48-seed2
+branch 'experiment/mix-er-chain-8-48-seed2' set up to track 'origin/experiment/mix-er-chain-8-48-seed2'.
+[2026-12-18 18:41:11] mix pushed
